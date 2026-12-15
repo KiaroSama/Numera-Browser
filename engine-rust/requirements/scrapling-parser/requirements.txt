@@ -84,8 +84,9 @@ orjson==3.13.0 \
     --hash=sha256:e9b61676116f755126b90e740a9cff36b91562f47ec330056cc88cc3b9f02f4b \
     --hash=sha256:f5c05a8fee59309f537590a1ff12d3c1009c485e96a50a9ac60dd085c09d0fc0
 
-scrapling==0.5.2 \
-    --hash=sha256:b5a6b5fb98d8c61e60af69ebc7d420dbffcd7c5ea94f2a81491333f57c6a6bda
+scrapling==0.5.3 \
+    --hash=sha256:44ad1b0b80ace60623b7d175f48d6ff34df8c2bb964a76cede9dc6b5275aae9e \
+    --hash=sha256:55f5b152a364a767fea16d53499cb3e951d6fa44559f9182b11904ab2ac5cffb
 
 tld==0.13.2 \
     --hash=sha256:9b8fdbdb880e7ba65b216a4937f2c94c49a7226723783d5838fc958ac76f4e0c
