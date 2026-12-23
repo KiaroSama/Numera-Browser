@@ -625,7 +625,7 @@ pub(super) fn macos_controls() -> TestResult {
                         .file_name()
                         .is_some_and(|s| s.to_string_lossy().starts_with("tampered-"))))
                     .count(),
-                2
+                3
             );
         } else {
             let error = result.expect_err("failed native control must refuse");

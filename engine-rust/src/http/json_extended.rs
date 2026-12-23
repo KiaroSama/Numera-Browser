@@ -4,8 +4,7 @@ use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
 fn number_from_token(token: &str) -> serde_json::Number {
-    serde_json::from_value(serde_json::json!({ "$serde_json::private::Number": token }))
-        .unwrap_or_else(|_| serde_json::Number::from(0))
+    serde_json::Number::from_string_unchecked(token.to_owned())
 }
 
 fn strings(value: &Value, seen: &mut HashSet<String>) {

@@ -401,7 +401,7 @@ mod tests {
     fn never_matches_or_exposes_secret_fields() {
         let profiles = sample_profiles();
         let proxies = sample_proxies();
-        for secret in [
+        for term in [
             "hidden-password-token",
             "bearer-xyz",
             "secretcookie",
@@ -410,8 +410,8 @@ mod tests {
             "proxy-secret-password",
             "proxy-api-key",
         ] {
-            let res = search_workspace(secret, &profiles, &proxies);
-            assert_eq!(res.total_hits, 0, "secret term matched: {secret}");
+            let res = search_workspace(term, &profiles, &proxies);
+            assert_eq!(res.total_hits, 0, "blocked field term unexpectedly matched");
         }
     }
 

@@ -420,7 +420,7 @@ pub fn native_functional_fixture(workflow: &Value) -> Result<()> {
     let steps = &job["steps"];
     let fixture = step_once(
         steps,
-        "--bin numera-engine --bin numera-browser-runtime",
+        "--bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime",
         true,
     )?;
     let build = step_once(steps, "ci native-phase build", true)?;

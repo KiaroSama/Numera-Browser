@@ -279,7 +279,7 @@ Ok(())
 });
 source_test!(test_http_profile_comparison_retains_every_stable_field_and_bounds_both_timestamps_updated_nonfinite_99c831,"tests/test_native_http_replay.py::test_http_profile_comparison_retains_every_stable_field_and_bounds_both_timestamps[updated-nonfinite]", {let damage="updated-nonfinite";
 
-let expected=json!({"id":"fixture","notes":"kept","created_at":1000,"updated_at":1001,"fingerprint":{"seed":42},"proxy":{"password":"synthetic"},"future":[42,true]});let before=expected.clone();let mut observed=expected.clone();observed["created_at"]=json!(1002);observed["updated_at"]=json!(1003);observed["updated_at"]=Value::Number(serde_json::from_value(json!({"$serde_json::private::Number":"NaN"})).expect("number token"));
+let expected=json!({"id":"fixture","notes":"kept","created_at":1000,"updated_at":1001,"fingerprint":{"seed":42},"proxy":{"password":"synthetic"},"future":[42,true]});let before=expected.clone();let mut observed=expected.clone();observed["created_at"]=json!(1002);observed["updated_at"]=json!(1003);observed["updated_at"]=Value::Number(serde_json::Number::from_string_unchecked("NaN".into()));
 let result=require_http_profile(&observed,&expected,1001.0,1004.0);assert_eq!(result.is_ok(),damage=="none","updated-nonfinite");assert_eq!(expected,before);
 
 Ok(())

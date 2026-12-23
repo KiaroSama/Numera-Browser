@@ -507,3 +507,21 @@ fn fixed_adapter_maps_packaged_camoufox_enum_and_geoip_only_at_sdk_boundary()
 
 #[path = "browser_adapter_protocol/framing_and_probes.rs"]
 mod framing_and_probes;
+
+#[test]
+fn fixed_adapter_probe_calls_preserve_sdk_args_and_refuse_invalid_deadlines()
+-> Result<(), Box<dyn std::error::Error>> {
+    framing_and_probes::fixed_adapter_probe_calls_preserve_sdk_args_and_refuse_invalid_deadlines()
+}
+
+#[test]
+fn fixed_input_preserves_empty_partial_coalesced_and_bounded_frames()
+-> Result<(), Box<dyn std::error::Error>> {
+    framing_and_probes::fixed_input_preserves_empty_partial_coalesced_and_bounded_frames()
+}
+
+#[test]
+fn native_transport_refuses_wrong_envelope_partial_frame_and_unresponsive_writer()
+-> Result<(), Box<dyn std::error::Error>> {
+    framing_and_probes::native_transport_refuses_wrong_envelope_partial_frame_and_unresponsive_writer()
+}

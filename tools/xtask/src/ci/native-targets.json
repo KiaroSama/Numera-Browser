@@ -89,6 +89,7 @@
   "ownership_identity_parity",
   "ownership_receipt_parity",
   "ownership_tree_parity",
+  "parity_inventory_contract",
   "path_parity",
   "pool_add",
   "pool_normalize_parity",

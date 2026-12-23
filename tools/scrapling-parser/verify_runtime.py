@@ -19,9 +19,9 @@ import time
 
 
 OUTPUT_LIMIT = 1024 * 1024
-EXPECTED_VERSION = "0.5.2"
-EXPECTED_WHEEL = "scrapling-0.5.2-py3-none-any.whl"
-EXPECTED_SHA256 = "b5a6b5fb98d8c61e60af69ebc7d420dbffcd7c5ea94f2a81491333f57c6a6bda"
+EXPECTED_VERSION = "0.5.4"
+EXPECTED_WHEEL = "scrapling-0.5.4-py3-none-any.whl"
+EXPECTED_SHA256 = "ac0dff81167ad7e901ea7f46dabf47e73103ad6dbf6c6c45c067206ed76a6c1d"
 LOG = logging.getLogger("scrapling-parser-ci")
 
 

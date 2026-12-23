@@ -1,7 +1,6 @@
 use super::*;
 
-#[test]
-fn fixed_adapter_probe_calls_preserve_sdk_args_and_refuse_invalid_deadlines()
+pub(super) fn fixed_adapter_probe_calls_preserve_sdk_args_and_refuse_invalid_deadlines()
 -> Result<(), Box<dyn std::error::Error>> {
     let temporary = common::TempDirectory::new("adapter-probes")?;
     let root = temporary.path();
@@ -162,8 +161,7 @@ fn fixed_adapter_probe_calls_preserve_sdk_args_and_refuse_invalid_deadlines()
     Ok(())
 }
 
-#[test]
-fn fixed_input_preserves_empty_partial_coalesced_and_bounded_frames()
+pub(super) fn fixed_input_preserves_empty_partial_coalesced_and_bounded_frames()
 -> Result<(), Box<dyn std::error::Error>> {
     use std::io::Write;
     use std::sync::{
@@ -417,8 +415,7 @@ fn settle_input_fixture(
     }
 }
 
-#[test]
-fn native_transport_refuses_wrong_envelope_partial_frame_and_unresponsive_writer()
+pub(super) fn native_transport_refuses_wrong_envelope_partial_frame_and_unresponsive_writer()
 -> Result<(), Box<dyn std::error::Error>> {
     for mode in ["wrong-envelope", "partial-frame", "wait"] {
         let temporary = common::TempDirectory::new("browser-adapter-refusal")?;
