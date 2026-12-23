@@ -4,6 +4,8 @@ pub mod benchmark_http;
 pub mod browser;
 pub mod bulk;
 pub mod cli;
+#[path = "cli/v050_commands.rs"]
+pub mod cli_v050;
 pub mod cloak_acquisition;
 pub mod collision;
 #[cfg(test)]

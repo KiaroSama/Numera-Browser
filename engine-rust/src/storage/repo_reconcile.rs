@@ -8,7 +8,7 @@ fn numeric(value: &Value) -> Option<(String, bool)> {
     match value {
         Value::Bool(value) => Some((u8::from(*value).to_string(), true)),
         Value::Number(value) => {
-            let text = value.to_string();
+            let text = crate::http::json_extended::canonical_token(&value.to_string()).to_owned();
             let integer = !text.contains(['.', 'e', 'E'])
                 && !matches!(text.as_str(), "NaN" | "Infinity" | "-Infinity");
             Some((text, integer))
@@ -83,7 +83,8 @@ fn container_equal(left: &Value, right: &Value) -> bool {
     // Container equality checks identity before equality for each member, so
     // that shared NaN compares equal inside containers while scalar NaN does not.
     matches!((left, right), (Value::Number(left), Value::Number(right))
-        if left.as_str() == "NaN" && right.as_str() == "NaN")
+        if crate::http::json_extended::nonfinite_label(left) == Some("NaN")
+            && crate::http::json_extended::nonfinite_label(right) == Some("NaN"))
         || equal(left, right)
 }
 

@@ -420,7 +420,7 @@ source_test!(
     c000_the_schema_covers_every_writable_field,
     "tests/test_profile_schema.py::test_the_schema_covers_every_writable_field",
     {
-        let schema: Value = serde_json::from_str(include_str!("../../src/http/field_schema.json"))
+        let schema: Value = serde_json::from_str(include_str!("../../../src/http/field_schema.json"))
             .expect("native field schema");
         let client = schema["client_fields"].as_array().expect("client fields");
         for field in client {

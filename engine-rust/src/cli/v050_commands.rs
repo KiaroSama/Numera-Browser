@@ -1,11 +1,10 @@
 //! CLI command definitions, execution, and human output for v0.50.0 features.
-use super::{
-    application::Application,
-    definitions::{flag, group, leaf, positional},
-    output::{Output, Tone},
-    profile_commands::Outcome,
-};
 use crate::{
+    cli::{
+        application::Application,
+        output::{Output, Tone},
+        profile_commands::Outcome,
+    },
     domain::{fingerprint_audit, search},
     http::v050_routes::{
         extract_proxy_country, load_proxies_safe, project_profiles_safe, resolve_install_root,
@@ -16,11 +15,52 @@ use crate::{
         trash,
     },
 };
-use clap::Command;
+use clap::{Arg, ArgAction, Command};
 use serde_json::{Map, Value, json};
 use std::{collections::BTreeSet, fs, io, io::Write, time::Duration};
 
-pub(super) fn commands() -> Vec<Command> {
+// Kept self-contained so historical cli/mod.rs negative-control swaps remain isolated.
+fn base_command(name: &'static str, help: &'static str) -> Command {
+    Command::new(name)
+        .about(help)
+        .args_override_self(true)
+        .infer_long_args(true)
+        .disable_help_subcommand(true)
+}
+fn agent_args(command: Command) -> Command {
+    command
+        .arg(
+            Arg::new("json")
+                .long("json")
+                .action(ArgAction::SetTrue)
+                .help("Print the result as JSON on stdout (and nothing else)"),
+        )
+        .arg(
+            Arg::new("detach")
+                .long("detach")
+                .action(ArgAction::SetTrue)
+                .help("Run in the background and print a job handle instead of blocking"),
+        )
+}
+fn leaf(name: &'static str, help: &'static str) -> Command {
+    agent_args(base_command(name, help))
+}
+fn group(name: &'static str, help: &'static str, commands: Vec<Command>) -> Command {
+    agent_args(base_command(name, help))
+        .subcommand_required(true)
+        .subcommands(commands)
+}
+fn positional(name: &'static str, help: &'static str) -> Arg {
+    Arg::new(name).required(true).help(help)
+}
+fn flag(name: &'static str, long: &'static str, help: &'static str) -> Arg {
+    Arg::new(name)
+        .long(long)
+        .help(help)
+        .action(ArgAction::SetTrue)
+}
+
+pub(crate) fn commands() -> Vec<Command> {
     vec![
         leaf(
             "audit-fingerprint",
@@ -95,7 +135,7 @@ fn required<'a>(args: &'a Map<String, Value>, key: &str) -> Result<&'a str, Repo
         .ok_or_else(|| RepoError::Message(format!("Native command requires {key}")))
 }
 
-pub(super) fn run(
+pub(crate) fn run(
     service: &Application<'_>,
     args: &Map<String, Value>,
     time: f64,
@@ -193,7 +233,7 @@ fn run_trash(service: &Application<'_>, args: &Map<String, Value>) -> Result<Out
 }
 
 /// Move one or more profiles to Trash instead of permanently deleting them.
-pub(super) fn soft_delete_observed(
+pub(crate) fn soft_delete_observed(
     service: &Application<'_>,
     references: &[String],
     yes: bool,
@@ -314,7 +354,7 @@ fn short_error(error: &RepoError) -> String {
         .collect()
 }
 
-pub(super) fn permanent_flag() -> clap::Arg {
+pub(crate) fn permanent_flag() -> clap::Arg {
     flag(
         "permanent",
         "permanent",
@@ -322,7 +362,7 @@ pub(super) fn permanent_flag() -> clap::Arg {
     )
 }
 
-pub(super) fn trash_flag() -> clap::Arg {
+pub(crate) fn trash_flag() -> clap::Arg {
     flag(
         "trash",
         "trash",
@@ -330,11 +370,11 @@ pub(super) fn trash_flag() -> clap::Arg {
     )
 }
 
-pub(super) fn wants_trash(args: &Map<String, Value>) -> bool {
+pub(crate) fn wants_trash(args: &Map<String, Value>) -> bool {
     args.get("trash") == Some(&Value::Bool(true))
 }
 
-pub(super) fn render(
+pub(crate) fn render(
     output: &mut Output<impl Write, impl Write>,
     args: &Map<String, Value>,
     payload: &Value,

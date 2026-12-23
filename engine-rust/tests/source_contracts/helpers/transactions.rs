@@ -1,7 +1,7 @@
 use super::super::*;
-use super::validation::{assert_listing_preserves_original_files, revision};
+use super::validation::assert_listing_preserves_original_files;
 
-pub(super) fn bad_later_complete(index: usize, changes: bool, field: &str) {
+pub(crate) fn bad_later_complete(index: usize, changes: bool, field: &str) {
     let tmp = common::TempDirectory::new("contract-batch-complete").expect("root");
     repo(tmp.path())
         .save(profile("already-here"), 1001.0)
@@ -48,7 +48,7 @@ pub(super) fn bad_later_complete(index: usize, changes: bool, field: &str) {
     assert!(e.contains(&context), "{e}");
     assert_eq!(snapshot(tmp.path()), before);
 }
-pub(super) fn tag_operands(patch: Value, want: Value) {
+pub(crate) fn tag_operands(patch: Value, want: Value) {
     let tmp = common::TempDirectory::new("contract-tags-operation").expect("root");
     let ids =
         ["a", "b"].map(|name| made(tmp.path(), json!({"name":name,"tags":["old"]}))["id"].clone());
@@ -66,7 +66,7 @@ pub(super) fn tag_operands(patch: Value, want: Value) {
         );
     }
 }
-pub(super) fn write_fault(kind: &str, nth: usize) {
+pub(crate) fn write_fault(kind: &str, nth: usize) {
     use numera_core::vault::testing::{Action, with_observer};
     let tmp = common::TempDirectory::new("contract-write-fault").expect("root");
     let root = tmp.path();
@@ -117,7 +117,7 @@ pub(super) fn write_fault(kind: &str, nth: usize) {
         "failed request retained a payload mutation"
     );
 }
-pub(super) fn folder_change(mode: &str) {
+pub(crate) fn folder_change(mode: &str) {
     use numera_core::storage::folders::Folders;
     use numera_core::vault::testing::{Action, with_observer};
     let tmp = common::TempDirectory::new("contract-folder-change").expect("root");
@@ -169,7 +169,7 @@ pub(super) fn folder_change(mode: &str) {
         }
     }
 }
-pub(super) fn delete_fault(stage: &str) {
+pub(crate) fn delete_fault(stage: &str) {
     use numera_core::vault::testing::{Action, with_observer};
     let tmp = common::TempDirectory::new("contract-delete-fault").expect("root");
     let root = tmp.path();
@@ -204,7 +204,7 @@ pub(super) fn delete_fault(stage: &str) {
         "real"
     );
 }
-pub(super) fn delete_order() {
+pub(crate) fn delete_order() {
     use numera_core::vault::testing::{Action, with_observer};
     let tmp = common::TempDirectory::new("contract-delete-order").expect("root");
     let root = tmp.path();
@@ -243,7 +243,7 @@ pub(super) fn delete_order() {
     assert!(ids(root, "profiles").is_empty());
     assert!(ids(root, "dashboard").is_empty());
 }
-pub(super) fn batch_controls(mode: &str) {
+pub(crate) fn batch_controls(mode: &str) {
     let tmp = common::TempDirectory::new("contract-batch-control").expect("root");
     let root = tmp.path();
     let (s, v) = http(
@@ -287,7 +287,7 @@ pub(super) fn batch_controls(mode: &str) {
     }
     valid_twin(root);
 }
-pub(super) fn rollback_failures() {
+pub(crate) fn rollback_failures() {
     use numera_core::vault::testing::{Action, with_observer};
     let tmp = common::TempDirectory::new("contract-rollback-failures").expect("root");
     let first = tmp.path().join("one.json");
@@ -332,7 +332,7 @@ pub(super) fn rollback_failures() {
         "rollback failed to continue after restoration fault"
     );
 }
-pub(super) fn cli_bad_schedule() {
+pub(crate) fn cli_bad_schedule() {
     let tmp = common::TempDirectory::new("contract-cli-schedule").expect("root");
     let repository = repo(tmp.path());
     let p = repository.save(profile("p"), 1000.0).expect("seed profile");
@@ -352,7 +352,7 @@ pub(super) fn cli_bad_schedule() {
     );
     assert!(!tmp.path().join("schedules.json").exists());
 }
-pub(super) fn folder_rollback_failure() {
+pub(crate) fn folder_rollback_failure() {
     use numera_core::vault::testing::{Action, with_observer};
     let tmp = common::TempDirectory::new("contract-folder-rollback").expect("root");
     for name in ["a", "b"] {
@@ -385,7 +385,7 @@ pub(super) fn folder_rollback_failure() {
         assert!(error.to_string().contains(path.to_string_lossy().as_ref()));
     }
 }
-pub(super) fn damaged(root: &Path) {
+pub(crate) fn damaged(root: &Path) {
     fs::create_dir_all(root.join("dashboard")).expect("dashboard");
     for mut p in [
         json!({"id":"aaaaaaaaaaaa","name":123}),
@@ -405,7 +405,7 @@ pub(super) fn damaged(root: &Path) {
         .expect("damaged record");
     }
 }
-pub(super) fn damaged_view(route: &str) {
+pub(crate) fn damaged_view(route: &str) {
     let tmp = common::TempDirectory::new("contract-damaged-views").expect("root");
     damaged(tmp.path());
     made(tmp.path(), json!({"name":"healthy"}));
@@ -430,7 +430,7 @@ pub(super) fn damaged_view(route: &str) {
     }
     assert_listing_preserves_original_files(tmp.path(), &before, route == "/api/profiles");
 }
-pub(super) fn revision_disk(mode: &str) {
+pub(crate) fn revision_disk(mode: &str) {
     let tmp = common::TempDirectory::new("contract-revision-disk").expect("root");
     let root = tmp.path();
     if mode == "import" {
@@ -473,7 +473,7 @@ pub(super) fn revision_disk(mode: &str) {
         }
     }
 }
-pub(super) fn cleanup_outside_lease() {
+pub(crate) fn cleanup_outside_lease() {
     use numera_core::vault::testing::{Action, with_observer};
     let tmp = common::TempDirectory::new("contract-session-cleanup").expect("root");
     let p = repo(tmp.path())
@@ -535,7 +535,7 @@ pub(super) fn cleanup_outside_lease() {
         "went through"
     );
 }
-pub(super) fn token_conflict() {
+pub(crate) fn token_conflict() {
     let tmp = common::TempDirectory::new("contract-token-conflict").expect("root");
     let tokens = numera_core::http::tokens::TokenStore::new(tmp.path().to_owned());
     let made = tokens.create("CI runner", 1000.0).expect("first token");

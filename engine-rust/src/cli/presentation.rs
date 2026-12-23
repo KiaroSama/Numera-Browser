@@ -85,8 +85,8 @@ impl Application<'_> {
                     .collect::<Vec<_>>();
                 let refs = references;
                 let yes = args.get("yes") == Some(&Value::Bool(true));
-                if super::v050_commands::wants_trash(args) {
-                    super::v050_commands::soft_delete_observed(
+                if crate::cli_v050::wants_trash(args) {
+                    crate::cli_v050::soft_delete_observed(
                         self,
                         &refs,
                         yes,
@@ -320,7 +320,7 @@ impl Application<'_> {
         };
         let handled = match command {
             "audit-fingerprint" | "trash" | "search" | "cache" => {
-                super::v050_commands::render(output, args, &outcome.payload)?
+                crate::cli_v050::render(output, args, &outcome.payload)?
             }
             "pool" => super::pool_output::render(output, args, &outcome.payload)?,
             "jobs" => super::job_render::render(output, args, &outcome.payload)?,

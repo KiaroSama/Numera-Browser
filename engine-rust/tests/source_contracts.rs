@@ -34,7 +34,7 @@ fn record() -> Value {
     serde_json::to_value(profile("p")).expect("profile record")
 }
 fn number(text: &str) -> Value {
-    Value::Number(serde_json::Number::from_string_unchecked(text.into()))
+    numera_core::http::json_extended::number_value(text)
 }
 fn big(exponent: usize, negative: bool) -> Value {
     serde_json::from_str(&format!(
@@ -164,7 +164,10 @@ fn http_request(
 }
 fn encode(v: &Value) -> Vec<u8> {
     match v {
-        Value::Number(n) => n.to_string().into_bytes(),
+        Value::Number(n) => numera_core::http::json_extended::nonfinite_label(n)
+            .unwrap_or(n.as_str())
+            .as_bytes()
+            .to_vec(),
         Value::Array(rows) => {
             let mut b = vec![b'['];
             for (i, v) in rows.iter().enumerate() {

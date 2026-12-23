@@ -237,8 +237,8 @@ impl Application<'_> {
             "delete" => {
                 let references = strings(args, "ref");
                 let yes = args.get("yes") == Some(&Value::Bool(true));
-                if super::v050_commands::wants_trash(args) {
-                    super::v050_commands::soft_delete_observed(
+                if crate::cli_v050::wants_trash(args) {
+                    crate::cli_v050::soft_delete_observed(
                         self,
                         &references,
                         yes,
@@ -328,7 +328,7 @@ impl Application<'_> {
             "stop" => profiles.stop(self.root, reference, time),
             "jobs" => job_commands::run(self.root, self.host, args, time),
             "audit-fingerprint" | "trash" | "search" | "cache" => {
-                super::v050_commands::run(self, args, time)
+                crate::cli_v050::run(self, args, time)
             }
             "page" | "workflow" | "fleet" | "profile" | "profiles" | "update" | "capabilities"
             | "scrapling" | "extract" | "pages" | "support" => {

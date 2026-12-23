@@ -298,16 +298,16 @@ mod tests {
         fs::create_dir(done.backup())?;
         fs::write(done.backup().join("numera"), b"old")?; // 3
         fs::write(done.directory.join("archive.part"), b"cache")?; // 5
-        fs::write(done.directory.join("old-BUILD.json"), b"meta")?; // 4
-        fs::write(done.directory.join("old-BUILD.sig"), b"sig")?; // 3
+        files::write(&done.directory.join("old-BUILD.json"), b"meta")?; // 4
+        files::write(&done.directory.join("old-BUILD.sig"), b"sig")?; // 3
 
         // Active staging journal: old-BUILD.* must be retained while staging.
         let mut staging = transaction::create(root, &"b".repeat(64))?;
         staging.data_root = data.clone();
         staging.phase = "staging".into();
         staging.save()?;
-        fs::write(staging.directory.join("old-BUILD.json"), b"keep-meta")?;
-        fs::write(staging.directory.join("old-BUILD.sig"), b"keep-sig")?;
+        files::write(&staging.directory.join("old-BUILD.json"), b"keep-meta")?;
+        files::write(&staging.directory.join("old-BUILD.sig"), b"keep-sig")?;
 
         let removed = prune(root, &data)?;
         assert_eq!(removed, 3 + 5 + 4 + 3 + 8); // backup + archive.part + old-BUILD.* + gen-stale

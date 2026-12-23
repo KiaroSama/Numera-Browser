@@ -7,7 +7,7 @@ mod diagnostics;
 mod layout;
 
 fn metadata(root: &Path) -> Value {
-    let targets=[("numera-native-candidate","examples/native_candidate.rs","native-candidate"),("numera-browser-runtime","src/bin/browser_runtime.rs","native-browser"),("numera-engine","src/bin/engine.rs","native-product"),("numera-http-observer","src/bin/http_observer.rs","native-product")].into_iter().map(|(name,path,feature)|json!({"name":name,"kind":["bin"],"src_path":root.join("engine-rust").join(path),"required-features":[feature],"test":false})).collect::<Vec<_>>();
+    let targets=[("numera-native-candidate","examples/native_candidate.rs","native-candidate"),("numera-browser-runtime","src/bin/browser_runtime.rs","native-browser"),("numera-engine","src/bin/engine.rs","native-product"),("Numera-Browser-cli","src/bin/cli.rs","native-product"),("numera-http-observer","src/bin/http_observer.rs","native-product")].into_iter().map(|(name,path,feature)|json!({"name":name,"kind":["bin"],"src_path":root.join("engine-rust").join(path),"required-features":[feature],"test":false})).collect::<Vec<_>>();
     json!({"packages":[{"name":"numera-core","features":{"default":[],"native-candidate":[],"native-browser":[],"native-product":[]},"targets":targets}]})
 }
 source_test!(

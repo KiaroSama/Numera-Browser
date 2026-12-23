@@ -78,19 +78,19 @@ fn native_envelope_versions_match_original_exact_numeric_guidance()
 // Fold the HTTP JSON grammar controls into the existing lexical-import case,
 // preserving its ID and the complete original native case inventory.
 fn extended_json_lexical_contracts() {
-    use numera_core::http::json_extended::parse;
+    use numera_core::http::json_extended::{nonfinite_label, parse};
     let value=parse(r#"{"a":[NaN,Infinity,-Infinity],"__numera_nonfinite_0__":"__numera_nonfinite_1__","quoted":"NaN","escaped":"\u005f_numera_nonfinite_2__","literal":"-Infinity"}"#).expect("source JSON constants");
-    assert_eq!(value["a"][0].as_number().expect("NaN").as_str(), "NaN");
     assert_eq!(
-        value["a"][1].as_number().expect("infinity").as_str(),
-        "Infinity"
+        nonfinite_label(value["a"][0].as_number().expect("NaN")),
+        Some("NaN")
     );
     assert_eq!(
-        value["a"][2]
-            .as_number()
-            .expect("negative infinity")
-            .as_str(),
-        "-Infinity"
+        nonfinite_label(value["a"][1].as_number().expect("infinity")),
+        Some("Infinity")
+    );
+    assert_eq!(
+        nonfinite_label(value["a"][2].as_number().expect("negative infinity")),
+        Some("-Infinity")
     );
     assert_eq!(value["quoted"], "NaN");
     assert_eq!(value["literal"], "-Infinity");

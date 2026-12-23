@@ -43,8 +43,8 @@ pub(super) fn primary() -> Vec<Command> {
         leaf("regen", "Regenerate the fingerprint").arg(profile()).arg(os()).arg(option("locale", "locale", "")),
         leaf("delete", "Delete one or more profiles").arg(profile().num_args(1..))
             .arg(flag("yes", "yes", "Skip confirmation").short('y'))
-            .arg(super::v050_commands::permanent_flag())
-            .arg(super::v050_commands::trash_flag()),
+            .arg(crate::cli_v050::permanent_flag())
+            .arg(crate::cli_v050::trash_flag()),
         leaf("export", "Export a profile to JSON").arg(profile()).arg(positional("file", "")),
         leaf("import", "Import a profile from JSON").arg(positional("file", "")),
         leaf("backup", "Zip a profile + its whole session to a portable file").arg(profile()).arg(positional("file", "Destination .zip")),

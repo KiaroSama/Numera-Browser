@@ -46,6 +46,7 @@ pub fn targets(metadata: &Value, root: &Path) -> Result<()> {
             "native-browser",
         ),
         ("numera-engine", "src/bin/engine.rs", "native-product"),
+        ("Numera-Browser-cli", "src/bin/cli.rs", "native-product"),
         (
             "numera-http-observer",
             "src/bin/http_observer.rs",

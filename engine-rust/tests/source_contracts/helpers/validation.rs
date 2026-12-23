@@ -1,7 +1,6 @@
 use super::super::*;
-use super::transactions::damaged;
 
-pub(super) fn refused_field(door: &str, field: &str, value: Value) {
+pub(crate) fn refused_field(door: &str, field: &str, value: Value) {
     let tmp = common::TempDirectory::new("contract-refusal").expect("root");
     let root = tmp.path();
     let mut patch = json!({});
@@ -46,7 +45,7 @@ pub(super) fn refused_field(door: &str, field: &str, value: Value) {
     assert_refused(s, &v, field);
     assert_eq!(snapshot(root), before, "refusal changed payload bytes");
 }
-pub(super) fn refused_record(path: &str, value: Value, fragment: &str) {
+pub(crate) fn refused_record(path: &str, value: Value, fragment: &str) {
     let tmp = common::TempDirectory::new("contract-record").expect("root");
     let mut p = record();
     let parts = path.split('.').collect::<Vec<_>>();
@@ -90,7 +89,7 @@ pub(super) fn refused_record(path: &str, value: Value, fragment: &str) {
     );
     assert_eq!(snapshot(tmp.path()), before);
 }
-pub(super) fn accepted_record(path: &str, value: Value) {
+pub(crate) fn accepted_record(path: &str, value: Value) {
     let tmp = common::TempDirectory::new("contract-record-control").expect("root");
     let mut p = record();
     p["fingerprint"][path] = value.clone();
@@ -101,7 +100,7 @@ pub(super) fn accepted_record(path: &str, value: Value) {
     let actual = read(tmp.path(), "profiles", &id);
     assert_eq!(actual["fingerprint"][path], value);
 }
-pub(super) fn vendor_refused(value: Value, field: &str, index: Option<usize>) {
+pub(crate) fn vendor_refused(value: Value, field: &str, index: Option<usize>) {
     let tmp = common::TempDirectory::new("contract-vendor").expect("root");
     let rows = if index.is_some() {
         let mut r = json!([{"name":"first"},{"name":"second"},{},{"name":"fourth"}]);
@@ -118,7 +117,7 @@ pub(super) fn vendor_refused(value: Value, field: &str, index: Option<usize>) {
     }
     assert_eq!(snapshot(tmp.path()), before);
 }
-pub(super) fn vendor_alias(value: Value, field: &str, want: Value) {
+pub(crate) fn vendor_alias(value: Value, field: &str, want: Value) {
     let tmp = common::TempDirectory::new("contract-vendor-alias").expect("root");
     let (s, v) = http(
         tmp.path(),
@@ -135,7 +134,7 @@ pub(super) fn vendor_alias(value: Value, field: &str, want: Value) {
     let got = read(tmp.path(), "dashboard", &id);
     assert_eq!(got[field], want);
 }
-pub(super) fn cli_refused(value: Value, fragment: &str) {
+pub(crate) fn cli_refused(value: Value, fragment: &str) {
     let tmp = common::TempDirectory::new("contract-cli-refused").expect("root");
     let before = snapshot(tmp.path());
     let out = cli_import(tmp.path(), value);
@@ -147,7 +146,7 @@ pub(super) fn cli_refused(value: Value, fragment: &str) {
     );
     assert_eq!(snapshot(tmp.path()), before);
 }
-pub(super) fn good_vendor() {
+pub(crate) fn good_vendor() {
     let tmp = common::TempDirectory::new("contract-cli-good").expect("root");
     let out = cli_import(
         tmp.path(),
@@ -165,7 +164,7 @@ pub(super) fn good_vendor() {
     );
     valid_twin(tmp.path());
 }
-pub(super) fn proxy_intent() {
+pub(crate) fn proxy_intent() {
     let px = Proxy::from_record(
         &json!({"server":"http://h:1","username":"u","password":"stored","country":"DE"}),
         true,
@@ -184,7 +183,7 @@ pub(super) fn proxy_intent() {
         "preserve"
     );
 }
-pub(super) fn ordinary_proxy() {
+pub(crate) fn ordinary_proxy() {
     let tmp = common::TempDirectory::new("contract-proxy").expect("root");
     let mut p = profile("proxy");
     p.proxy = Some(
@@ -206,7 +205,7 @@ pub(super) fn ordinary_proxy() {
         Some("u")
     );
 }
-pub(super) fn legacy(root: &Path) {
+pub(crate) fn legacy(root: &Path) {
     fs::create_dir_all(root.join("dashboard")).expect("dashboard");
     for (id, extra) in [
         ("nameless", json!({})),
@@ -224,7 +223,7 @@ pub(super) fn legacy(root: &Path) {
         .expect("legacy bytes");
     }
 }
-pub(super) fn assert_listing_preserves_original_files(
+pub(crate) fn assert_listing_preserves_original_files(
     root: &Path,
     before: &BTreeMap<PathBuf, Vec<u8>>,
     reconciles: bool,
@@ -262,7 +261,7 @@ pub(super) fn assert_listing_preserves_original_files(
         "listing changed preexisting bytes or created an unexpected file"
     );
 }
-pub(super) fn legacy_view(route: &str) {
+pub(crate) fn legacy_view(route: &str) {
     let tmp = common::TempDirectory::new("contract-legacy").expect("root");
     legacy(tmp.path());
     made(tmp.path(), json!({"name":"healthy"}));
@@ -288,7 +287,7 @@ pub(super) fn legacy_view(route: &str) {
     }
     assert_listing_preserves_original_files(tmp.path(), &before, route == "/api/profiles");
 }
-pub(super) fn revision(stale: bool) {
+pub(crate) fn revision(stale: bool) {
     let tmp = common::TempDirectory::new("contract-revision").expect("root");
     let original = made(tmp.path(), json!({"name":"a"}));
     let (s, mut fresh) = put(tmp.path(), &original["id"], json!({"notes":"fresh"}));
@@ -315,7 +314,7 @@ pub(super) fn revision(stale: bool) {
         assert_eq!(v["notes"], "fresh");
     }
 }
-pub(super) fn patch_fields() {
+pub(crate) fn patch_fields() {
     let tmp = common::TempDirectory::new("contract-patches").expect("root");
     let p = made(tmp.path(), json!({"name":"p","notes":"keep"}));
     assert_eq!(put(tmp.path(), &p["id"], json!({"notes":"from-A"})).0, 200);
@@ -325,7 +324,7 @@ pub(super) fn patch_fields() {
     assert_eq!(p["tags"], json!(["from-B"]));
     assert_eq!(p["_rev"], 3);
 }
-pub(super) fn password_edit(mode: &str) {
+pub(crate) fn password_edit(mode: &str) {
     let tmp = common::TempDirectory::new("contract-secret").expect("root");
     let p = made(
         tmp.path(),
@@ -356,7 +355,7 @@ pub(super) fn password_edit(mode: &str) {
         );
     }
 }
-pub(super) fn vendor_unreadable(value: Value) {
+pub(crate) fn vendor_unreadable(value: Value) {
     let tmp = common::TempDirectory::new("contract-unreadable").expect("root");
     let (s, v) = http(
         tmp.path(),
@@ -380,7 +379,7 @@ pub(super) fn vendor_unreadable(value: Value) {
         assert!(ids(tmp.path(), "profiles").is_empty());
     }
 }
-pub(super) fn corrupt(root: &Path) -> String {
+pub(crate) fn corrupt(root: &Path) -> String {
     let p = made(root, json!({"name":"legacy"}));
     let id = p["id"].as_str().expect("ID").to_owned();
     let mut rec = read(root, "dashboard", &id);
@@ -394,7 +393,7 @@ pub(super) fn corrupt(root: &Path) -> String {
     .expect("corrupt legacy bytes");
     id
 }
-pub(super) fn corrupt_view(route: &str) {
+pub(crate) fn corrupt_view(route: &str) {
     let tmp = common::TempDirectory::new("contract-corrupt-view").expect("root");
     corrupt(tmp.path());
     made(tmp.path(), json!({"name":"innocent"}));
@@ -409,7 +408,7 @@ pub(super) fn corrupt_view(route: &str) {
     };
     assert_eq!(n, 2, "corrupt record was hidden");
 }
-pub(super) fn proxy_roundtrip(entry: Value) {
+pub(crate) fn proxy_roundtrip(entry: Value) {
     let tmp = common::TempDirectory::new("contract-structured-proxy").expect("root");
     let (s, v) = http(
         tmp.path(),
@@ -436,7 +435,7 @@ pub(super) fn proxy_roundtrip(entry: Value) {
         entry.get("type").cloned().unwrap_or(json!("HTTP"))
     );
 }
-pub(super) fn conversion_failure(import: bool) {
+pub(crate) fn conversion_failure(import: bool) {
     use numera_core::vault::testing::{Action, with_observer};
     let tmp = common::TempDirectory::new("contract-conversion-fault").expect("root");
     let before = snapshot(tmp.path());
@@ -479,7 +478,7 @@ pub(super) fn conversion_failure(import: bool) {
         "failed conversion lost engine twin"
     );
 }
-pub(super) fn full_roundtrip() {
+pub(crate) fn full_roundtrip() {
     let tmp = common::TempDirectory::new("contract-full").expect("root");
     let full = json!({"name":"full","folder":"Ads","os":"macOS","engine":"camoufox","browser":"Chrome","browserVersion":"131.0.0.0","userAgent":"Mozilla/5.0 (Macintosh)","screen":"2560x1440","cores":12,"memory":32,"webglVendor":"Apple","webglRenderer":"Apple M2","canvas":"Noise","webrtc":"Altered","audio":"Noise","fonts":"Masked","clientRects":"Noise","webglImage":"Noise","mediaDevices":"Masked","locale":"en-GB","timezone":"Europe/London","geo":"Prompt","mediaVideo":2,"mediaAudio":2,"mediaSpeakers":1,"fontList":"Arial\nHelvetica","osVersion":"14.0.0","deviceModel":"","maxTouchPoints":0,"devicePixelRatio":2.0,"seed":4242,"dnt":true,"proxy":{"type":"HTTP","host":"127.0.0.1","port":"8080","user":"u","pass":"p","country":"GB"},"notes":"hello","tags":["work","ads"],"startupUrls":"https://example.test/","extensions":"","launchArgs":"--mute-audio","bookmarks":"Home | https://example.test/","dns":"1.1.1.1","ipBased":["timezone"],"clearOnStart":["cookies"],"switchedOff":["googleServices"]});
     let got = made(tmp.path(), full.clone());

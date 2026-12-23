@@ -3,8 +3,42 @@
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
-fn number_from_token(token: &str) -> serde_json::Number {
-    serde_json::Number::from_string_unchecked(token.to_owned())
+pub const NAN_SENTINEL: &str = "1.1e+999900";
+pub const POS_INF_SENTINEL: &str = "1.2e+999900";
+pub const NEG_INF_SENTINEL: &str = "-1.2e+999900";
+
+pub fn canonical_token(raw: &str) -> &str {
+    match raw {
+        NAN_SENTINEL => "NaN",
+        POS_INF_SENTINEL => "Infinity",
+        NEG_INF_SENTINEL => "-Infinity",
+        other => other,
+    }
+}
+
+pub fn nonfinite_label(number: &serde_json::Number) -> Option<&'static str> {
+    match number.as_str() {
+        NAN_SENTINEL | "NaN" => Some("NaN"),
+        POS_INF_SENTINEL | "Infinity" => Some("Infinity"),
+        NEG_INF_SENTINEL | "-Infinity" => Some("-Infinity"),
+        _ => None,
+    }
+}
+
+pub fn number_from_token(token: &str) -> serde_json::Number {
+    let normalized = match token {
+        "NaN" => NAN_SENTINEL,
+        "Infinity" => POS_INF_SENTINEL,
+        "-Infinity" => NEG_INF_SENTINEL,
+        other => other,
+    };
+    normalized
+        .parse::<serde_json::Number>()
+        .expect("valid JSON number")
+}
+
+pub fn number_value(token: &str) -> Value {
+    Value::Number(number_from_token(token))
 }
 
 fn strings(value: &Value, seen: &mut HashSet<String>) {

@@ -35,7 +35,7 @@ pub mod reflection;
 pub mod schedule_commands;
 pub mod settings_commands;
 pub mod settings_output;
-pub mod v050_commands;
+pub use crate::cli_v050 as v050_commands;
 pub mod vault_commands;
 pub mod warmup_commands;
 
@@ -75,7 +75,7 @@ pub fn registry() -> Command {
     for command in administration::commands()
         .into_iter()
         .chain(automation_registry::commands())
-        .chain(v050_commands::commands())
+        .chain(crate::cli_v050::commands())
     {
         root = root.subcommand(command);
     }
