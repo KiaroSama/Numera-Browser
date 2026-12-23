@@ -25,7 +25,7 @@ mod lock_modes;
 mod process_modes;
 #[path = "../common/windows_handle_diagnostics.rs"]
 mod windows_handle_diagnostics;
-pub(super) fn descriptors() -> io::Result<usize> {
+pub(crate) fn descriptors() -> io::Result<usize> {
     #[cfg(unix)]
     {
         fs::read_dir(if cfg!(target_os = "linux") {
@@ -49,7 +49,7 @@ pub(super) fn descriptors() -> io::Result<usize> {
         Ok(count as usize)
     }
 }
-pub(super) fn wait(path: &Path) -> io::Result<()> {
+pub(crate) fn wait(path: &Path) -> io::Result<()> {
     let end = Instant::now() + Duration::from_secs(30);
     while !path.is_file() {
         if Instant::now() >= end {

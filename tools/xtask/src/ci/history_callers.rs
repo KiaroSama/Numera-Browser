@@ -493,9 +493,9 @@ fn log_retention_callers(
         root,
         case,
         path,
-        // The current caller adds support_info; the selected runtime log and
+        // The current caller adds support_info and cli_v050; the selected runtime log and
         // the constructor bridge remain unchanged.
-        "116127254790258594f011a0223bed549bc594628ba1b1942be53933195f9570",
+        "991ae82696ceabb0b638a9ce762191c0314681118cd791b1bb3a7e8c22be597a",
     )?;
     let current = fs::read(root.join(RUNTIME_LOG))?;
     let current_sha = super::sha(&current);

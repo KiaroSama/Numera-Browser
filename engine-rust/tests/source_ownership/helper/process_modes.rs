@@ -1,10 +1,38 @@
+use crate::fd_and_adapter::capture_initialization_diagnostic;
 use crate::*;
 
 pub(super) fn dispatch(
     mode: &str,
     args: &[String],
 ) -> Option<Result<i32, Box<dyn std::error::Error>>> {
-    let result = match mode {
+    if !matches!(
+        mode,
+        "job-environment"
+            | "--metadata"
+            | "closed-writers"
+            | "native-serve"
+            | "partial-writer"
+            | "panic-capture"
+            | "damage-nested"
+            | "ready"
+            | "watch"
+            | "emit"
+            | "match-current-record"
+            | "leaf"
+            | "lease-leaf"
+            | "plain-orphan"
+            | "membership"
+            | "tree"
+            | "reported-tree"
+            | "sleep"
+    ) {
+        return None;
+    }
+    Some(dispatch_inner(mode, args))
+}
+
+fn dispatch_inner(mode: &str, args: &[String]) -> Result<i32, Box<dyn std::error::Error>> {
+    match mode {
         "job-environment" => {
             numera_core::storage::atomic::write_json(
                 Path::new(&args[1]),
@@ -418,7 +446,6 @@ pub(super) fn dispatch(
             thread::sleep(Duration::from_secs(30));
             Ok(0)
         }
-        _ => return None,
-    };
-    Some(result)
+        _ => unreachable!("guarded by dispatch"),
+    }
 }

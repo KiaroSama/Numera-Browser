@@ -4,7 +4,25 @@ pub(super) fn dispatch(
     mode: &str,
     args: &[String],
 ) -> Option<Result<i32, Box<dyn std::error::Error>>> {
-    let result = match mode {
+    if !matches!(
+        mode,
+        "lock-renderer"
+            | "lock-browser"
+            | "lock"
+            | "hold-lock"
+            | "hold-lease"
+            | "config"
+            | "cross-write"
+            | "session"
+            | "owned-exit"
+    ) {
+        return None;
+    }
+    Some(dispatch_inner(mode, args))
+}
+
+fn dispatch_inner(mode: &str, args: &[String]) -> Result<i32, Box<dyn std::error::Error>> {
+    match mode {
         "lock-renderer" => {
             let root = Path::new(&args[1]);
             let lock = DataLock::new(root.join("renderer.lock"))?;
@@ -156,7 +174,6 @@ pub(super) fn dispatch(
             tree.settle(Duration::from_secs(2))?;
             Ok(0)
         }
-        _ => return None,
-    };
-    Some(result)
+        _ => unreachable!("guarded by dispatch"),
+    }
 }

@@ -1,3 +1,4 @@
+use crate::fd_and_adapter::capture_initialization_diagnostic;
 use crate::*;
 
 #[cfg(windows)]
