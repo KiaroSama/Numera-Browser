@@ -1,52 +1,53 @@
 
 :root {
   color-scheme: dark;
-  --bg-rail: #14181f;
-  --bg-0: #191d24;
-  --bg-1: #1f242c;
-  --bg-2: #252b35;
-  --bg-3: #2c323e;
-  --bg-hover: #2a303b;
-  --bd-1: #2e343f;
-  --bd-2: #39404e;
-  --bd-3: #495264;
-  --tx-1: #eceef3;
-  --tx-2: #a8aebd;
-  --tx-3: #7d8494;
-  --tx-4: #727a8c;
-  --bg: #191d24;
-  --bg2: #1f242c;
-  --surface: #252b35;
-  --surface2: #2c323e;
-  --line: #39404e;
-  --lineSoft: #2e343f;
-  --text: #ECEDF5;
-  --muted: #A2A7BC;
-  --dim: #6E7488;
-  --violet: #8B7CFF;
-  --violetDeep: #6D5CE8;
-  --violetDim: #2C265221;
-  --lilac: #B7ADFF;
-  --mint: #4FE0B0;
-  --mintDim: #1B4A3E;
-  --amber: #F2B84B;
-  --amberDim: rgba(240,180,80,.14);
-  --red: #FF6B7A;
-  --grey: #7C8296;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms; --dur: 170ms; --dur-slow: 200ms;
+  --bg-rail: #0d0f14;
+  --bg-0: #11141b;
+  --bg-1: #171b24;
+  --bg-2: #1e2330;
+  --bg-3: #242a38;
+  --bg-hover: #1e2330;
+  --bd-1: #262c3a;
+  --bd-2: #343c4e;
+  --bd-3: #465068;
+  --tx-1: #f1f3f8;
+  --tx-2: #a9b1c3;
+  --tx-3: #8b94a8;
+  --tx-4: #8b94a8;
+  --bg: #11141b;
+  --bg2: #171b24;
+  --surface: #171b24;
+  --surface2: #1e2330;
+  --line: #5c667d;
+  --lineSoft: #262c3a;
+  --text: #f1f3f8;
+  --muted: #a9b1c3;
+  --dim: #8b94a8;
+  --violet: #8b7cff;
+  --violetDeep: #6d5ce8;
+  --violetDim: rgba(139, 124, 255, 0.14);
+  --lilac: #b7adff;
+  --mint: #34d399;
+  --mintDim: rgba(52, 211, 153, 0.14);
+  --amber: #f5b942;
+  --amberDim: rgba(245, 185, 66, 0.14);
+  --red: #ff6b7a;
+  --redDim: rgba(255, 107, 122, 0.14);
+  --grey: #8b94a8;
   --radius-sm: 6px; --radius: 8px; --radius-lg: 12px;
-  --focus-ring: var(--lilac);
+  --focus-ring: #b7adff;
 
-  /* Semantic layer. The names above say what a colour *is*; these say what it
-     is *for*, so a surface can be restyled without hunting down every rule that
-     happened to use the same hex. Both themes define the same set, which is why
-     switching is one attribute and never a second code path. */
+  /* Semantic layer */
   --surface-page: var(--bg);
   --surface-rail: var(--bg-rail);
   --surface-panel: var(--surface);
   --surface-raised: var(--surface2);
   --text-primary: var(--text);
   --text-secondary: var(--muted);
-  --text-tertiary: var(--text-secondary);
+  --text-tertiary: var(--tx-3);
   --border-strong: var(--line);
   --border-subtle: var(--lineSoft);
   --accent: var(--violet);
@@ -57,51 +58,49 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-rail: #e4e7ee;
-  --bg-0: #eef0f4;
+  --bg-rail: #eceef3;
+  --bg-0: #f4f5f9;
   --bg-1: #ffffff;
-  --bg-2: #f6f7fa;
-  --bg-3: #e9ebf1;
-  --bg-hover: #eceef4;
-  --bd-1: #e3e6ec;
-  --bd-2: #d3d7e0;
-  --bd-3: #c3c8d4;
-  --tx-1: #171826;
-  --tx-2: #5c5f79;
-  --tx-3: #7d8096;
-  --tx-4: #9a9db8;
-  --bg: #F5F5FB;
-  --bg2: #FFFFFF;
-  --surface: #FFFFFF;
-  --surface2: #F0F0F8;
-  --line: #E3E3EE;
-  --lineSoft: #EDEDF5;
-  --text: #171826;
-  --muted: #5C5F79;
-  --dim: #9A9DB8;
-  --violet: #6D5CE8;
-  --violetDeep: #5A48D6;
-  --violetDim: #ECE9FB;
-  --lilac: #6D5CE8;
-  --mint: #12B886;
-  --mintDim: #DCF5EC;
-  --amber: #B7860B;
-  --amberDim: #FBEFD3;
-  --red: #E5484D;
-  --grey: #8A8DA6;
-  --focus-ring: #5A48D6;
+  --bg-2: #f0f2f7;
+  --bg-3: #e5e8f0;
+  --bg-hover: #f0f2f7;
+  --bd-1: #dfe3ec;
+  --bd-2: #c9d0dd;
+  --bd-3: #adb6c8;
+  --tx-1: #141720;
+  --tx-2: #4a5165;
+  --tx-3: #5d657a;
+  --tx-4: #5d657a;
+  --bg: #f4f5f9;
+  --bg2: #ffffff;
+  --surface: #ffffff;
+  --surface2: #f0f2f7;
+  --line: #7b8499;
+  --lineSoft: #dfe3ec;
+  --text: #141720;
+  --muted: #4a5165;
+  --dim: #5d657a;
+  --violet: #5b4be0;
+  --violetDeep: #5b4be0;
+  --violetDim: rgba(91, 75, 224, 0.11);
+  --lilac: #5b4be0;
+  --mint: #0b7a53;
+  --mintDim: rgba(11, 122, 83, 0.11);
+  --amber: #7a5200;
+  --amberDim: rgba(122, 82, 0, 0.11);
+  --red: #b41f2c;
+  --redDim: rgba(180, 31, 44, 0.1);
+  --grey: #5d657a;
+  --focus-ring: #5b4be0;
 
-  /* Semantic layer. The names above say what a colour *is*; these say what it
-     is *for*, so a surface can be restyled without hunting down every rule that
-     happened to use the same hex. Both themes define the same set, which is why
-     switching is one attribute and never a second code path. */
+  /* Semantic layer */
   --surface-page: var(--bg);
   --surface-rail: var(--bg-rail);
   --surface-panel: var(--surface);
   --surface-raised: var(--surface2);
   --text-primary: var(--text);
   --text-secondary: var(--muted);
-  --text-tertiary: var(--text-secondary);
+  --text-tertiary: var(--tx-3);
   --border-strong: var(--line);
   --border-subtle: var(--lineSoft);
   --accent: var(--violet);
@@ -213,6 +212,7 @@ a { color: inherit; }
 .ps-btn.primary { background: var(--accent-strong); color: #fff; box-shadow: 0 3px 14px color-mix(in srgb, var(--violet) 20%, transparent); }
 .ps-btn.primary:hover { filter: brightness(.96); transform: translateY(-1px); }
 .ps-btn.primary:active { transform: none; }
+.ps-btn:disabled { opacity: .48; cursor: not-allowed; box-shadow: none; transform: none; }
 .ps-btn.primary:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; transform: none; }
 .ps-btn.ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
 .ps-btn.ghost:hover { background: var(--surface2); border-color: var(--bd-3); }
@@ -258,7 +258,8 @@ a { color: inherit; }
 /* The pencil only appears on hover: a permanent one on every row is noise, and
    the name is the obvious thing to click anyway. */
 .ps-pname.editable { display: inline-flex; align-items: center; gap: 5px; cursor: text;
-  border-radius: 5px; padding: 1px 5px; margin-left: -5px; transition: background .12s; }
+  background: none; border: none; color: inherit; font: 600 13px/1.2 inherit; text-align: left;
+  border-radius: 5px; padding: 2px 5px; margin-left: -5px; min-height: 24px; transition: background .12s; }
 .ps-pname.editable:hover { background: var(--bg); }
 .ps-pname.busy { opacity: .55; }
 .ps-pname-pen { opacity: 0; color: var(--muted); transition: opacity .12s; }
@@ -271,7 +272,7 @@ a { color: inherit; }
 .ps-status.stopped { background: var(--grey); }
 .ps-tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
 .ps-tag { font-size: 10px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
-.ps-tag.clickable { cursor: pointer; transition: border-color .15s, color .15s; }
+.ps-tag.clickable { cursor: pointer; min-height: 24px; display: inline-flex; align-items: center; transition: border-color .15s, color .15s; }
 .ps-tag.clickable:hover { color: var(--text); border-color: var(--violet); }
 .ps-tag.on { color: var(--bg); background: var(--violet); border-color: var(--violet); }
 .ps-shared { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; font-size: 9px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--amber); background: var(--amberDim, rgba(240,180,80,.14)); padding: 1px 6px; border-radius: 5px; vertical-align: middle; }
@@ -290,7 +291,7 @@ a { color: inherit; }
 .ps-iconbtn:hover { color: var(--text); border-color: var(--violet); }
 
 .ps-toaster { position: fixed; top: 18px; right: 18px; display: flex; flex-direction: column; gap: 10px; z-index: 1000; }
-.ps-toast { display: flex; align-items: center; gap: 10px; min-width: 240px; max-width: 380px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--text); background: var(--surface2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.35); cursor: pointer; animation: toastIn .22s ease; }
+.ps-toast { display: flex; align-items: center; gap: 10px; min-width: 240px; max-width: 380px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--text); background: var(--surface2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: toastIn .22s ease; }
 .ps-toast.success { border-left: 3px solid var(--mint); } .ps-toast.success svg { color: var(--mint); }
 .ps-toast.error { border-left: 3px solid var(--red); } .ps-toast.error svg { color: var(--red); }
 .ps-toast.info { border-left: 3px solid var(--violet); } .ps-toast.info svg { color: var(--lilac); }
@@ -579,7 +580,7 @@ select.ps-in { cursor: pointer; }
 /* A credential cell: masked by default, revealed on demand. This table is the
    kind of thing people screen-share, so a password should take one deliberate
    click to show rather than being on display by default. */
-.ps-iconbtn.xs { width: 22px; height: 22px; border-radius: 6px; border-color: transparent; background: transparent; }
+.ps-iconbtn.xs { width: 24px; height: 24px; min-width: 24px; min-height: 24px; border-radius: 6px; border-color: transparent; background: transparent; }
 .ps-secret { display: inline-flex; align-items: center; gap: 4px; }
 .ps-secret code { letter-spacing: .5px; }
 .ps-iconbtn.sm.danger:hover { color: var(--red); border-color: var(--red); }
@@ -614,17 +615,14 @@ select.ps-in { cursor: pointer; }
 .ps-set-missing { font-size: 10px; color: var(--amber); font-weight: 600; }
 .ps-set-counts { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--lineSoft); font-size: 12px; color: var(--muted); }
 .ps-set-counts b { color: var(--text); font-weight: 700; }
-.ps-folders-manage { background: none; border: none; color: var(--violet); font-size: 10.5px; font-weight: 600; cursor: pointer; font-family: inherit; padding: 0; }
+.ps-folders-manage { background: none; border: none; color: var(--violet); font-size: 10.5px; font-weight: 600; cursor: pointer; font-family: inherit; padding: 4px 6px; min-height: 24px; display: inline-flex; align-items: center; }
 .ps-folders-manage:hover { color: var(--lilac); text-decoration: underline; }
+.ps-check-hit { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; cursor: pointer; }
 
-@media (max-width: 860px) {
-  .ps-side { position: fixed; z-index: 40; transform: translateX(-100%); }
+@media (max-width: 768px) {
   .ps-search { max-width: 40vw; }
   .ps-row { flex-direction: column; gap: 0; }
   .ps-eng-title { font-size: 24px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
 .ps-update-panel { min-width: 0; }
 .ps-update-panel .ps-set-h { color: var(--text); }

@@ -19,11 +19,23 @@ pub(super) fn build() -> ci::Result<(Temp, BTreeMap<String, String>, Value)> {
 }
 pub(super) fn engines(tmp: &Temp) -> TestResult {
     for name in if cfg!(windows) {
-        ["Numera Browser.exe", "engine/numera-engine.exe"]
+        [
+            "Numera Browser.exe",
+            "engine/numera-engine.exe",
+            "engine/Numera-Browser-cli.exe",
+        ]
     } else if cfg!(target_os = "macos") {
-        ["numera", "engine/numera-engine"]
+        [
+            "numera",
+            "engine/numera-engine",
+            "engine/Numera-Browser-cli",
+        ]
     } else {
-        ["Numera Browser", "engine/numera-engine"]
+        [
+            "Numera Browser",
+            "engine/numera-engine",
+            "engine/Numera-Browser-cli",
+        ]
     } {
         tmp.write(name, b"typed external boundary fixture, never executed")?;
     }
@@ -463,7 +475,11 @@ pub(super) fn macos_controls() -> TestResult {
     let tmp = Temp::new("release-macos")?;
     let stage = tmp.0.join("portable path with spaces");
     fs::create_dir_all(stage.join("engine"))?;
-    let paths = [stage.join("numera"), stage.join("engine/numera-engine")];
+    let paths = [
+        stage.join("numera"),
+        stage.join("engine/numera-engine"),
+        stage.join("engine/Numera-Browser-cli"),
+    ];
     let content = macho();
     for p in &paths {
         fs::write(p, &content)?;

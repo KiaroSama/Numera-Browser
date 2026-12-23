@@ -11,15 +11,15 @@
     {
       "metadata": {
         "name": "scrapling",
-        "version": "0.5.2"
+        "version": "0.5.4"
       },
       "download_info": {
-        "url": "https://files.pythonhosted.org/packages/8f/a2/cb9f61c57267dbc09e9683f63bea9d7d779f207b8ee84bb97c452744b893/scrapling-0.5.2-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/fb/8f/64123c5222918da159ae06be6cc2f08a3cce7d4672501e71a7a7efa26dab/scrapling-0.5.4-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "b5a6b5fb98d8c61e60af69ebc7d420dbffcd7c5ea94f2a81491333f57c6a6bda"
+            "sha256": "ac0dff81167ad7e901ea7f46dabf47e73103ad6dbf6c6c45c067206ed76a6c1d"
           },
-          "hash": "sha256=b5a6b5fb98d8c61e60af69ebc7d420dbffcd7c5ea94f2a81491333f57c6a6bda"
+          "hash": "sha256=ac0dff81167ad7e901ea7f46dabf47e73103ad6dbf6c6c45c067206ed76a6c1d"
         }
       }
     },
@@ -55,16 +55,16 @@
     },
     {
       "metadata": {
-        "name": "orjson",
-        "version": "3.13.0"
+        "name": "msgspec",
+        "version": "0.23.0"
       },
       "download_info": {
-        "url": "https://files.pythonhosted.org/packages/ea/8c/bb07c368abbf4021c4cd01c12edb526e00090f7f750ff1b88da6e6b6c7a6/orjson-3.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "url": "https://files.pythonhosted.org/packages/59/7a/910a8ff19a5e759f6775eb9efc3b27c509d8c3705f142ab18b9ef3ae0c48/msgspec-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "bceadfd314bd238f584fc229a4bbaf0e573597e7a026dec5429fbf29fd66c641"
+            "sha256": "c08f294663135183bd633efd843645687285a445054a876c37506d4e9de7d80b"
           },
-          "hash": "sha256=bceadfd314bd238f584fc229a4bbaf0e573597e7a026dec5429fbf29fd66c641"
+          "hash": "sha256=c08f294663135183bd633efd843645687285a445054a876c37506d4e9de7d80b"
         }
       }
     },

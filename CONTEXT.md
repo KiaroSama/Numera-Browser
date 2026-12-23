@@ -55,3 +55,7 @@ _Avoid_: No visible windows
 **Recovery journal**:
 The durable record that distinguishes a completed update from an interrupted replacement and permits controlled recovery.
 _Avoid_: Backup copy
+
+**Four-surface parity**:
+Every user-facing feature stays synchronized across the dedicated CLI (`Numera-Browser-cli`), the HTTP API (with `openapi-native.json`), MCP (stdio and `--bridge`), and the Rust/WASM dashboard GUI. Soft-delete moves profiles to Trash in the GUI by default and via `delete --trash` / `DELETE ?permanent=false` / MCP `trash: true` on automation surfaces.
+_Avoid_: GUI-only features, unexposed CLI flags

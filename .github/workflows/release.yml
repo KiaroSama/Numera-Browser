@@ -106,7 +106,7 @@ jobs:
           suffix=''
           shell='Numera Browser'
           if [[ "$RUNNER_OS" == Windows ]]; then suffix=.exe; shell='Numera Browser.exe'; fi
-          for file in "$shell" "engine/numera-engine$suffix" "engine/numera-browser-runtime$suffix"; do
+          for file in "$shell" "engine/numera-engine$suffix" "engine/Numera-Browser-cli$suffix" "engine/numera-browser-runtime$suffix"; do
             cargo run --manifest-path tools/xtask/Cargo.toml --locked -- verify-binary --executable "$stage/$file" --target "$PLATFORM"
             "$stage/$file" --build-info | jq -e --arg sha "$GITHUB_SHA" --arg version "$RELEASE_VERSION" \
               '.source_sha == $sha and .version == $version and .product == "Numera Browser"'

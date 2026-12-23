@@ -3,7 +3,10 @@ source_test!(
     test_complete_replay_comparison_ignores_only_object_key_order,
     "tests/test_replay_contracts.py::test_complete_replay_comparison_ignores_only_object_key_order",
     {
-        let huge = Value::Number(serde_json::Number::from_string_unchecked("9".repeat(400)));
+        let huge = Value::Number(
+            serde_json::from_value(json!({"$serde_json::private::Number": "9".repeat(400)}))
+                .expect("number token"),
+        );
         require_equal(&huge, &huge, "large integer")?;
         let expected = json!({"id":"real-generated-id","nested":{"enabled":true,"count":1},"items":["first","second"],"secret":"synthetic"});
         require_equal(
@@ -53,7 +56,10 @@ source_test!(
     "tests/test_replay_contracts.py::test_replay_comparison_refuses_nonfinite_values_without_printing_payloads",
     {
         for raw in ["NaN", "Infinity", "-Infinity"] {
-            let value = Value::Number(serde_json::Number::from_string_unchecked(raw.into()));
+            let value = Value::Number(
+                serde_json::from_value(json!({"$serde_json::private::Number": raw}))
+                    .expect("number token"),
+            );
             assert!(
                 require_equal(
                     &Value::Object(serde_json::Map::from_iter([(

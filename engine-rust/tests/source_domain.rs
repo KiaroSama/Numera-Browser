@@ -61,7 +61,10 @@ fn problems(record: &Value) -> Vec<String> {
 // serde_json's arbitrary precision test constructor preserves the nonfinite
 // in-memory values the Python cases inject. They never pass through JSON text.
 fn nonfinite(text: &str) -> Value {
-    Value::Number(serde_json::Number::from_string_unchecked(text.into()))
+    Value::Number(
+        serde_json::from_value(json!({"$serde_json::private::Number": text}))
+            .expect("number token"),
+    )
 }
 fn numeric_record(field: &str, value: Value) -> Value {
     // Insert directly: json! serializes Values and intentionally rejects these

@@ -33,6 +33,10 @@ pub struct ExtractRequest {
     #[serde(default)]
     pub adaptive: bool,
     #[serde(default)]
+    pub pierce_shadow: bool,
+    #[serde(default)]
+    pub load_dom: bool,
+    #[serde(default)]
     pub mode: ExtractMode,
     pub origin: String,
     pub url: Option<String>,
@@ -86,6 +90,8 @@ pub(super) struct ParserRequest<'a> {
     pub base_url: Option<&'a str>,
     pub extract_links: bool,
     pub adaptive: bool,
+    pub pierce_shadow: bool,
+    pub load_dom: bool,
     pub cdp: Option<CdpRequest<'a>>,
     pub selectors: &'a [String],
     pub max_bytes: usize,
@@ -99,6 +105,8 @@ pub(super) struct CdpRequest<'a> {
     pub target: &'a str,
     pub new_context: bool,
     pub html_limit: usize,
+    pub pierce_shadow: bool,
+    pub load_dom: bool,
 }
 
 const fn version() -> u8 {

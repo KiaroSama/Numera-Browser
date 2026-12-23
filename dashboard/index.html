@@ -19,19 +19,20 @@
          app - the hardcoded value that used to live here could never follow a
          theme switch. Repeated from app.css on purpose: this must work with
          no JS at all, so it cannot read from the bundle. */
-      :root { --boot-bg: #191d24; color-scheme: dark; }
-      :root[data-theme="light"] { --boot-bg: #eef0f4; color-scheme: light; }
+      :root { --boot-bg: #11141b; color-scheme: dark; }
+      :root[data-theme="light"] { --boot-bg: #f4f5f9; color-scheme: light; }
       html, body { margin: 0; background: var(--boot-bg); }
     </style>
   </head>
   <body>
     <div id="root"></div>
     <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/assets/v050.css" />
     <div id="dashboard-startup-error" class="ps-root" hidden>
       <div class="ps-locked">
         <div class="ps-locked-card">
-          <h1 role="alert">Numera Browser couldn't start</h1>
-          <p>Try starting the dashboard again.</p>
+          <h1>Numera Browser couldn't start</h1>
+          <p role="alert">Try starting the dashboard again.</p>
           <button type="button" id="retry-dashboard" class="ps-btn ghost">Try again</button>
         </div>
       </div>

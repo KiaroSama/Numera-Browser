@@ -8,11 +8,107 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 a.view = id.into();
                 a.view_error = None;
                 a.modal.clear();
+                a.audit_target.clear();
                 a.rename.clear();
             });
             draw();
             load_visible_view(false).await;
         }
+        "profile-tab" => {
+            let tab = if id == "trash" { "trash" } else { "active" };
+            change(|a| {
+                a.view = "profiles".into();
+                a.profile_tab = tab.into();
+                a.trash_error.clear();
+                a.selected.clear();
+            });
+            draw();
+            if tab == "trash" && a.live() {
+                change(|a| a.trash_loading = true);
+                draw();
+                load_trash().await;
+            }
+        }
+        "refresh-trash" => {
+            if a.live() {
+                load_trash().await;
+            }
+        }
+        "audit-profile" => {
+            let target_id = if !id.is_empty() {
+                id.to_owned()
+            } else {
+                a.audit_target.clone()
+            };
+            if target_id.is_empty() {
+                return Ok(true);
+            }
+            if a.live() {
+                let path = crate::release_controls::profile_path(&target_id, "/audit")
+                    .ok_or_else(|| fail("Invalid profile ID."))?;
+                let report = request("POST", &path, None).await?;
+                if alive() {
+                    change(|a| {
+                        a.audits.insert(target_id.clone(), report);
+                        a.audit_target = target_id;
+                    });
+                }
+            } else if let Some(p) = a.profiles.iter().find(|p| s(p, "id") == target_id) {
+                let report = local_audit(p);
+                change(|a| {
+                    a.audits.insert(target_id.clone(), report);
+                    a.audit_target = target_id;
+                });
+            }
+        }
+        "close-audit" => {
+            change(|a| a.audit_target.clear());
+            restore_last_focus();
+        }
+        "noop" => {}
+        "restore-profile" => {
+            if a.live() {
+                let path = crate::release_controls::profile_path(id, "/restore")
+                    .ok_or_else(|| fail("Invalid profile ID."))?;
+                request("POST", &path, None).await?;
+                change(|a| a.say("Profile restored.", false));
+                let _ = refresh().await;
+                load_trash().await;
+            } else {
+                change(|a| {
+                    if let Some(pos) = a
+                        .trash
+                        .iter()
+                        .position(|t| s(t, "profile_id") == id || s(t, "id") == id)
+                    {
+                        let entry = a.trash.remove(pos);
+                        let restored = entry.get("profile").cloned().unwrap_or_else(|| {
+                            let mut p = new_profile("", a.default_engine());
+                            p["id"] = json!(id);
+                            p["name"] = entry["name"].clone();
+                            p["_new"] = json!(false);
+                            p
+                        });
+                        a.profiles.push(restored);
+                        a.say("Profile restored.", false);
+                    }
+                });
+            }
+        }
+        "purge-profile" => confirm(
+            "purge-profile",
+            vec![id.into()],
+            "Delete permanently?",
+            "This permanently removes the profile and its saved data. You cannot undo this.",
+            "Delete permanently",
+        ),
+        "empty-trash" => confirm(
+            "empty-trash",
+            vec![],
+            "Empty trash?",
+            "This permanently removes every profile in Trash. You cannot undo this.",
+            "Empty trash",
+        ),
         "retry-view" => load_visible_view(true).await,
         "folder" => change(|a| {
             a.folder = id.into();
@@ -226,18 +322,29 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             let rows = chosen_profiles(if act == "delete-profile" { id } else { "" });
             let n = rows.len();
             let running = rows.iter().filter(|p| s(p, "status") == "running").count();
+            let (title, body, label) = if n == 1 {
+                (
+                    "Move this profile to Trash?".into(),
+                    format!(
+                        "This moves the profile to Trash so you can restore it later or delete it permanently. {running} running now."
+                    ),
+                    "Move to Trash",
+                )
+            } else {
+                (
+                    format!("Delete {n} profiles?"),
+                    format!(
+                        "Deleting {n} profiles. The browser session goes too — cookies, logins and local storage. There is no undo. {running} of them are running right now."
+                    ),
+                    "Delete",
+                )
+            };
             confirm(
                 "delete-profiles",
                 rows.iter().map(|p| s(p, "id").into()).collect(),
-                &if n == 1 {
-                    "Delete this profile?".into()
-                } else {
-                    format!("Delete {n} profiles?")
-                },
-                &format!(
-                    "Deleting {n} profiles. The browser session goes too — cookies, logins and local storage. There is no undo. {running} of them are running right now."
-                ),
-                "Delete",
+                &title,
+                &body,
+                label,
             );
         }
         "export-profiles" => {

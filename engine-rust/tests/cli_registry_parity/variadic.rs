@@ -31,7 +31,10 @@ fn variadic_positionals_preserve_original_option_separated_runs()
         );
         if let Ok(matches) = actual {
             assert_eq!(
-                cli::reflection::values(&registry, &matches),
+                super::project_legacy_parse_values(
+                    cli::reflection::values(&registry, &matches),
+                    &case["values"]
+                ),
                 case["values"],
                 "CLI variadic value differs: case={index}"
             );

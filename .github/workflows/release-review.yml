@@ -41,4 +41,7 @@ jobs:
           path: build/owner-review
           merge-multiple: true
       - name: Verify all platform signatures and archive identities without publication
-        run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci signed-product-review build/owner-review "${{ inputs.source_sha }}"
+        shell: bash
+        env:
+          NUMERA_REVIEW_SOURCE_SHA: ${{ inputs.source_sha }}
+        run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci signed-product-review build/owner-review "$NUMERA_REVIEW_SOURCE_SHA"

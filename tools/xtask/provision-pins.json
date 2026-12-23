@@ -190,9 +190,9 @@
     }
   ],
   "geoip": {
-    "version": "2026.12.02",
-    "url": "https://github.com/daijro/geoip-all-in-one/releases/download/2026.12.02/geoip-aio-all.mmdb",
-    "sha256": "721566468ad887f0122278ba644a4a072d342774091a05ab81258f075127d8dc",
+    "version": "2026.12.23",
+    "url": "https://github.com/daijro/geoip-all-in-one/releases/download/2026.12.23/geoip-aio-all.mmdb",
+    "sha256": "d91fc274e807ddac660847e62c57cf64626274b7463c9486137c1163ab00ca75",
     "notice_url": "https://raw.githubusercontent.com/daijro/geoip-all-in-one/cd4f0e2f2756b11d93d6ab6062eaa63c92131742/README.md",
     "notice_sha256": "d9b337a3e7981a8e587ed1bc1ed0ca36728672451802ca73522dece58a119093"
   },

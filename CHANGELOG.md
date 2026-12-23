@@ -2,7 +2,19 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [0.50.0] - 2026-12-23
+
+- Add the dedicated `Numera-Browser-cli` executable (Windows `Numera-Browser-cli.exe`, Linux `Numera-Browser-cli`) for headless servers and AI agent MCP clients alongside the desktop `Numera Browser` shell (Windows MSI-only installer with standard Add/Remove Programs uninstall).
+- Add a shared typed `parity_inventory` contract keeping CLI, HTTP (+ OpenAPI `0.50.0`), MCP, and the Rust/WASM dashboard synchronized.
+- Upgrade optional Scrapling parser runtime from `0.5.2` to `0.5.4`, replacing vulnerable `orjson` with `msgspec 0.23.0` (retaining `frostwork 0.2.2` for `w3lib 2.6.0`), adding `pierce_shadow`, `load_dom`, and `SCRAPLING_INTERNAL_REQUESTS=0`.
+- Add cross-field Fingerprint Consistency Audit (`0–100` score + fixes), recoverable Profile Trash & Restore (refusing active sessions and ID conflicts), and workspace Quick Search / `Ctrl+K` Command Palette across all four surfaces.
+- Redesign the Pure Rust/WASM dashboard as a dark-first Precision Command-Center with coordinated light mode, WCAG 2.2 AA contrast, semantic landmarks, focus trapping, and responsive layouts.
+- Default `clean_old_versions_on_update` to `true`, harden updater cleanup for `old-BUILD.*` and unreferenced Scrapling generations while protecting user data, and add a user-facing **Storage & stale caches** inspector/cleaner showing live reclaimable size across CLI, HTTP, MCP, and GUI.
+- Split all 29 oversized Rust source and test files so zero tracked code or test files exceed 800 lines.
+- Formally register architecture roadmap `37` in `docs/roadmap.md` and keep the `numera_core_v2` provider boundary explicit.
+- Converge dependencies across all seven Cargo manifests (`serde 1.0.230`, `serde_json 1.0.157`, `rustls 0.23.49`, `getrandom 0.4.4`, `ctrlc 3.5.4`, `libc 0.2.192`, `tar 0.4.47`, `zip 9.10.1`, `flate2 1.1.11`, `regex 1.13.2`, `tokio 1.55.0`, `tauri 2.13.1`, `tauri-build 2.8.1`, `windows-sys 0.101.0`, `oxc 0.161.0`), GitHub Actions SHA pins (`codeql-action 4.39.7`, `Swatinem/rust-cache`), and GeoIP `2026.12.23`.
+- Add real Rust `cargo-llvm-cov` line coverage (`>85%` gate) in `native-ci.yml` published to GitHub Pages for live README Badge #2, and restore live semantic Badge #1 (`CI`) and Badge #3 (`Gitleaks`).
+- Remove the push-branch `if:` skip condition from `gitleaks.yml` so secret scanning runs on every push.
 
 ## [0.40.0] - 2026-12-02
 

@@ -60,6 +60,8 @@ pub(crate) fn extraction_fields(args: &Map<String, Value>) -> Map<String, Value>
         "new_context",
         "extract_links",
         "adaptive",
+        "pierce_shadow",
+        "load_dom",
     ]
     .into_iter()
     .filter_map(|field| {

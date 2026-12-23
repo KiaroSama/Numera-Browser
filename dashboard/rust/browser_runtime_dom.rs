@@ -40,6 +40,7 @@ pub fn start() -> Result<(), JsValue> {
         startup_error: None,
         last_poll: js_sys::Date::now(),
         update_next: f64::INFINITY,
+        last_focus: String::new(),
         disposed: false,
     }));
     RUNTIME.with(|global| *global.borrow_mut() = Some(r));
@@ -74,6 +75,25 @@ pub fn start() -> Result<(), JsValue> {
         ev.prevent_default();
         let act = target.get_attribute("data-action").unwrap_or_default();
         let id = target.get_attribute("data-id").unwrap_or_default();
+        if matches!(
+            act.as_str(),
+            "commands"
+                | "audit-profile"
+                | "edit"
+                | "new"
+                | "sync"
+                | "bulk"
+                | "edit-proxy"
+                | "import-proxies"
+                | "rename-folder"
+                | "delete-profile"
+                | "delete-selected"
+                | "purge-profile"
+                | "empty-trash"
+        ) {
+            let prev = target.id();
+            runtime().borrow_mut().last_focus = prev;
+        }
         spawn_local(async move {
             if let Err(err) = handle(&act, &id).await
                 && alive()
@@ -102,6 +122,31 @@ pub fn start() -> Result<(), JsValue> {
             if let Err(err) = edit(&scope, &key, &value) {
                 change(|a| a.say(err, true));
             }
+            if scope == "app" && key == "command" {
+                let q = value.trim().to_owned();
+                change(|a| {
+                    a.command_index = 0;
+                    if q.is_empty() {
+                        a.search_results = None;
+                        a.search_query_sent.clear();
+                    }
+                });
+                if !q.is_empty() && snapshot().live() && snapshot().search_query_sent != q {
+                    let encoded: String =
+                        url::form_urlencoded::byte_serialize(q.as_bytes()).collect();
+                    change(|a| a.search_query_sent = q.clone());
+                    spawn_local(async move {
+                        if let Ok(res) =
+                            request("GET", &format!("/api/search?q={encoded}"), None).await
+                            && alive()
+                            && snapshot().command.trim() == q
+                        {
+                            change(|a| a.search_results = Some(res));
+                            draw();
+                        }
+                    });
+                }
+            }
             draw();
         });
     }
@@ -120,18 +165,39 @@ pub fn start() -> Result<(), JsValue> {
         };
         if (key.ctrl_key() || key.meta_key()) && key.key().eq_ignore_ascii_case("k") {
             key.prevent_default();
+            let opening = snapshot().modal != "commands";
+            if opening {
+                let prev = document()
+                    .active_element()
+                    .map(|el| el.id())
+                    .unwrap_or_default();
+                runtime().borrow_mut().last_focus = prev;
+            }
             change(|a| {
-                a.modal = if a.modal == "commands" {
-                    String::new()
-                } else {
+                a.modal = if opening {
                     "commands".into()
+                } else {
+                    String::new()
                 };
                 a.command.clear();
                 a.command_index = 0;
+                a.search_results = None;
+                a.search_query_sent.clear();
             });
             draw();
+            if !opening {
+                restore_last_focus();
+            }
         } else if key.key() == "Escape" {
+            let had_overlay = !snapshot().audit_target.is_empty()
+                || !snapshot().modal.is_empty()
+                || snapshot().editor.is_some()
+                || !snapshot().update_approval.is_null();
             change(|a| {
+                if !a.audit_target.is_empty() {
+                    a.audit_target.clear();
+                    return;
+                }
                 if a.editor
                     .as_ref()
                     .is_some_and(|ed| !ed.draft.is_object() && !ed.saving)
@@ -142,15 +208,27 @@ pub fn start() -> Result<(), JsValue> {
                     a.update_approval = Value::Null;
                 } else if a.modal == "commands" || !a.busy {
                     a.modal.clear();
+                    a.search_results = None;
+                    a.search_query_sent.clear();
                 }
                 if !a.rename.is_empty() {
                     a.rename.clear();
                 }
             });
             draw();
+            if had_overlay {
+                restore_last_focus();
+            }
         } else if snapshot().modal == "commands"
-            && ["ArrowDown", "ArrowUp", "Enter"].contains(&key.key().as_str())
+            && ["ArrowDown", "ArrowUp", "Home", "End", "Enter"].contains(&key.key().as_str())
         {
+            let active_id = document()
+                .active_element()
+                .map(|e| e.id())
+                .unwrap_or_default();
+            if key.key() == "Enter" && active_id != "command-query" {
+                return;
+            }
             key.prevent_default();
             if key.key() == "Enter" {
                 let i = snapshot().command_index;
@@ -159,14 +237,20 @@ pub fn start() -> Result<(), JsValue> {
                     draw();
                 });
             } else {
+                let max_idx = snapshot().commands().len().saturating_sub(1);
                 change(|a| {
-                    a.command_index = if key.key() == "ArrowDown" {
-                        (a.command_index + 1).min(a.commands().len().saturating_sub(1))
-                    } else {
-                        a.command_index.saturating_sub(1)
-                    }
+                    a.command_index = match key.key().as_str() {
+                        "ArrowDown" => (a.command_index + 1).min(max_idx),
+                        "ArrowUp" => a.command_index.saturating_sub(1),
+                        "Home" => 0,
+                        _ => max_idx,
+                    };
                 });
                 draw();
+                let next_id = format!("cmd-opt-{}", snapshot().command_index);
+                if let Some(opt) = document().get_element_by_id(&next_id) {
+                    opt.scroll_into_view();
+                }
             }
         } else if key.key() == "Enter" {
             let id = document()
@@ -188,7 +272,12 @@ pub fn start() -> Result<(), JsValue> {
                     draw();
                 });
             }
-        } else if key.key() == "Tab" && !snapshot().update_approval.is_null() {
+        } else if key.key() == "Tab"
+            && (!snapshot().update_approval.is_null()
+                || !snapshot().modal.is_empty()
+                || snapshot().editor.is_some()
+                || !snapshot().audit_target.is_empty())
+        {
             trap_focus(&key);
         }
     });
@@ -342,7 +431,7 @@ pub fn draw() {
                     )
                 })
         });
-    let (markup, theme, commands, approval) = {
+    let (markup, theme, commands, approval, audit_open) = {
         let r = runtime();
         let r = r.borrow();
         let a = &r.state;
@@ -351,6 +440,7 @@ pub fn draw() {
             a.theme.clone(),
             a.modal == "commands",
             !a.update_approval.is_null(),
+            !a.audit_target.is_empty(),
         )
     };
     if let Some(html) = doc.document_element() {
@@ -387,6 +477,8 @@ pub fn draw() {
                     .or_else(|| doc.query_selector(".ps-navitem.active").ok().flatten())
             } else if commands {
                 doc.get_element_by_id("command-query")
+            } else if audit_open {
+                doc.get_element_by_id("close-audit")
             } else if approval {
                 doc.query_selector(".ps-update-dialog button")
                     .ok()
@@ -409,11 +501,31 @@ pub fn draw() {
         }
     }
 }
+pub(super) fn restore_last_focus() {
+    let prev = {
+        let rt = runtime();
+        let mut r = rt.borrow_mut();
+        std::mem::take(&mut r.last_focus)
+    };
+    let target = if prev.is_empty() {
+        document().query_selector(".ps-cmd-trigger").ok().flatten()
+    } else {
+        document()
+            .get_element_by_id(&prev)
+            .or_else(|| document().query_selector(".ps-cmd-trigger").ok().flatten())
+    };
+    if let Some(el) = target.and_then(|n| n.dyn_into::<HtmlElement>().ok()) {
+        let _ = el.focus();
+    }
+}
 fn trap_focus(key: &KeyboardEvent) {
-    let Ok(Some(dialog)) = document().query_selector(".ps-update-dialog") else {
+    let Ok(Some(dialog)) = document().query_selector(r#"[role="dialog"][aria-modal="true"]"#)
+    else {
         return;
     };
-    let Ok(nodes) = dialog.query_selector_all("button:not(:disabled)") else {
+    let Ok(nodes) = dialog.query_selector_all(
+        r#"button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])"#,
+    ) else {
         return;
     };
     let Some(first) = nodes.item(0) else { return };

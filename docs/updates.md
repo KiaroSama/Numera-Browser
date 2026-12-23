@@ -4,10 +4,12 @@
 
 The updater handles complete, signed portable release generations. A generation contains the shell, Rust manager, browser worker, dashboard and notices. Available browser resources vary by platform. Source checkouts, containers, installer-based deployments and CLI-only archives update through their own installation routes.
 
-`numera-engine update config` reads or changes local update preferences. In 0.40.0,
+`Numera-Browser-cli update config` reads or changes local update preferences. In 0.50.0,
 CLI and HTTP checks use the same authenticated loopback desktop bridge. Without
 that bridge, a check reports `unavailable` and `checked: false`; remote versions
-are unknown. A signed check distinguishes `available`, `current` and
+are unknown. Signed updates automatically clean up the previous version generation
+and disposable staging while protecting user data (`data/`, `logs/`, `profiles/`,
+`trash/` and secrets). A signed check distinguishes `available`, `current` and
 `incompatible`. If the desktop cannot retrieve or authenticate the metadata, it
 reports `failed_check`. Neither `incompatible` nor `failed_check` grants an
 installable offer. `update apply` still requires the desktop bridge or a verified
@@ -43,7 +45,7 @@ CloakBrowser's proprietary browser binary is not redistributed. First acquisitio
 
 ### Scrapling updates
 
-Scrapling 0.5.2 is an optional extraction worker with its own update controls in **Engines**. **Check for updates** reads metadata without installing. **Update now** verifies the selected runtime and checks its health before switching the active version. In-flight extraction keeps its original runtime, and a failed runtime health check can restore the known-good version. When runtime health is **broken**, use **Repair runtime** to reinstall and verify it. The **Automatic updates** preference applies to Scrapling only.
+Scrapling 0.5.4 is an optional extraction worker with its own update controls in **Engines**. **Check for updates** reads metadata without installing. It uses `msgspec 0.23.0` instead of `orjson` and enforces `SCRAPLING_INTERNAL_REQUESTS=0`. **Update now** verifies the selected runtime and checks its health before switching the active version. In-flight extraction keeps its original runtime, and a failed runtime health check can restore the known-good version. When runtime health is **broken**, use **Repair runtime** to reinstall and verify it. The **Automatic updates** preference applies to Scrapling only.
 
 ## What is signed
 
@@ -107,7 +109,7 @@ Bash:
 
 ```bash
 set -euo pipefail
-asset=numera-browser-0.40.0-linux-x64-portable.zip
+asset=numera-browser-0.50.0-linux-x64-portable.zip
 openssl x509 -in code-signing-cert.pem -pubkey -noout -out trusted-publisher-key.pem
 openssl dgst -sha256 -verify trusted-publisher-key.pem -signature SHA256SUMS.sig SHA256SUMS
 openssl dgst -sha256 -verify trusted-publisher-key.pem -signature "$asset.sig" "$asset"
@@ -117,7 +119,7 @@ awk -v asset="$asset" '$2 == asset { print }' SHA256SUMS | sha256sum --check --s
 PowerShell 7 (with OpenSSL on `PATH`):
 
 ```powershell
-$asset = 'numera-browser-0.40.0-windows-x64.msi'
+$asset = 'numera-browser-0.50.0-windows-x64.msi'
 openssl x509 -in code-signing-cert.pem -pubkey -noout -out trusted-publisher-key.pem
 if ($LASTEXITCODE -ne 0) { throw 'Could not read the trusted certificate' }
 openssl dgst -sha256 -verify trusted-publisher-key.pem -signature SHA256SUMS.sig SHA256SUMS

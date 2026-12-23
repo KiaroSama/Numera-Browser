@@ -130,6 +130,8 @@ pub(super) fn extract_controls(a: &App, runtime_ready: bool) -> (String, bool) {
             "Extract links (uses the page’s base URL and skips file:// links)",
         ),
         ("extract_adaptive", "Match selectors adaptively"),
+        ("extract_pierce_shadow", "Pierce open Shadow DOM"),
+        ("extract_load_dom", "Wait for full load"),
         ("extract_new_context", "Use a new CDP context"),
     ] {
         if key != "extract_new_context" || cd {

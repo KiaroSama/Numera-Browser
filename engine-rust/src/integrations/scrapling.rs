@@ -151,6 +151,8 @@ pub(crate) fn extract(
         base_url: base.as_ref().map(reqwest::Url::as_str),
         extract_links: request.extract_links,
         adaptive: request.adaptive,
+        pierce_shadow: request.pierce_shadow,
+        load_dom: request.load_dom,
         cdp: if cdp {
             Some(CdpRequest {
                 endpoint: page["cdp_endpoint"]
@@ -162,6 +164,8 @@ pub(crate) fn extract(
                 origin: &origin,
                 new_context: request.new_context.unwrap_or(false),
                 html_limit: request.max_bytes,
+                pierce_shadow: request.pierce_shadow,
+                load_dom: request.load_dom,
             })
         } else {
             None
@@ -346,6 +350,7 @@ pub(super) fn python(executable: &Path) -> Command {
             command.env(key, value);
         }
     }
+    command.env("SCRAPLING_INTERNAL_REQUESTS", "0");
     command.arg("-I").arg("-B");
     command
 }
@@ -578,6 +583,32 @@ mod isolated_http_tests {
                 isolated_addresses(&addresses).expect_err("Unusable destinations must fail");
             assert_eq!(serde_json::to_value(Failure::from_io(&error))?, expected);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn python_helper_disables_scrapling_internal_requests() {
+        let cmd = python(Path::new("python3"));
+        assert!(cmd.get_envs().any(|(key, value)| {
+            key == "SCRAPLING_INTERNAL_REQUESTS" && value == Some(std::ffi::OsStr::new("0"))
+        }));
+    }
+
+    #[test]
+    fn extract_request_defaults_shadow_and_load_dom_flags() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let mut legacy: ExtractRequest = serde_json::from_str(
+            r#"{"profile_id":"p1","origin":"https://example.org","selector":"p::text"}"#,
+        )?;
+        legacy.validate()?;
+        assert!(!legacy.pierce_shadow);
+        assert!(!legacy.load_dom);
+        let mut enabled: ExtractRequest = serde_json::from_str(
+            r#"{"profile_id":"p1","origin":"https://example.org","selector":"p::text","pierce_shadow":true,"load_dom":true}"#,
+        )?;
+        enabled.validate()?;
+        assert!(enabled.pierce_shadow);
+        assert!(enabled.load_dom);
         Ok(())
     }
 

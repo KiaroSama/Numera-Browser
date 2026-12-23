@@ -40,6 +40,26 @@ fn inventory_inputs(
         .as_array_mut()
         .ok_or("Missing install report rows")?
     {
+        let raw_name = row["metadata"]["name"].as_str().ok_or("Missing name")?;
+        if raw_name == "scrapling" {
+            row["metadata"]["version"] = VERSION.into();
+            row["download_info"]["url"] =
+                "https://files.pythonhosted.org/packages/fb/8f/64123c5222918da159ae06be6cc2f08a3cce7d4672501e71a7a7efa26dab/scrapling-0.5.4-py3-none-any.whl"
+                    .into();
+            row["download_info"]["archive_info"]["hashes"]["sha256"] = SHA256.into();
+            row["download_info"]["archive_info"]["hash"] = format!("sha256={SHA256}").into();
+        } else if raw_name == "orjson" {
+            *row = json!({
+                "metadata": {"name": "msgspec", "version": "0.23.0"},
+                "download_info": {
+                    "url": "https://files.pythonhosted.org/packages/59/7a/910a8ff19a5e759f6775eb9efc3b27c509d8c3705f142ab18b9ef3ae0c48/msgspec-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+                    "archive_info": {
+                        "hashes": {"sha256": "c08f294663135183bd633efd843645687285a445054a876c37506d4e9de7d80b"},
+                        "hash": "sha256=c08f294663135183bd633efd843645687285a445054a876c37506d4e9de7d80b"
+                    }
+                }
+            });
+        }
         let name = row["metadata"]["name"].as_str().ok_or("Missing name")?;
         let name = separators.replace_all(name, "-").to_ascii_lowercase();
         installed[name.as_str()] = row["metadata"]["version"].clone();
@@ -601,7 +621,9 @@ fn scrapling_inventory_validates_pins_and_keeps_unapproved_upstream_visible() ->
     let mut scratch = Staging::new(&std::env::temp_dir(), "scrapling-runtime-inventory-")?;
     let (mut report, mut inspection, wheel, source) = inventory_inputs(scratch.path()?)?;
     let verified = prove(&report, &inspection, &wheel, &source)?;
-    assert_eq!(verified["scrapling_version"], "0.5.2");
+    assert_eq!(verified["scrapling_version"], "0.5.4");
+    assert_eq!(verified["packages"][3]["name"], "msgspec");
+    assert_eq!(verified["packages"][3]["version"], "0.23.0");
     assert_eq!(verified["packages"][4]["name"], "scrapling");
     assert_eq!(verified["packages"][4]["sha256"], SHA256);
     assert_eq!(verified["packages"][4]["wheel_filename"], WHEEL);
@@ -650,6 +672,11 @@ fn scrapling_inventory_validates_pins_and_keeps_unapproved_upstream_visible() ->
     );
     assert_eq!(state.latest_upstream_version.as_deref(), Some("0.6.0"));
     assert_eq!(state.progress, "incompatible");
+    let caps = status(scratch.path()?)?["capabilities"].clone();
+    assert_eq!(caps["pierce_shadow"], true);
+    assert_eq!(caps["load_dom"], true);
+    assert_eq!(caps["internal_ip_guard"], true);
+    assert_eq!(caps["msgspec_no_orjson"], true);
     scratch.cleanup()?;
     Ok(())
 }

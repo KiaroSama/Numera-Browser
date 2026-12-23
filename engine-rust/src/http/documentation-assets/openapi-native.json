@@ -1829,6 +1829,357 @@
           }
         }
       }
+    },
+    "/api/profiles/{id}/audit": {
+      "post": {
+        "summary": "Audit profile fingerprint consistency",
+        "description": "Pure read-only cross-field fingerprint audit without mutating the profile or launching a browser.",
+        "operationId": "native_audit_fingerprint",
+        "x-cli-command": "audit-fingerprint",
+        "x-mcp-tool": "audit_fingerprint",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/NativePortableId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeFingerprintAuditReport"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NativeError404"
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "500": {
+            "$ref": "#/components/responses/NativeError500"
+          }
+        }
+      }
+    },
+    "/api/profiles/trash": {
+      "get": {
+        "summary": "List soft-deleted profiles in Trash",
+        "operationId": "native_trash_list",
+        "x-cli-command": "trash list",
+        "x-mcp-tool": "trash_list",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NativeTrashedProfileMeta"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "500": {
+            "$ref": "#/components/responses/NativeError500"
+          }
+        }
+      }
+    },
+    "/api/profiles/{id}/restore": {
+      "post": {
+        "summary": "Restore a trashed profile",
+        "operationId": "native_trash_restore",
+        "x-cli-command": "trash restore",
+        "x-mcp-tool": "trash_restore",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/NativePortableId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeTrashedProfileMeta"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NativeError404"
+          },
+          "409": {
+            "$ref": "#/components/responses/NativeError409"
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "500": {
+            "$ref": "#/components/responses/NativeError500"
+          }
+        }
+      }
+    },
+    "/api/profiles/trash/{id}": {
+      "delete": {
+        "summary": "Permanently delete one trashed profile",
+        "operationId": "native_trash_purge",
+        "x-cli-command": "trash purge",
+        "x-mcp-tool": "trash_purge",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/NativePortableId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "profile_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "deleted",
+                    "profile_id"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NativeError400"
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "500": {
+            "$ref": "#/components/responses/NativeError500"
+          }
+        }
+      }
+    },
+    "/api/profiles/trash/empty": {
+      "post": {
+        "summary": "Permanently delete all trashed profiles",
+        "operationId": "native_trash_empty",
+        "x-cli-command": "trash empty",
+        "x-mcp-tool": "trash_empty",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "500": {
+            "$ref": "#/components/responses/NativeError500"
+          }
+        }
+      }
+    },
+    "/api/search": {
+      "get": {
+        "summary": "Search safe workspace fields",
+        "description": "Searches non-secret profile, proxy, and action metadata only.",
+        "operationId": "native_workspace_search",
+        "x-cli-command": "search",
+        "x-mcp-tool": "search",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeWorkspaceSearchResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "500": {
+            "$ref": "#/components/responses/NativeError500"
+          }
+        }
+      }
+    },
+    "/api/storage/caches": {
+      "get": {
+        "summary": "Inspect reclaimable disposable caches",
+        "operationId": "native_cache_status",
+        "x-cli-command": "cache status",
+        "x-mcp-tool": "cache_status",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeCacheInventory"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "500": {
+            "$ref": "#/components/responses/NativeError500"
+          }
+        }
+      }
+    },
+    "/api/storage/caches/clean": {
+      "post": {
+        "summary": "Clean stale disposable caches and staging files",
+        "operationId": "native_cache_clean",
+        "x-cli-command": "cache clean",
+        "x-mcp-tool": "cache_clean",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeCacheCleanResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "500": {
+            "$ref": "#/components/responses/NativeError500"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2420,6 +2771,16 @@
           "adaptive": {
             "type": "boolean",
             "default": false
+          },
+          "pierce_shadow": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include open Shadow DOM content when extracting."
+          },
+          "load_dom": {
+            "type": "boolean",
+            "default": false,
+            "description": "Wait for full load event instead of domcontentloaded during CDP attach."
           }
         },
         "required": [
@@ -2659,6 +3020,18 @@
                     "executable_path_env"
                   ]
                 }
+              },
+              "pierce_shadow": {
+                "type": "boolean"
+              },
+              "load_dom": {
+                "type": "boolean"
+              },
+              "internal_ip_guard": {
+                "type": "boolean"
+              },
+              "msgspec_no_orjson": {
+                "type": "boolean"
               }
             }
           },
@@ -3708,6 +4081,161 @@
             "items": {
               "type": "object"
             }
+          }
+        }
+      },
+      "NativeFingerprintAuditReport": {
+        "type": "object",
+        "required": [
+          "profile_id",
+          "score",
+          "grade",
+          "findings",
+          "checked_at"
+        ],
+        "properties": {
+          "profile_id": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "good",
+              "warn",
+              "risk"
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "checked_at": {
+            "type": "string"
+          }
+        }
+      },
+      "NativeTrashedProfileMeta": {
+        "type": "object",
+        "required": [
+          "profile_id",
+          "name",
+          "deleted_at",
+          "has_vault_secret"
+        ],
+        "properties": {
+          "profile_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "deleted_at": {
+            "type": "string"
+          },
+          "has_vault_secret": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NativeWorkspaceSearchResponse": {
+        "type": "object",
+        "required": [
+          "query",
+          "truncated",
+          "profiles",
+          "proxies",
+          "actions",
+          "total_hits"
+        ],
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "proxies": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total_hits": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "NativeCacheInventory": {
+        "type": "object",
+        "required": [
+          "total_reclaimable_bytes",
+          "formatted_size",
+          "categories"
+        ],
+        "properties": {
+          "total_reclaimable_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "formatted_size": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "NativeCacheCleanResult": {
+        "type": "object",
+        "required": [
+          "freed_bytes",
+          "formatted_freed",
+          "removed_items",
+          "remaining_bytes",
+          "skipped_active"
+        ],
+        "properties": {
+          "freed_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "formatted_freed": {
+            "type": "string"
+          },
+          "removed_items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remaining_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped_active": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }

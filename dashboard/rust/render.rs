@@ -80,6 +80,8 @@ pub fn button(action: &str, id: &str, label: &str, class: &str, disabled: bool) 
         "commands" => "Command palette (⌘K / Ctrl-K)",
         "theme" if label.starts_with("<svg") => "Switch theme",
         "close-editor" if label.starts_with("<svg") => "Close editor",
+        "close-modal" if label.starts_with("<svg") => "Close dialog",
+        "clear-message" => "Dismiss notification",
         _ => "",
     };
     format!(
@@ -106,7 +108,14 @@ fn btn(action: &str, id: &str, label: &str) -> String {
 fn primary(action: &str, label: &str, disabled: bool) -> String {
     button(action, "", &escape(label), "ps-btn primary", disabled)
 }
-fn action(action: &str, id: &str, title: &str, ic: &str, disabled: bool) -> String {
+fn action_labeled(
+    action: &str,
+    id: &str,
+    title: &str,
+    aria_label: &str,
+    ic: &str,
+    disabled: bool,
+) -> String {
     let class = if title == "Launch" || action.starts_with("health-") || action == "test-proxy" {
         "run"
     } else if title == "Stop" {
@@ -120,10 +129,13 @@ fn action(action: &str, id: &str, title: &str, ic: &str, disabled: bool) -> Stri
         r#"<button type="button" class="{class}" data-action="{action}" data-id="{}" title="{}" aria-label="{}" {}>{}</button>"#,
         escape(id),
         escape(title),
-        escape(title),
+        escape(aria_label),
         if disabled { "disabled" } else { "" },
         icon_at(ic, 13)
     )
+}
+fn action(action: &str, id: &str, title: &str, ic: &str, disabled: bool) -> String {
+    action_labeled(action, id, title, title, ic, disabled)
 }
 pub fn input(
     scope: &str,
@@ -232,6 +244,13 @@ fn hint(text: &str) -> String {
 }
 fn head(title: &str, sub: &str) -> String {
     format!(
+        r#"<div class="ps-view-head"><div><h1 class="ps-view-title">{}</h1><p class="ps-view-sub">{}</p></div></div>"#,
+        escape(title),
+        escape(sub)
+    )
+}
+fn subhead(title: &str, sub: &str) -> String {
+    format!(
         r#"<div class="ps-view-head"><div><h2 class="ps-view-title">{}</h2><p class="ps-view-sub">{}</p></div></div>"#,
         escape(title),
         escape(sub)
@@ -293,17 +312,23 @@ pub fn app(a: &App) -> String {
     let editor_error = a.editor.as_ref().is_some_and(|ed| !ed.draft.is_object());
     let inert = if editor_error { " inert" } else { "" };
     let mut o = format!(
-        r#"<div class="ps-root"><div class="ps-shell"{inert}><aside class="ps-side"><div class="ps-brand"><div class="ps-logo"><img src="/logo-512.png" alt="" width="36" height="36"></div><div><div class="ps-brand-name">Numera</div><div class="ps-brand-sub">Browser</div></div></div><nav class="ps-nav">"#,
+        r##"<div class="ps-root"><a class="ps-skip-link" href="#main-content">Skip to main content</a><div class="ps-shell"{inert}><aside class="ps-side"><div class="ps-brand"><div class="ps-logo"><img src="/logo-512.png" alt="" width="36" height="36"></div><div><div class="ps-brand-name">Numera</div><div class="ps-brand-sub">Browser</div></div></div><nav class="ps-nav" aria-label="Primary navigation">"##,
     );
     for (key, label) in VIEWS {
+        let active = a.view == key;
         let _ = write!(
             o,
-            r#"<button class="ps-navitem{}" data-action="nav" data-id="{key}">{}<span>{label}</span></button>"#,
-            if a.view == key { " active" } else { "" },
+            r#"<button type="button" class="ps-navitem{}" data-action="nav" data-id="{key}"{}>{}<span>{label}</span></button>"#,
+            if active { " active" } else { "" },
+            if active {
+                r#" aria-current="page""#
+            } else {
+                ""
+            },
             icon(if key == "folders" { "folder-tree" } else { key })
         );
     }
-    o.push_str(r#"</nav><div class="ps-folders"><div class="ps-folders-h"><span style="flex:1">Folders</span>"#);
+    o.push_str(r#"</nav><nav class="ps-folders" aria-label="Folders"><div class="ps-folders-h"><span style="flex:1">Folders</span>"#);
     o.push_str(&button(
         "nav",
         "folders",
@@ -333,7 +358,7 @@ pub fn app(a: &App) -> String {
     }
     let _ = write!(
         o,
-        r#"</div><div class="ps-side-foot {}"><span class="ps-foot-dot"></span><span>{}</span><span class="ps-foot-ver">{}</span></div></aside><main class="ps-main"><div class="ps-stats">"#,
+        r#"</nav><div class="ps-side-foot {}"><span class="ps-foot-dot" aria-hidden="true"></span><span>{}</span><span class="ps-foot-ver">{}</span></div></aside><div class="ps-main"><header class="ps-stats" aria-label="Workspace summary and actions">"#,
         a.mode,
         if a.live() {
             "Engine online"
@@ -386,7 +411,11 @@ pub fn app(a: &App) -> String {
             icon(ic)
         );
     }
-    o.push_str(r#"<div style="flex:1"></div>"#);
+    o.push_str(r#"<div class="ps-topbar-spacer"></div><div class="ps-top-actions">"#);
+    o.push_str(&format!(
+        r#"<button type="button" class="ps-cmd-trigger" data-action="commands" aria-label="Command palette (Ctrl+K or Cmd+K)" title="Command palette (Ctrl+K / Cmd+K)">{}<span class="ps-cmd-label">Search or run…</span><kbd class="ps-kbd">Ctrl K</kbd></button>"#,
+        icon_at("search", 14)
+    ));
     for (action, label, symbol, size, class) in [
         ("import-profiles", "Import", "download", 14, "ps-btn ghost"),
         ("bulk", "Bulk create", "boxes", 14, "ps-btn ghost"),
@@ -408,20 +437,14 @@ pub fn app(a: &App) -> String {
         false,
     ));
     o.push_str(&button(
-        "commands",
-        "",
-        &icon_at("command", 15),
-        "ps-iconbtn",
-        false,
-    ));
-    o.push_str(&button(
         "theme",
         "",
         &icon_at(if a.theme == "light" { "moon" } else { "theme" }, 15),
         "ps-iconbtn",
         false,
     ));
-    o.push_str("</div>");
+    o.push_str("</div></header>");
+    o.push_str(r#"<main id="main-content" tabindex="-1">"#);
     if a.update["offer"].is_object()
         && s(&a.update["offer"], "id") != a.dismissed
         && ["available", "ready", "error"].contains(&s(&a.update, "state"))
@@ -435,12 +458,15 @@ pub fn app(a: &App) -> String {
         );
     }
     o.push_str(&view(a));
-    o.push_str("</main></div>");
+    o.push_str("</main></div></div>");
     if editor_error {
         o.push_str(r#"<div class="ps-overlay center"><div class="ps-modal ps-recovery" role="dialog" aria-modal="true" aria-labelledby="editor-error-title"><h2 id="editor-error-title">This profile couldn't be opened</h2><p>The editor couldn't read the profile. Close the editor to return to your current view.</p><button type="button" id="close-editor-error" class="ps-btn ghost" data-action="close-editor">Close editor</button></div></div>"#);
     } else {
         if let Some(editor) = &a.editor {
             o.push_str(&editor_view(a, editor));
+        }
+        if !a.audit_target.is_empty() {
+            o.push_str(&audit::audit_drawer(a));
         }
         if !a.modal.is_empty() {
             o.push_str(&modal(a));
@@ -453,8 +479,9 @@ pub fn app(a: &App) -> String {
     for toast in &a.toasts {
         let _ = write!(
             o,
-            r#"<div class="ps-toast {}">{} {}</div>"#,
+            r#"<div class="ps-toast {}" role="{}">{} {}</div>"#,
             if toast.error { "error" } else { "success" },
+            if toast.error { "alert" } else { "status" },
             escape(&toast.text),
             btn("clear-message", &toast.id.to_string(), "×")
         );
@@ -550,3 +577,9 @@ mod parity;
 
 #[path = "render_help.rs"]
 mod help;
+
+#[path = "render_audit.rs"]
+mod audit;
+
+#[path = "render_trash.rs"]
+mod trash;

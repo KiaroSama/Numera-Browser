@@ -2,6 +2,121 @@ use numera_xtask::ci::{self, workflow};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, fs, path::Path};
 
+#[allow(dead_code)]
+#[path = "../../test-support/cargo_artifacts.rs"]
+mod cargo_artifacts;
+
+#[test]
+fn cargo_artifacts_collects_build_script_link_search_paths_for_flat_and_split_layouts()
+-> ci::Result<()> {
+    use cargo_artifacts::{collect_build_script_link_search_paths, parse_link_search_directive};
+
+    for (line, expected) in [
+        (
+            "cargo:rustc-link-search=native=C:/a b/lib",
+            Some((Some("native"), "C:/a b/lib")),
+        ),
+        (
+            "cargo::rustc-link-search=all=/a/lib",
+            Some((Some("all"), "/a/lib")),
+        ),
+        ("cargo:rustc-link-search=/a/lib", Some((None, "/a/lib"))),
+        ("cargo:rustc-link-search=/a=b/lib", Some((None, "/a=b/lib"))),
+        ("cargo:rustc-link-search=", None),
+        ("cargo::rustc-link-search=native=", None),
+        ("cargo::rustc-link-lib=example", None),
+        ("prefix cargo:rustc-link-search=/a/lib", None),
+    ] {
+        assert_eq!(parse_link_search_directive(line), expected, "{line}");
+    }
+
+    let temp = ci::migration::Temporary::new(&std::env::temp_dir(), &Default::default(), "win32")?;
+    let root = temp.path();
+    let native = root.join("native libs");
+    let fallback = root.join("fallback");
+    fs::create_dir(&native)?;
+    fs::create_dir(&fallback)?;
+    let native = native.to_str().ok_or("Non-UTF-8 fixture path")?;
+    let fallback = fallback.to_str().ok_or("Non-UTF-8 fixture path")?;
+    let split = root.join("split");
+    let run = split.join("example/hash/run");
+    let legacy = split.join("example/hash/build-script-execution");
+    fs::create_dir_all(&run)?;
+    fs::create_dir_all(&legacy)?;
+    let mut output = format!(
+        "cargo::rustc-link-search=native={native}\r\ncargo:rustc-link-search=native={native}\r\ncargo:rustc-link-search=native={native}/missing\r\n"
+    )
+    .into_bytes();
+    output.extend_from_slice(b"cargo:rustc-link-search=native=\xff\n");
+    fs::write(run.join("stdout"), output)?;
+    fs::write(
+        legacy.join("output"),
+        format!("cargo:rustc-link-search=all={fallback}\n"),
+    )?;
+    assert_eq!(
+        collect_build_script_link_search_paths(&split, true)?,
+        [format!("all={fallback}"), format!("native={native}")]
+    );
+    let flat = root.join("flat");
+    let package = flat.join("example-hash");
+    fs::create_dir_all(&package)?;
+    fs::write(
+        package.join("output"),
+        format!("cargo:rustc-link-search={native}\n"),
+    )?;
+    assert_eq!(
+        collect_build_script_link_search_paths(&flat, false)?,
+        [native]
+    );
+    assert!(collect_build_script_link_search_paths(&root.join("missing"), false)?.is_empty());
+    temp.finish()
+}
+
+#[test]
+fn owned_windows_teardown_settle_allows_only_complete_verified_conhost_or_accounting_cap() {
+    use ci::owned::transient_windows_teardown_only as allows;
+
+    let conhost = json!({
+        "wait": "live", "leader": false, "membership": "verified", "image_class": "conhost"
+    });
+    let report = json!({"complete": true, "members": [conhost.clone()]});
+    assert!(allows("accounting-cap", &Value::Null));
+    assert!(allows("live-member", &report));
+    assert!(!allows("original-deadline", &report));
+
+    let mut with_exited = report.clone();
+    with_exited["omitted_members"] = json!(0);
+    assert!(allows("live-member", &with_exited));
+    with_exited["members"] = json!([conhost.clone(), {"wait": "exited"}]);
+    assert!(allows("live-member", &with_exited));
+
+    for (key, value) in [
+        ("complete", json!(false)),
+        ("omitted_members", json!(1)),
+        ("omitted_members", json!("0")),
+        ("members", json!([])),
+        ("members", json!([{ "wait": "exited" }])),
+    ] {
+        let mut changed = report.clone();
+        changed[key] = value;
+        assert!(!allows("live-member", &changed), "{changed}");
+    }
+    for (key, value) in [
+        ("leader", json!(true)),
+        ("membership", json!("unverified")),
+        ("image_class", json!("rustc")),
+        ("image_class", json!("unclassified")),
+        ("wait", json!("unknown")),
+    ] {
+        let mut changed = conhost.clone();
+        changed[key] = value;
+        let single = json!({"complete": true, "members": [changed.clone()]});
+        let mixed = json!({"complete": true, "members": [conhost.clone(), changed]});
+        assert!(!allows("live-member", &single), "{single}");
+        assert!(!allows("live-member", &mixed), "{mixed}");
+    }
+}
+
 const COMPOSITES: &[&str] = &[
     "/.github/actions/native-candidate-acceptance",
     "/.github/actions/source-module-checkpoints",

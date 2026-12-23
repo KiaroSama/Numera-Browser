@@ -1,0 +1,64 @@
+name: Publish coverage badge
+
+on:
+  # zizmor: ignore[dangerous-triggers] read-only static badge JSON/SVG deploy, guarded to same-repo push on main; no checkout or code execution.
+  workflow_run:
+    workflows: ["Native CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-coverage
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy coverage badge to GitHub Pages
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download coverage badge artifact from Native CI
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: coverage-badge-pages
+          path: pages-root
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download latest green Native CI coverage badge artifact
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id="$(gh run list --workflow native-ci.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          test -n "$run_id"
+          gh run download "$run_id" --name coverage-badge-pages --dir pages-root
+      - name: Verify coverage badge JSON payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s pages-root/badges/coverage.json
+          test -s pages-root/badges/coverage.svg
+          python3 -c 'import json, pathlib; d = json.loads(pathlib.Path("pages-root/badges/coverage.json").read_text(encoding="utf-8")); assert d["schemaVersion"] == 1 and d["label"] == "coverage" and d["message"].endswith("%")'
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: pages-root
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

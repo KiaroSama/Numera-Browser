@@ -43,6 +43,14 @@ const PUBLIC: &[(&str, &[&str])] = &[
     ("/api/updates/check", &["get"]),
     ("/api/updates/apply", &["post"]),
     ("/api/mcp", &["post"]),
+    ("/api/profiles/{id}/audit", &["post"]),
+    ("/api/profiles/trash", &["get"]),
+    ("/api/profiles/{id}/restore", &["post"]),
+    ("/api/profiles/trash/{id}", &["delete"]),
+    ("/api/profiles/trash/empty", &["post"]),
+    ("/api/search", &["get"]),
+    ("/api/storage/caches", &["get"]),
+    ("/api/storage/caches/clean", &["post"]),
 ];
 
 fn additions() -> Result<Value, serde_json::Error> {

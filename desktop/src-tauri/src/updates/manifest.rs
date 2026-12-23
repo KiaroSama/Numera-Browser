@@ -113,6 +113,26 @@ impl Build {
             })
             .ok_or_else(|| error("Installed shell missing from inventory"))
     }
+
+    /// Optional dedicated headless/MCP CLI shipped alongside the desktop shell.
+    pub fn cli_name(&self) -> Option<&str> {
+        let windows = self.platform.starts_with("windows-");
+        let names: &[_] = if windows {
+            &["engine/Numera-Browser-cli.exe", "Numera-Browser-cli.exe"]
+        } else {
+            &["engine/Numera-Browser-cli", "Numera-Browser-cli"]
+        };
+        names.iter().copied().find_map(|name| {
+            self.files.iter().find_map(|file| match file {
+                InstalledFile::Regular(file)
+                    if file.path == name || (windows && file.path.eq_ignore_ascii_case(name)) =>
+                {
+                    Some(file.path.as_str())
+                }
+                _ => None,
+            })
+        })
+    }
 }
 pub fn error(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)

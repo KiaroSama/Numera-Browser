@@ -210,7 +210,7 @@ pub(super) fn extensions(a: &App) -> String {
             );
         }
         o.push_str("</div>");
-        o.push_str(&head("Apply to existing profiles","Adds anything missing. Extensions a profile already has are kept — nothing is removed."));
+        o.push_str(&subhead("Apply to existing profiles","Adds anything missing. Extensions a profile already has are kept — nothing is removed."));
         o.push_str(&button(
             "apply-extensions",
             "",

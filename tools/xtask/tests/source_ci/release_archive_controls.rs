@@ -513,12 +513,13 @@ fn windows_signing_native_fixture() -> TestResult {
     let paths = [
         stage.join("Numera Browser.exe"),
         stage.join("engine/numera-engine.exe"),
+        stage.join("engine/Numera-Browser-cli.exe"),
         stage.join("engine/numera-browser-runtime.exe"),
     ];
-    for path in &paths[..2] {
+    for path in &paths[..3] {
         fs::copy(&engine, path)?;
     }
-    fs::copy(&worker, &paths[2])?;
+    fs::copy(&worker, &paths[3])?;
     let receipt = native_windows_sign::sign(
         &stage,
         pfx,
@@ -538,7 +539,7 @@ fn windows_signing_native_fixture() -> TestResult {
             .as_array()
             .ok_or("Signed native file list missing")?
             .len(),
-        3
+        4
     );
     let wrong = format!(
         "{}{}",

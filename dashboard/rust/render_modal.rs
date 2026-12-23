@@ -1,25 +1,52 @@
 use super::*;
 pub fn modal(a: &App) -> String {
     if a.modal == "commands" {
+        let items = a.commands();
+        let active_idx = if items.is_empty() {
+            0
+        } else {
+            a.command_index.min(items.len() - 1)
+        };
+        let active_desc = if items.is_empty() {
+            String::new()
+        } else {
+            format!(r#" aria-activedescendant="cmd-opt-{active_idx}""#)
+        };
+        let expanded = !items.is_empty();
         let mut o = format!(
-            r#"<div class="ps-cmd-scrim"><div class="ps-cmd" role="dialog" aria-label="Command palette"><div class="ps-cmd-in"><input id="command-query" data-scope="app" data-field="command" placeholder="Search commands and profiles…" value="{}"><kbd class="ps-kbd">esc</kbd>{}</div><div class="ps-cmd-list">"#,
+            r#"<div class="ps-cmd-scrim"><div class="ps-cmd" role="dialog" aria-modal="true" aria-label="Command palette"><div class="ps-cmd-in">{}<input id="command-query" role="combobox" aria-label="Search commands, profiles, and proxies" aria-expanded="{expanded}" aria-controls="command-listbox" aria-autocomplete="list"{active_desc} data-scope="app" data-field="command" placeholder="Search commands, profiles, and proxies…" value="{}"><kbd class="ps-kbd">Esc</kbd><button type="button" class="ps-iconbtn sm" data-action="close-modal" aria-label="Close command palette">{}</button></div>"#,
+            icon_at("search", 15),
             escape(&a.command),
-            btn("close-modal", "", "×")
+            icon_at("x", 14)
         );
-        for (i, (label, _, _)) in a.commands().iter().enumerate() {
-            o.push_str(&button(
-                "command",
-                &i.to_string(),
-                &escape(label),
-                if a.command_index == i {
-                    "ps-cmd-item on"
-                } else {
-                    "ps-cmd-item"
-                },
-                false,
-            ));
+        if items.is_empty() {
+            o.push_str(r#"<div id="command-listbox" role="listbox" aria-label="Command results" class="ps-cmd-list" hidden></div><div class="ps-cmd-empty" role="status">No matching commands or profiles.</div>"#);
+        } else {
+            o.push_str(
+                r#"<div id="command-listbox" role="listbox" aria-label="Command results" class="ps-cmd-list">"#,
+            );
+            for (i, (label, kind, _)) in items.iter().enumerate() {
+                let selected = active_idx == i;
+                let tag = match kind.as_str() {
+                    "nav" => "View",
+                    "edit" => "Profile",
+                    "audit-profile" => "Audit",
+                    "run" => "Session",
+                    "profile-tab" => "Trash",
+                    _ => "Action",
+                };
+                let _ = write!(
+                    o,
+                    r#"<button type="button" id="cmd-opt-{i}" role="option" aria-selected="{selected}" class="ps-cmd-item{}" data-action="command" data-id="{i}"><span>{}</span><span class="ps-cmd-kind">{tag}</span></button>"#,
+                    if selected { " on" } else { "" },
+                    escape(label)
+                );
+            }
+            o.push_str("</div>");
         }
-        o.push_str("</div></div></div>");
+        o.push_str(
+            r#"<div class="ps-cmd-foot"><span>↑↓ Navigate · Home/End Jump · Enter Run · Esc Close</span><span>Ctrl K</span></div></div></div>"#,
+        );
         return o;
     }
     let (title, body, action, label, disabled) = match a.modal.as_str() {
@@ -239,8 +266,7 @@ pub fn modal(a: &App) -> String {
         ),
     };
     format!(
-        r#"<div class="ps-overlay center"><div class="ps-modal ps-pop" role="dialog" aria-modal="true" aria-label="{}"><div class="ps-drawer-h"><div class="ps-drawer-title">{}</div>{}</div><div style="padding:20px;max-height:65vh;overflow:auto">{body}</div><div class="ps-drawer-foot">{}{}</div></div></div>"#,
-        escape(&title),
+        r#"<div class="ps-overlay center"><div class="ps-modal ps-pop" role="dialog" aria-modal="true" aria-labelledby="ps-modal-title"><div class="ps-drawer-h"><h2 id="ps-modal-title" class="ps-drawer-title">{}</h2>{}</div><div style="padding:20px;max-height:65vh;overflow:auto">{body}</div><div class="ps-drawer-foot">{}{}</div></div></div>"#,
         escape(&title),
         button("close-modal", "", &icon("x"), "ps-x", a.busy),
         button("close-modal", "", "Cancel", "ps-btn ghost", a.busy),

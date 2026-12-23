@@ -15,13 +15,90 @@ from scrapling.parser import Selector
 LOG = logging.getLogger('scrapling-worker')
 
 
-SNAPSHOT = r"""({origin, limit}) => {
+SNAPSHOT = r"""({origin, limit, pierceShadow}) => {
     if (location.origin !== origin || !document.documentElement) return null;
-    const html = document.documentElement.outerHTML;
+    const serialize = (root) => {
+        const VOID = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+        const RAW = new Set(['script','style']);
+        const escAttr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        const escText = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let out = '';
+        const walk = (n, depth, raw) => {
+            if (depth > 64 || out.length > limit) return;
+            if (n.nodeType === Node.TEXT_NODE) {
+                const value = n.nodeValue || '';
+                out += raw ? value : escText(value);
+                return;
+            }
+            if (n.nodeType === Node.COMMENT_NODE) {
+                out += '<!--' + (n.nodeValue || '').replace(/-->/g, '-- >') + '-->';
+                return;
+            }
+            if (n.nodeType !== Node.ELEMENT_NODE) return;
+            const tag = n.tagName.toLowerCase();
+            out += '<' + tag;
+            for (const attr of n.attributes) {
+                out += ' ' + attr.name + '="' + escAttr(attr.value) + '"';
+            }
+            out += '>';
+            if (VOID.has(tag)) return;
+            const childRaw = raw || RAW.has(tag);
+            if (n.shadowRoot && n.shadowRoot.mode === 'open') {
+                out += '<template shadowrootmode="open">';
+                for (const c of n.shadowRoot.childNodes) walk(c, depth + 1, false);
+                out += '</template>';
+            }
+            for (const c of n.childNodes) walk(c, depth + 1, childRaw);
+            out += '</' + tag + '>';
+        };
+        walk(root, 0, false);
+        return out;
+    };
+    const html = pierceShadow ? serialize(document.documentElement) : document.documentElement.outerHTML;
     const bytes = new Uint8Array(limit);
     const {read, written} = new TextEncoder().encodeInto(html, bytes);
     return [new TextDecoder().decode(bytes.subarray(0, written)), read < html.length, location.href];
 }"""
+
+
+def cdp_wait_state(load_dom):
+    return 'load' if load_dom else 'domcontentloaded'
+
+
+def flatten_shadow_templates(html):
+    if not html or 'shadowrootmode' not in html.lower():
+        return html
+    try:
+        tree = lxml_html.fromstring(html)
+    except lxml_etree.ParserError:
+        return html
+    templates = tree.xpath('//template[translate(@shadowrootmode,"OPEN","open")="open"]')
+    if not templates:
+        return html
+    for template in reversed(templates):
+        parent = template.getparent()
+        if parent is None:
+            continue
+        index = parent.index(template)
+        if template.text:
+            if index > 0:
+                prev = parent[index - 1]
+                prev.tail = (prev.tail or '') + template.text
+            else:
+                parent.text = (parent.text or '') + template.text
+        children = list(template)
+        for offset, child in enumerate(children):
+            parent.insert(index + offset, child)
+        if template.tail:
+            if children:
+                children[-1].tail = (children[-1].tail or '') + template.tail
+            elif index > 0:
+                prev = parent[index - 1]
+                prev.tail = (prev.tail or '') + template.tail
+            else:
+                parent.text = (parent.text or '') + template.tail
+        parent.remove(template)
+    return lxml_html.tostring(tree, encoding='unicode')
 
 
 def cdp_snapshot(request):
@@ -35,6 +112,9 @@ def cdp_snapshot(request):
             or url.username or url.password or url.query or url.fragment
             or not re.fullmatch(r'/devtools/browser/[A-Za-z0-9-]+', url.path)):
         return 'cdp_unavailable', None
+    pierce_shadow = bool(request.get('pierce_shadow', False))
+    load_dom = bool(request.get('load_dom', False))
+    wait_state = cdp_wait_state(load_dom)
     try:
         with RemoteSession(cdp_url=endpoint, new_context=request['new_context']) as remote:
             # A separate context has no copy of the selected existing tab.
@@ -45,7 +125,13 @@ def cdp_snapshot(request):
                     try:
                         if channel.send('Target.getTargetInfo')['targetInfo']['targetId'] != request['target']:
                             continue
-                        result = page.evaluate(SNAPSHOT, {'origin': request['origin'], 'limit': request['html_limit']})
+                        if load_dom:
+                            page.wait_for_load_state(wait_state)
+                        result = page.evaluate(SNAPSHOT, {
+                            'origin': request['origin'],
+                            'limit': request['html_limit'],
+                            'pierceShadow': pierce_shadow,
+                        })
                         return (None, result) if result else ('origin_denied', None)
                     finally:
                         channel.detach()
@@ -94,6 +180,7 @@ def extract(request):
                   runtime_version=version('scrapling'))
     html = request['html_snapshot']
     base_url = request.get('base_url')
+    pierce_shadow = bool(request.get('pierce_shadow', False))
     if request.get('cdp'):
         code, snapshot = cdp_snapshot(request['cdp'])
         if code:
@@ -101,6 +188,8 @@ def extract(request):
             return result
         html, result['truncated'], current_url = snapshot
         base_url = base_url or current_url.split('?', 1)[0].split('#', 1)[0]
+    if pierce_shadow and html:
+        html = flatten_shadow_templates(html)
     adaptive = request.get('adaptive', False)
     # A worker owns one request. Keep adaptive selector storage inside its private scratch directory.
     selector = Selector(html or "<html></html>", url=base_url, adaptive=adaptive,

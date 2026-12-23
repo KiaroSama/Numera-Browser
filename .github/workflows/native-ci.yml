@@ -63,7 +63,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: echo 'VSCMD_SKIP_SENDTELEMETRY=1' >> "$GITHUB_ENV"
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266
+      - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
         with:
           workspaces: |
             engine-rust
@@ -76,7 +76,7 @@ jobs:
         shell: bash
         run: test "$RUNNER_ARCH" = "${{ matrix.arch }}"
       - name: Always compile both real native application binaries first
-        run: cargo build --manifest-path engine-rust/Cargo.toml --locked --release --no-default-features --features native-product,native-browser --bin numera-engine --bin numera-browser-runtime
+        run: cargo build --manifest-path engine-rust/Cargo.toml --locked --release --no-default-features --features native-product,native-browser --bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime
       - name: Compile native build and ownership tooling
         run: cargo build --manifest-path tools/xtask/Cargo.toml --locked
       - name: Verify real Windows native signing with an ephemeral fixture certificate
@@ -123,7 +123,7 @@ jobs:
           suffix=''
           shell='Numera Browser'
           if [[ "$RUNNER_OS" == Windows ]]; then suffix=.exe; shell='Numera Browser.exe'; fi
-          for bin in numera-engine numera-browser-runtime; do
+          for bin in numera-engine Numera-Browser-cli numera-browser-runtime; do
             cargo run --manifest-path tools/xtask/Cargo.toml --locked -- verify-binary --executable "engine-rust/target/release/$bin$suffix" --target "${{ matrix.platform }}"
           done
           cargo run --manifest-path tools/xtask/Cargo.toml --locked -- verify-binary --executable "build/native-product/Numera Browser/$shell" --target "${{ matrix.platform }}"
@@ -209,7 +209,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
           toolchain: 1.100.1
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266
+      - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
         with:
           workspaces: tools/xtask
       - run: cargo build --manifest-path tools/xtask/Cargo.toml --locked
@@ -230,7 +230,7 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
           targets: wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266
+      - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
         with:
           workspaces: |
             engine-rust
@@ -309,7 +309,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
           toolchain: 1.100.1
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266
+      - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
         with:
           workspaces: |
             engine-rust
@@ -323,7 +323,7 @@ jobs:
       - run: cargo build --manifest-path tools/xtask/Cargo.toml --locked
       - run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci native-phase build
       - name: Compile the actual native supervisor and browser fixtures
-        run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --bin numera-engine --bin numera-browser-runtime
+        run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime
       - run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1800 --idle 180 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci native-phase test
       - name: Require the same behavior across CLI, MCP and the dashboard API
         run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test surface_parity --features "test-support native-product"
@@ -364,7 +364,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
           toolchain: 1.100.1
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266
+      - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
         with:
           workspaces: |
             engine-rust
@@ -375,7 +375,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xvfb libgtk-3-0t64 libx11-xcb1 libxcomposite1 libxdamage1 libxrandr2 libnss3 libasound2t64 libgbm1 libxt6 libxtst6 libdbus-glib-1-2
       - name: Compile real application and browser worker
-        run: cargo build --manifest-path engine-rust/Cargo.toml --locked --release --no-default-features --features native-product,native-browser --bin numera-engine --bin numera-browser-runtime
+        run: cargo build --manifest-path engine-rust/Cargo.toml --locked --release --no-default-features --features native-product,native-browser --bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime
       - run: cargo build --manifest-path tools/xtask/Cargo.toml --locked
       - name: Explicitly provision reviewed drivers and matching browsers
         run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1800 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- provision-resources "${{ runner.temp }}/numera-live-resources"
@@ -392,7 +392,11 @@ jobs:
           printf '%s\n' 'Live Cloak selection skipped: CLOAKBROWSER_LICENSE_KEY is unavailable. Offline and contract tests are independent.' | tee build/selected-sdk.log
       - name: Require the selected backend and its exact consent-controlled resources
         if: matrix.engine != 'cloak' || env.CLOAKBROWSER_LICENSE_KEY != ''
-        run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1200 --idle 180 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci prepare-live "engine-rust/target/release/numera-browser-runtime${{ runner.os == 'Windows' && '.exe' || '' }}" "engine-rust/target/release/numera-engine${{ runner.os == 'Windows' && '.exe' || '' }}" "${{ runner.temp }}/numera-live-resources" "${{ matrix.engine }}" "${{ runner.temp }}/numera-live-data" "${{ github.env }}"
+        shell: bash
+        env:
+          NUMERA_LIVE_ENGINE: ${{ matrix.engine }}
+          NUMERA_BIN_SUFFIX: ${{ runner.os == 'Windows' && '.exe' || '' }}
+        run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1200 --idle 180 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci prepare-live "engine-rust/target/release/numera-browser-runtime${NUMERA_BIN_SUFFIX}" "engine-rust/target/release/numera-engine${NUMERA_BIN_SUFFIX}" "${RUNNER_TEMP}/numera-live-resources" "${NUMERA_LIVE_ENGINE}" "${RUNNER_TEMP}/numera-live-data" "${GITHUB_ENV}"
       - name: Enable unprivileged user namespaces for Chromium sandbox on Ubuntu 24.04
         if: matrix.os == 'ubuntu-24.04' && matrix.engine != 'camoufox' && (matrix.engine != 'cloak' || env.CLOAKBROWSER_LICENSE_KEY != '')
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
@@ -452,7 +456,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
           toolchain: 1.100.1
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266
+      - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
         with:
           workspaces: |
             engine-rust
@@ -488,7 +492,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
           toolchain: 1.100.1
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266
+      - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
         with:
           workspaces: tools/xtask
       - run: cargo build --manifest-path tools/xtask/Cargo.toml --locked
@@ -529,10 +533,98 @@ jobs:
   dependencies:
     uses: ./.github/workflows/dependency-review.yml
 
+  line-coverage:
+    name: Rust line coverage (>85%)
+    needs: [coverage, dashboard]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      NUMERA_NATIVE_CANDIDATE: ${{ github.workspace }}/engine-rust/target/debug/numera-engine
+      NUMERA_NATIVE_ENGINE: ${{ github.workspace }}/engine-rust/target/debug/numera-engine
+      NUMERA_BROWSER_RUNTIME: ${{ github.workspace }}/engine-rust/target/debug/numera-browser-runtime
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
+        with:
+          toolchain: 1.100.1
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b
+        with:
+          tool: cargo-llvm-cov
+      - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
+        with:
+          workspaces: |
+            engine-rust
+            tools/xtask
+          cache-workspace-crates: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: dashboard-dist
+          path: dashboard/dist
+      - name: Measure complete engine-rust line coverage and emit badge files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build pages-root/badges
+          cargo build --manifest-path tools/xtask/Cargo.toml --locked
+          # shellcheck disable=SC1090
+          source <(cargo llvm-cov show-env --export-prefix --manifest-path engine-rust/Cargo.toml)
+          cargo llvm-cov clean --workspace --manifest-path engine-rust/Cargo.toml
+          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci native-phase build
+          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime
+          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1800 --idle 180 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci native-phase test
+          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test surface_parity --features "test-support native-product"
+          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test parity_inventory_contract --features "test-support native-product"
+          cargo llvm-cov report --manifest-path engine-rust/Cargo.toml --json --output-path build/engine-cov.json
+          python3 - <<'PY'
+          import html, json, pathlib, sys
+          data = json.loads(pathlib.Path("build/engine-cov.json").read_text(encoding="utf-8"))
+          totals = data["data"][0]["totals"]["lines"]
+          pct = float(totals["percent"])
+          msg = f"{pct:.2f}%"
+          ok = pct > 85.0
+          color = "brightgreen" if ok else "red"
+          hex_color = "#16a34a" if ok else "#dc2626"
+          payload = {
+              "schemaVersion": 1,
+              "label": "coverage",
+              "message": msg,
+              "color": color,
+          }
+          pathlib.Path("pages-root/badges/coverage.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+          svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="126" height="20" role="img" aria-label="coverage: {html.escape(msg)}"><rect width="62" height="20" fill="#555"/><rect x="62" width="64" height="20" fill="{hex_color}"/><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="31" y="14">coverage</text><text x="94" y="14">{html.escape(msg)}</text></g></svg>'''
+          pathlib.Path("pages-root/badges/coverage.svg").write_text(svg + "\n", encoding="utf-8")
+          pathlib.Path("pages-root/index.html").write_text(f"<!doctype html><meta charset=utf-8><title>Numera Browser Coverage</title><p>coverage: {html.escape(msg)}</p><img src=badges/coverage.svg alt=coverage>", encoding="utf-8")
+          print(f"Measured Rust line coverage: {msg} (threshold: >85.00%)")
+          if not ok:
+              files = sorted(
+                  data["data"][0]["files"],
+                  key=lambda f: f["summary"]["lines"]["percent"],
+              )
+              print("Lowest-covered 15 files:")
+              for f in files[:15]:
+                  ln = f["summary"]["lines"]
+                  print(f"  {ln['percent']:6.2f}% ({ln['covered']}/{ln['count']}) {f['filename']}")
+              print("::error::Line coverage is <= 85.00%", file=sys.stderr)
+              sys.exit(1)
+          PY
+      - name: Upload coverage Pages artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: coverage-badge-pages
+          path: pages-root
+          if-no-files-found: warn
+          retention-days: 7
+
   required:
     name: Required native verification
     if: ${{ !cancelled() }}
-    needs: [build, coverage, static, functional, live, history, secrets, dashboard, scrapling-parser, docker, desktop-contracts, codeql, dependencies]
+    needs: [build, coverage, line-coverage, static, functional, live, history, secrets, dashboard, scrapling-parser, docker, desktop-contracts, codeql, dependencies]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -542,7 +634,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
           toolchain: 1.100.1
-      - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266
+      - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
         with:
           workspaces: tools/xtask
       - run: cargo build --manifest-path tools/xtask/Cargo.toml --locked

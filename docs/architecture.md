@@ -1,6 +1,6 @@
 # Architecture
 
-Numera Browser 0.40.0 implements its manager, browser preparation, dashboard,
+Numera Browser 0.50.0 implements its manager, browser preparation, dashboard,
 desktop shell and build tools in Rust. Tauri hosts the Rust/WASM dashboard in the
 OS WebView. A full server package serves that dashboard over HTTP; a CLI-only
 archive has no dashboard assets.
@@ -31,10 +31,11 @@ Rust library for the CLI, service and worker.
 
 | Component | Responsibility |
 |---|---|
-| `engine-rust/src/bin/engine.rs` | Manager entry point for the native CLI, HTTP server and MCP. |
+| `engine-rust/src/bin/engine.rs` | Desktop sidecar entry point (`numera-engine`) for the CLI, HTTP server and MCP. |
+| `engine-rust/src/bin/cli.rs` | Dedicated headless CLI and MCP executable (`Numera-Browser-cli`). |
 | `engine-rust/src/http/` | Axum routes, authentication, request bounds, dashboard serving and session operations. |
 | `engine-rust/src/cli/` | Profile, proxy, settings, vault, job and import/export commands. |
-| `engine-rust/src/storage/` | Compatible persisted JSON, data-root selection, file locks, atomic replacement and archives. |
+| `engine-rust/src/storage/` | Compatible persisted JSON, data-root selection, file locks, Trash, stale cache cleaner, atomic replacement and archives. |
 | `engine-rust/src/vault/` | Credential encryption, descriptors, journaled transitions and recovery. |
 | `engine-rust/src/browser/` | Launch admission, settings, persistent profiles, proxy relay and framed worker management. |
 | `engine-rust/src/browser/sdk/` | Native browser preparation and the vendor automation protocol. |
@@ -124,8 +125,10 @@ titlebar without enabling global Tauri IPC.
 ## Extraction and product workflows
 
 The Rust manager supervises the optional Scrapling process separately from the
-browser driver. Scrapling 0.5.2 extracts bounded HTML from a selected page in a
-running profile and checks its session generation and origin. CDP attach is
+browser driver. Scrapling 0.5.4 extracts bounded HTML from a selected page in a
+running profile and checks its session generation and origin. It sets
+`SCRAPLING_INTERNAL_REQUESTS=0`, supports `pierce_shadow` and `load_dom`, and
+uses `msgspec` instead of `orjson`. CDP attach is
 limited to Playwright, Patchright and CloakBrowser. Camoufox uses the parser.
 The independent updater pins a runtime for each
 extraction, verifies a candidate before activation and retains a known-good

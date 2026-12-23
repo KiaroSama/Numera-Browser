@@ -1,6 +1,6 @@
 [package]
 name = "numera-desktop"
-version = "0.40.0"
+version = "0.50.0"
 edition = "2021"
 rust-version = "1.100.1"
 description = "Numera Browser desktop shell"
@@ -16,25 +16,25 @@ default = []
 update-acceptance = []
 
 [build-dependencies]
-tauri-build = { version = "2.7.6", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
-tauri = { version = "2.13.0", features = [] }
-serde_json = "1.0.154"
-serde = { version = "1.0.229", features = ["derive"] }
+tauri = { version = "2.13.1", features = [] }
+serde_json = "1.0.157"
+serde = { version = "1.0.230", features = ["derive"] }
 ed25519-dalek = "3.0.0"
 sha2 = "0.11.3"
 reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "json", "rustls"] }
-getrandom = "0.4.3"
-tokio = { version = "1.54.1", features = ["rt", "time", "macros"] }
-zip = { version = "9.8.2", default-features = false, features = ["deflate-flate2-zlib-rs"] }
-tar = { version = "0.4.46", default-features = false }
-flate2 = "1.1.10"
+getrandom = "0.4.4"
+tokio = { version = "1.55.0", features = ["rt", "time", "macros"] }
+zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+tar = { version = "0.4.47", default-features = false }
+flate2 = "1.1.11"
 
 # Already in the tree via tauri; used only for the job object that stops the
 # engine outliving a force-killed shell.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_System_JobObjects",
     "Win32_System_Threading", # gates the limit structs
@@ -47,7 +47,7 @@ windows-sys = { version = "0.61", features = [
 # Linux only: PR_SET_PDEATHSIG, so a force-killed shell takes the engine with
 # it the way the job object already does on Windows.
 [target.'cfg(unix)'.dependencies]
-libc = "0.2.191"
+libc = "0.2.192"
 
 [profile.release]
 opt-level = "s"

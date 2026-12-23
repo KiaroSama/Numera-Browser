@@ -446,8 +446,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_json_replacement_never_overwrites_an_unowned_temporary_file",
-      "rust_test": "archive_safety::json_replacement_never_overwrites_an_unowned_temporary_file",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::json_replacement_never_overwrites_an_unowned_temporary_file",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path"
@@ -456,8 +456,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_profile_path_never_resolves_one_id_into_another",
-      "rust_test": "archive_safety::profile_path_never_resolves_one_id_into_another",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::profile_path_never_resolves_one_id_into_another",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path",
@@ -467,8 +467,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_a_linked_session_claim_stays_owned_instead_of_appearing_absent",
-      "rust_test": "archive_safety::a_linked_session_claim_stays_owned_instead_of_appearing_absent",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::a_linked_session_claim_stays_owned_instead_of_appearing_absent",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path",
@@ -478,8 +478,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_archive_path_is_refused_before_probing_an_outside_target[../outside]",
-      "rust_test": "archive_safety::archive_path_is_refused_before_probing_an_outside_target_case_043",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::archive_path_is_refused_before_probing_an_outside_target_case_043",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -489,8 +489,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_archive_path_is_refused_before_probing_an_outside_target[../records-evil/file]",
-      "rust_test": "archive_safety::archive_path_is_refused_before_probing_an_outside_target_case_044",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::archive_path_is_refused_before_probing_an_outside_target_case_044",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -500,8 +500,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_archive_path_is_refused_before_probing_an_outside_target[child/../../outside]",
-      "rust_test": "archive_safety::archive_path_is_refused_before_probing_an_outside_target_case_045",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::archive_path_is_refused_before_probing_an_outside_target_case_045",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -511,8 +511,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_physical_check_keeps_links_before_parent_components[archive]",
-      "rust_test": "archive_safety::physical_check_keeps_links_before_parent_components_case_046",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::physical_check_keeps_links_before_parent_components_case_046",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -522,8 +522,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_physical_check_keeps_links_before_parent_components[profile]",
-      "rust_test": "archive_safety::physical_check_keeps_links_before_parent_components_case_047",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::physical_check_keeps_links_before_parent_components_case_047",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -533,8 +533,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_physical_sibling_is_refused_before_accessing_the_resolved_target",
-      "rust_test": "archive_safety::physical_sibling_is_refused_before_accessing_the_resolved_target",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::physical_sibling_is_refused_before_accessing_the_resolved_target",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path",
@@ -544,8 +544,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_profile_path_rejects_an_escaping_suffix_before_filesystem_access",
-      "rust_test": "archive_safety::profile_path_rejects_an_escaping_suffix_before_filesystem_access",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::profile_path_rejects_an_escaping_suffix_before_filesystem_access",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path",
@@ -555,8 +555,8 @@
     },
     {
       "python_id": "tests/test_archive_safety.py::test_json_replacement_uses_private_file_permissions_on_posix",
-      "rust_test": "archive_safety::json_replacement_uses_private_file_permissions_on_posix",
-      "rust_file": "engine-rust/tests/source_storage/archive_safety.rs",
+      "rust_test": "archive_safety::ownership_and_paths::json_replacement_uses_private_file_permissions_on_posix",
+      "rust_file": "engine-rust/tests/source_storage/archive_safety/ownership_and_paths.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path"
@@ -3200,8 +3200,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_bulk_patch_cannot_write_private_metadata",
-      "rust_test": "store_correctness::a_bulk_patch_cannot_write_private_metadata",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_bulk_patch_cannot_write_private_metadata",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3211,8 +3211,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_malformed_bulk_body_is_a_4xx_not_a_500[body0]",
-      "rust_test": "store_correctness::a_malformed_bulk_body_is_a_4xx_not_a_500_case_027",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_malformed_bulk_body_is_a_4xx_not_a_500_case_027",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c"
@@ -3221,8 +3221,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_malformed_bulk_body_is_a_4xx_not_a_500[body1]",
-      "rust_test": "store_correctness::a_malformed_bulk_body_is_a_4xx_not_a_500_case_028",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_malformed_bulk_body_is_a_4xx_not_a_500_case_028",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c"
@@ -3231,8 +3231,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_malformed_bulk_body_is_a_4xx_not_a_500[body2]",
-      "rust_test": "store_correctness::a_malformed_bulk_body_is_a_4xx_not_a_500_case_029",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_malformed_bulk_body_is_a_4xx_not_a_500_case_029",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c"
@@ -3241,8 +3241,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_malformed_bulk_body_is_a_4xx_not_a_500[body3]",
-      "rust_test": "store_correctness::a_malformed_bulk_body_is_a_4xx_not_a_500_case_030",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_malformed_bulk_body_is_a_4xx_not_a_500_case_030",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c"
@@ -3251,8 +3251,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_malformed_batch_body_is_a_4xx_not_a_500[body0]",
-      "rust_test": "store_correctness::a_malformed_batch_body_is_a_4xx_not_a_500_case_031",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_malformed_batch_body_is_a_4xx_not_a_500_case_031",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c"
@@ -3261,8 +3261,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_malformed_batch_body_is_a_4xx_not_a_500[body1]",
-      "rust_test": "store_correctness::a_malformed_batch_body_is_a_4xx_not_a_500_case_032",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_malformed_batch_body_is_a_4xx_not_a_500_case_032",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c"
@@ -3271,8 +3271,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_malformed_batch_body_is_a_4xx_not_a_500[body2]",
-      "rust_test": "store_correctness::a_malformed_batch_body_is_a_4xx_not_a_500_case_033",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_malformed_batch_body_is_a_4xx_not_a_500_case_033",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c"
@@ -3281,8 +3281,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_minimal_create_uses_the_default_without_rewriting_it",
-      "rust_test": "store_correctness::a_minimal_create_uses_the_default_without_rewriting_it",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_minimal_create_uses_the_default_without_rewriting_it",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c"
@@ -3291,8 +3291,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_real_choice_does_move_the_default",
-      "rust_test": "store_correctness::a_real_choice_does_move_the_default",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_real_choice_does_move_the_default",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c"
@@ -3301,8 +3301,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_bulk_patch_cannot_rewrite_an_id",
-      "rust_test": "store_correctness::a_bulk_patch_cannot_rewrite_an_id",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_bulk_patch_cannot_rewrite_an_id",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3312,8 +3312,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_bulk_patch_cannot_break_a_list_field",
-      "rust_test": "store_correctness::a_bulk_patch_cannot_break_a_list_field",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_bulk_patch_cannot_break_a_list_field",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3323,8 +3323,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_malformed_batch_writes_nothing_at_all",
-      "rust_test": "store_correctness::a_malformed_batch_writes_nothing_at_all",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_malformed_batch_writes_nothing_at_all",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3334,8 +3334,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_batch_cannot_carry_its_own_ids",
-      "rust_test": "store_correctness::a_batch_cannot_carry_its_own_ids",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_batch_cannot_carry_its_own_ids",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c"
@@ -3344,8 +3344,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_valid_batch_still_works",
-      "rust_test": "store_correctness::a_valid_batch_still_works",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_valid_batch_still_works",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c"
@@ -3354,8 +3354,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_two_concurrent_pool_updates_both_survive",
-      "rust_test": "store_correctness::two_concurrent_pool_updates_both_survive",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::two_concurrent_pool_updates_both_survive",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path"
@@ -3364,8 +3364,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_eight_concurrent_updates_all_persist",
-      "rust_test": "store_correctness::eight_concurrent_updates_all_persist",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::eight_concurrent_updates_all_persist",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path"
@@ -3374,8 +3374,8 @@
     },
     {
       "python_id": "tests/test_store_correctness.py::test_a_failed_write_leaves_the_previous_file_intact",
-      "rust_test": "store_correctness::a_failed_write_leaves_the_previous_file_intact",
-      "rust_file": "engine-rust/tests/source_storage/store_correctness.rs",
+      "rust_test": "store_correctness::bulk_and_batch::a_failed_write_leaves_the_previous_file_intact",
+      "rust_file": "engine-rust/tests/source_storage/store_correctness/bulk_and_batch.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path",

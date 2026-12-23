@@ -484,8 +484,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_explicit_proxy_restore_after_stale_revision_commits_both_copies[None-host-other]",
-      "rust_test": "proxy_removal_intent::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_015",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_015",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "store"
@@ -494,8 +494,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_explicit_proxy_restore_after_stale_revision_commits_both_copies[None-port-8082]",
-      "rust_test": "proxy_removal_intent::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_016",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_016",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "store"
@@ -504,8 +504,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_explicit_proxy_restore_after_stale_revision_commits_both_copies[None-user-other-user]",
-      "rust_test": "proxy_removal_intent::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_017",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_017",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "store"
@@ -514,8 +514,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_explicit_proxy_restore_after_stale_revision_commits_both_copies[secret-host-other]",
-      "rust_test": "proxy_removal_intent::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_018",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_018",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "store"
@@ -524,8 +524,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_explicit_proxy_restore_after_stale_revision_commits_both_copies[secret-port-8082]",
-      "rust_test": "proxy_removal_intent::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_019",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_019",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "store"
@@ -534,8 +534,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_explicit_proxy_restore_after_stale_revision_commits_both_copies[secret-user-other-user]",
-      "rust_test": "proxy_removal_intent::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_020",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::explicit_proxy_restore_after_stale_revision_commits_both_copies_case_020",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "store"
@@ -544,8 +544,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_read_distinguishes_known_passwordless_proxy_from_withheld[missing]",
-      "rust_test": "proxy_removal_intent::read_distinguishes_known_passwordless_proxy_from_withheld_case_021",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::read_distinguishes_known_passwordless_proxy_from_withheld_case_021",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "store"
@@ -554,8 +554,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_read_distinguishes_known_passwordless_proxy_from_withheld[null]",
-      "rust_test": "proxy_removal_intent::read_distinguishes_known_passwordless_proxy_from_withheld_case_022",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::read_distinguishes_known_passwordless_proxy_from_withheld_case_022",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "store"
@@ -564,8 +564,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_read_distinguishes_known_passwordless_proxy_from_withheld[empty]",
-      "rust_test": "proxy_removal_intent::read_distinguishes_known_passwordless_proxy_from_withheld_case_023",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::read_distinguishes_known_passwordless_proxy_from_withheld_case_023",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "store"
@@ -574,8 +574,8 @@
     },
     {
       "python_id": "tests/test_proxy_removal_intent.py::test_a_withheld_password_stays_null_on_read",
-      "rust_test": "proxy_removal_intent::a_withheld_password_stays_null_on_read",
-      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent.rs",
+      "rust_test": "proxy_removal_intent::restore_and_password::a_withheld_password_stays_null_on_read",
+      "rust_file": "engine-rust/tests/source_vault/proxy_removal_intent/restore_and_password.rs",
       "original_type": "standard",
       "original_fixtures": [
         "store"
@@ -1197,8 +1197,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_missing_password_preserves_evidence[enable-absent]",
-      "rust_test": "vault_active_descriptor::missing_password_preserves_evidence_case_037",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::missing_password_preserves_evidence_case_037",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1208,8 +1208,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_missing_password_preserves_evidence[enable-new]",
-      "rust_test": "vault_active_descriptor::missing_password_preserves_evidence_case_038",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::missing_password_preserves_evidence_case_038",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1219,8 +1219,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_missing_password_preserves_evidence[rotate-old]",
-      "rust_test": "vault_active_descriptor::missing_password_preserves_evidence_case_039",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::missing_password_preserves_evidence_case_039",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1230,8 +1230,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_missing_password_preserves_evidence[rotate-new]",
-      "rust_test": "vault_active_descriptor::missing_password_preserves_evidence_case_040",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::missing_password_preserves_evidence_case_040",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1241,8 +1241,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_successful_save_callback_must_really_persist_the_expected_descriptor[noop-enable-absent]",
-      "rust_test": "vault_active_descriptor::successful_save_callback_must_really_persist_the_expected_descriptor_case_041",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::successful_save_callback_must_really_persist_the_expected_descriptor_case_041",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1252,8 +1252,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_successful_save_callback_must_really_persist_the_expected_descriptor[noop-rotate-old]",
-      "rust_test": "vault_active_descriptor::successful_save_callback_must_really_persist_the_expected_descriptor_case_042",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::successful_save_callback_must_really_persist_the_expected_descriptor_case_042",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1263,8 +1263,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_successful_save_callback_must_really_persist_the_expected_descriptor[damaged-verifier-enable-absent]",
-      "rust_test": "vault_active_descriptor::successful_save_callback_must_really_persist_the_expected_descriptor_case_043",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::successful_save_callback_must_really_persist_the_expected_descriptor_case_043",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1274,8 +1274,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_successful_save_callback_must_really_persist_the_expected_descriptor[damaged-verifier-rotate-old]",
-      "rust_test": "vault_active_descriptor::successful_save_callback_must_really_persist_the_expected_descriptor_case_044",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::successful_save_callback_must_really_persist_the_expected_descriptor_case_044",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1285,8 +1285,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_invalid_utf8_refuses_without_losing_recovery_evidence[vault-migration.json]",
-      "rust_test": "vault_active_descriptor::invalid_utf8_refuses_without_losing_recovery_evidence_case_045",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::invalid_utf8_refuses_without_losing_recovery_evidence_case_045",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1296,8 +1296,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_invalid_utf8_refuses_without_losing_recovery_evidence[proxies.json]",
-      "rust_test": "vault_active_descriptor::invalid_utf8_refuses_without_losing_recovery_evidence_case_046",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::invalid_utf8_refuses_without_losing_recovery_evidence_case_046",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1307,8 +1307,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_journal_unlink_failure_is_not_silently_reported_as_completion",
-      "rust_test": "vault_active_descriptor::journal_unlink_failure_is_not_silently_reported_as_completion",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::journal_unlink_failure_is_not_silently_reported_as_completion",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path",
@@ -1319,8 +1319,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_damaged_config_is_not_treated_as_an_empty_fresh_install[\\xff]",
-      "rust_test": "vault_active_descriptor::damaged_config_is_not_treated_as_an_empty_fresh_install_case_048",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::damaged_config_is_not_treated_as_an_empty_fresh_install_case_048",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1330,8 +1330,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_damaged_config_is_not_treated_as_an_empty_fresh_install[{bad]",
-      "rust_test": "vault_active_descriptor::damaged_config_is_not_treated_as_an_empty_fresh_install_case_049",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::damaged_config_is_not_treated_as_an_empty_fresh_install_case_049",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1341,8 +1341,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_damaged_config_is_not_treated_as_an_empty_fresh_install[[]]",
-      "rust_test": "vault_active_descriptor::damaged_config_is_not_treated_as_an_empty_fresh_install_case_050",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::damaged_config_is_not_treated_as_an_empty_fresh_install_case_050",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1352,8 +1352,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_damaged_config_is_not_treated_as_an_empty_fresh_install[null]",
-      "rust_test": "vault_active_descriptor::damaged_config_is_not_treated_as_an_empty_fresh_install_case_051",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::damaged_config_is_not_treated_as_an_empty_fresh_install_case_051",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1363,8 +1363,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[before-recovery]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_052",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_052",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1374,8 +1374,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[profiles]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_053",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_053",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1385,8 +1385,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[dashboard]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_054",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_054",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1396,8 +1396,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[proxies.json]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_055",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_055",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1407,8 +1407,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[before-config]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_056",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_056",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1418,8 +1418,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[after-config]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_057",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_057",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1429,8 +1429,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[before-config-sync]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_058",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_058",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1440,8 +1440,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[after-config-sync]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_059",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_059",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1451,8 +1451,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[before-cleanup]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_060",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_060",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",
@@ -1462,8 +1462,8 @@
     },
     {
       "python_id": "tests/test_vault_active_descriptor.py::test_abrupt_exit_can_recover_all_three_sites_and_reopen_twice[after-cleanup]",
-      "rust_test": "vault_active_descriptor::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_061",
-      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor.rs",
+      "rust_test": "vault_active_descriptor::recovery_and_evidence::abrupt_exit_can_recover_all_three_sites_and_reopen_twice_case_061",
+      "rust_file": "engine-rust/tests/source_vault/vault_active_descriptor/recovery_and_evidence.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "tmp_path",

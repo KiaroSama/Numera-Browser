@@ -30,6 +30,17 @@ pub struct App {
     pub engines: Value,
     pub view: String,
     pub view_error: Option<String>,
+    pub profile_tab: String,
+    pub trash: Vec<Value>,
+    pub trash_loading: bool,
+    pub trash_error: String,
+    pub audits: BTreeMap<String, Value>,
+    pub audit_target: String,
+    pub search_results: Option<Value>,
+    pub search_query_sent: String,
+    pub cache_inventory: Value,
+    pub cache_busy: bool,
+    pub cache_error: String,
     pub folder: String,
     pub query: String,
     pub filters: BTreeMap<String, String>,
@@ -99,6 +110,17 @@ impl Default for App {
             engines: json!({}),
             view: "profiles".into(),
             view_error: None,
+            profile_tab: "active".into(),
+            trash: vec![],
+            trash_loading: false,
+            trash_error: String::new(),
+            audits: BTreeMap::new(),
+            audit_target: String::new(),
+            search_results: None,
+            search_query_sent: String::new(),
+            cache_inventory: Value::Null,
+            cache_busy: false,
+            cache_error: String::new(),
             folder: "All profiles".into(),
             query: String::new(),
             filters: BTreeMap::new(),
@@ -414,23 +436,31 @@ impl App {
         }
     }
     pub fn commands(&self) -> Vec<(String, String, String)> {
-        let mut out = VIEWS
+        let query = self.command.trim().to_lowercase();
+        let mut local = VIEWS
             .iter()
             .map(|(v, l)| (format!("Go to {l}"), "nav".into(), v.to_string()))
             .collect::<Vec<_>>();
-        out.push(("New profile".into(), "new".into(), String::new()));
-        out.push((
+        local.push(("Open Trash".into(), "profile-tab".into(), "trash".into()));
+        local.push(("Clean stale caches".into(), "nav".into(), "settings".into()));
+        local.push(("New profile".into(), "new".into(), String::new()));
+        local.push((
             "Toggle light / dark theme".into(),
             "theme".into(),
             String::new(),
         ));
         for p in self.profiles.iter().take(150) {
-            out.push((
+            local.push((
                 format!("Open {}", text(&p["name"])),
                 "edit".into(),
                 s(p, "id").into(),
             ));
-            out.push((
+            local.push((
+                format!("Audit {}", text(&p["name"])),
+                "audit-profile".into(),
+                s(p, "id").into(),
+            ));
+            local.push((
                 format!(
                     "{} {}",
                     if s(p, "status") == "running" {
@@ -444,12 +474,159 @@ impl App {
                 s(p, "id").into(),
             ));
         }
-        out.into_iter()
-            .filter(|c| {
-                c.0.to_lowercase()
-                    .contains(&self.command.trim().to_lowercase())
-            })
-            .take(40)
-            .collect()
+        let mut out: Vec<(String, String, String)> = local
+            .into_iter()
+            .filter(|c| query.is_empty() || c.0.to_lowercase().contains(&query))
+            .collect();
+        if let Some(remote) = &self.search_results
+            && !query.is_empty()
+            && self.search_query_sent.trim().eq_ignore_ascii_case(&query)
+        {
+            for cmd in list(&remote["commands"]) {
+                let id = s(&cmd, "id");
+                let label = s(&cmd, "label");
+                if !label.is_empty() && !id.is_empty() {
+                    let (act, arg) = if let Some(v) = id.strip_prefix("nav:") {
+                        ("nav".to_string(), v.to_string())
+                    } else if id == "new-profile" {
+                        ("new".to_string(), String::new())
+                    } else if id == "toggle-theme" {
+                        ("theme".to_string(), String::new())
+                    } else if id == "open-trash" {
+                        ("profile-tab".to_string(), "trash".to_string())
+                    } else {
+                        ("command-remote".to_string(), id.to_string())
+                    };
+                    if !out.iter().any(|existing| existing.0 == label) {
+                        out.push((label.to_string(), act, arg));
+                    }
+                }
+            }
+            for p in list(&remote["profiles"]) {
+                let id = s(&p, "id");
+                let name = text(&p["name"]);
+                if !id.is_empty() && !name.is_empty() {
+                    let open_label = format!("Open {name}");
+                    if !out.iter().any(|existing| existing.0 == open_label) {
+                        out.push((open_label, "edit".into(), id.into()));
+                    }
+                    let audit_label = format!("Audit {name}");
+                    if !out.iter().any(|existing| existing.0 == audit_label) {
+                        out.push((audit_label, "audit-profile".into(), id.into()));
+                    }
+                }
+            }
+            for px in list(&remote["proxies"]) {
+                let label = if !s(&px, "label").is_empty() {
+                    s(&px, "label").to_string()
+                } else {
+                    s(&px, "host").to_string()
+                };
+                if !label.is_empty() {
+                    let proxy_label = format!("Proxy: {label}");
+                    if !out.iter().any(|existing| existing.0 == proxy_label) {
+                        out.push((proxy_label, "nav".into(), "proxies".into()));
+                    }
+                }
+            }
+        }
+        out.truncate(40);
+        out
     }
+    pub fn audit_for(&self, p: &Value) -> Value {
+        let id = s(p, "id");
+        if let Some(cached) = self.audits.get(id)
+            && cached["score"].is_number()
+        {
+            return cached.clone();
+        }
+        local_audit(p)
+    }
+}
+
+pub fn local_audit(p: &Value) -> Value {
+    let mut score: i32 = 100;
+    let mut findings = Vec::<Value>::new();
+    let os = s(p, "os");
+    if !owns_identity(s(p, "engine")) {
+        if !webgl_plausible(os, s(p, "webglRenderer")) {
+            score -= 25;
+            findings.push(json!({
+                "code": "webgl_os_mismatch",
+                "severity": "error",
+                "field": "webglRenderer",
+                "message": format!("GPU renderer does not match {os}."),
+                "suggestion": format!("Pick a standard {os} WebGL renderer in the profile editor.")
+            }));
+        }
+        if !screen_plausible(os, s(p, "screen")) {
+            score -= 15;
+            findings.push(json!({
+                "code": "screen_os_unusual",
+                "severity": "warn",
+                "field": "screen",
+                "message": format!("Screen resolution is unusual for {os}."),
+                "suggestion": format!("Use a common {os} resolution such as {}.", screens(os)[0])
+            }));
+        }
+        let c = number(p, "cores");
+        if c != 0 && !(2..=128).contains(&c) {
+            score -= 15;
+            findings.push(json!({
+                "code": "cores_atypical",
+                "severity": "warn",
+                "field": "cores",
+                "message": format!("CPU core count ({c}) is atypical for {os}."),
+                "suggestion": "Set CPU cores to a typical value between 4 and 16."
+            }));
+        }
+    }
+    if !s(p, "locale").is_empty()
+        && !s(p, "timezone").is_empty()
+        && zone(s(p, "locale")) != s(p, "timezone")
+    {
+        score -= 20;
+        findings.push(json!({
+            "code": "timezone_locale_mismatch",
+            "severity": "warn",
+            "field": "timezone",
+            "message": "Timezone does not match the selected locale.",
+            "suggestion": "Align the timezone with the profile locale or enable IP-based timezone."
+        }));
+    }
+    let c = s(&p["proxy"], "country");
+    if (COUNTRIES.contains(&c) || c == "UK") && country_locale(c) != s(p, "locale") {
+        score -= 15;
+        findings.push(json!({
+            "code": "locale_proxy_mismatch",
+            "severity": "warn",
+            "field": "locale",
+            "message": format!("Locale differs from proxy country ({c})."),
+            "suggestion": format!("Switch locale to {} to match the proxy exit country.", country_locale(c))
+        }));
+    }
+    if !p["proxy"].is_object() {
+        findings.push(json!({
+            "code": "no_proxy",
+            "severity": "info",
+            "field": "proxy",
+            "message": "No proxy is assigned; browser traffic uses your direct IP.",
+            "suggestion": "Attach a proxy if you want isolated network identity."
+        }));
+    }
+    let score = score.clamp(0, 100) as u64;
+    let grade = if score >= 85 {
+        "good"
+    } else if score >= 60 {
+        "warn"
+    } else {
+        "risk"
+    };
+    json!({
+        "profile_id": s(p, "id"),
+        "score": score,
+        "grade": grade,
+        "findings": findings,
+        "checked_at": ""
+    })
 }

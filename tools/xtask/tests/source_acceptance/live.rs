@@ -522,7 +522,8 @@ source_test!(
             })
             .ok_or("Signed product artifact download missing")?;
         let verification = steps.iter().position(|step| {
-            step["run"] == "cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci signed-product-review build/owner-review \"${{ inputs.source_sha }}\""
+            step["env"]["NUMERA_REVIEW_SOURCE_SHA"] == "${{ inputs.source_sha }}"
+                && step["run"] == "cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci signed-product-review build/owner-review \"$NUMERA_REVIEW_SOURCE_SHA\""
         }).ok_or("Exact-source signed product verification missing")?;
         assert!(download < verification);
         let mut skipped = documents.clone();

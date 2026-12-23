@@ -6,38 +6,38 @@
 
 <div align="center">
 
-[![Native CI](https://img.shields.io/github/actions/workflow/status/KiaroSama/Numera-Browser/native-ci.yml?style=flat-square&color=2563eb)](https://github.com/KiaroSama/Numera-Browser/actions/workflows/native-ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/KiaroSama/Numera-Browser/native-ci.yml?label=CI&style=flat-square)](https://github.com/KiaroSama/Numera-Browser/actions/workflows/native-ci.yml)
+[![coverage](https://img.shields.io/endpoint?url=https://kiarosama.github.io/Numera-Browser/badges/coverage.json&style=flat-square)](https://github.com/KiaroSama/Numera-Browser/actions/workflows/native-ci.yml)
+[![Gitleaks](https://img.shields.io/github/actions/workflow/status/KiaroSama/Numera-Browser/gitleaks.yml?label=Gitleaks&style=flat-square)](https://github.com/KiaroSama/Numera-Browser/actions/workflows/gitleaks.yml)
 [![License: noncommercial](https://img.shields.io/badge/License-noncommercial-64748b?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/github/v/tag/KiaroSama/Numera-Browser?style=flat-square&color=16a34a&label=Version)](https://github.com/KiaroSama/Numera-Browser/tags)
 [![Latest release](https://img.shields.io/github/v/release/KiaroSama/Numera-Browser?style=flat-square&color=a21caf)](https://github.com/KiaroSama/Numera-Browser/releases)
-[![Native tests](https://img.shields.io/github/actions/workflow/status/KiaroSama/Numera-Browser/rust-candidate.yml?style=flat-square&color=65a30d)](#development-and-verification)
 [![Rust 1.100.1](https://img.shields.io/badge/Rust-1.100.1-8b5cf6?style=flat-square)](rust-toolchain.toml)
 [![Windows and Linux: x64 and arm64](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%28x64%20%26%20arm64%29-0891b2?style=flat-square)](#install)
-[![MSI, AppImage, DEB and CLI-only](https://img.shields.io/badge/Installer-MSI%20%7C%20AppImage%20%7C%20DEB%20%7C%20CLI--only-ea580c?style=flat-square)](#install)
+[![MSI, AppImage, DEB, Portable and CLI-only](https://img.shields.io/badge/Installer-MSI%20%7C%20AppImage%20%7C%20DEB%20%7C%20CLI-ea580c?style=flat-square)](#install)
 [![Documentation](https://img.shields.io/badge/Docs-setup-0d9488?style=flat-square)](docs/setup.md)
 [![Repository size](https://img.shields.io/github/repo-size/KiaroSama/Numera-Browser?style=flat-square&color=ca8a04)](https://github.com/KiaroSama/Numera-Browser)
-[![Architecture](https://img.shields.io/badge/Architecture-native-475569?style=flat-square)](docs/architecture.md)
+[![Architecture](https://img.shields.io/badge/Architecture-pure--rust-475569?style=flat-square)](docs/architecture.md)
+[![Roadmap](https://img.shields.io/badge/Roadmap-37-65a30d?style=flat-square)](docs/roadmap.md)
 [![Built with Tauri and Rust/WASM](https://img.shields.io/badge/Built%20with-Tauri%20%7C%20Rust%2FWASM-c2410c?style=flat-square)](dashboard/README.md)
 [![MCP: stdio and HTTP](https://img.shields.io/badge/MCP-stdio%20%7C%20HTTP-1d4ed8?style=flat-square)](#mcp-integration)
 [![Support donations](https://img.shields.io/badge/Support-donations-d04a9a?style=flat-square)](#donate)
 
 </div>
 
-Numera Browser is a local browser profile manager. Version 0.40.0 has a Rust engine, CLI,
-Axum HTTP API, MCP server and Rust/WASM dashboard in a Tauri desktop window. It runs
-compatible Chromium or Firefox builds through the selected browser driver.
+Numera Browser is a local browser profile manager written in pure Rust (`1.100.1`). Version 0.50.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM Precision Command-Center dashboard) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Every feature stays synchronized across CLI, HTTP (+ OpenAPI), MCP, and GUI.
 
 ## Key features
 
 | Feature | What it does |
 | --- | --- |
-| Profiles and fingerprints | Isolate sessions, cookies, proxy settings and browser identity per profile. Generate coherent fingerprints, check for collisions and organize profiles with folders and tags. Profile MAC address spoofing supports locally administered unicast addresses and does not change the host network interface. |
+| Profiles and fingerprints | Isolate sessions, cookies, proxy settings and browser identity per profile. Generate coherent fingerprints, audit cross-field consistency (`0–100` score with concrete fixes), check for collisions, organize with folders and tags, and recover deleted profiles from **Trash**. Profile MAC spoofing stays strictly locally administered unicast and never changes the host interface. |
 | Proxy pool | Import, test and assign proxies from a shared pool. Checks report the exit IP and country, with a flag when the country is known. |
-| Batch work and migration | Create, edit, launch or stop multiple profiles in the dashboard. Import GoLogin, AdsPower and Multilogin JSON exports. Import and export cookies, with JSON and Netscape export formats. |
-| Credential storage | The optional encrypted vault protects stored secrets such as proxy passwords. Cookie exports and profile backups still need private storage. |
-| Browser drivers | Playwright, Patchright, Camoufox and Cloak have separate registrations in the Rust `DriverRegistry`. |
-| Desktop and updates | The native Windows titlebar follows the dashboard's light or dark theme. Signed portable app updates can include matched browser updates. |
-| Extraction and workflows | Scrapling 0.5.2 extracts from selected authorized pages. The dashboard can preview and export retained workflow results as JSON or CSV. |
+| Batch work and migration | Create, edit, launch or stop multiple profiles in the dashboard, jump anywhere with the `Ctrl+K` Command Palette, and import GoLogin, AdsPower and Multilogin JSON exports. Import and export cookies in JSON or Netscape format. |
+| Credential storage | Optional encrypted vault protects stored secrets such as proxy passwords. Cookie exports and profile backups still need private storage. |
+| Browser drivers | Playwright, Patchright, Camoufox and Cloak have separate registrations in the Rust `DriverRegistry`. See [roadmap](docs/roadmap.md) for the honest `numera_core_v2` boundary. |
+| Desktop, updates and caches | Native Windows titlebar follows dark/light theme with WCAG 2.2 AA contrast. Signed portable updates automatically remove the previous generation and stale staging while preserving user data, and **Settings > Storage & stale caches** lets you measure and clear leftover caches on demand. |
+| Extraction and workflows | Scrapling `0.5.4` (with `msgspec` replacing vulnerable `orjson`, `pierce_shadow`, `load_dom`, and `SCRAPLING_INTERNAL_REQUESTS=0`) extracts from selected authorized pages. Preview and export retained workflow results as JSON or CSV. |
 
 ## Install
 
@@ -61,21 +61,21 @@ On Windows, the signed MSI is the primary installer. For example, in PowerShell 
 run this after verifying the matching download:
 
 ```powershell
-$msi = Get-Item -LiteralPath '.\numera-browser-0.40.0-windows-x64.msi'
+$msi = Get-Item -LiteralPath '.\numera-browser-0.50.0-windows-x64.msi'
 msiexec.exe /i $msi.FullName
 ```
 
 On Linux, use the package manager for the DEB, or make the AppImage executable:
 
 ```bash
-sudo apt install ./numera-browser-0.40.0-linux-x64.deb
+sudo apt install ./numera-browser-0.50.0-linux-x64.deb
 # Or, for AppImage:
-chmod +x ./numera-browser-0.40.0-linux-x64.AppImage
-./numera-browser-0.40.0-linux-x64.AppImage
+chmod +x ./numera-browser-0.50.0-linux-x64.AppImage
+./numera-browser-0.50.0-linux-x64.AppImage
 ```
 
 For a portable ZIP, extract the whole `Numera Browser` directory and leave the
-adjacent `engine/` folder in place. For a CLI-only ZIP or tar.gz, keep `numera-engine`
+adjacent `engine/` folder in place. For a CLI-only ZIP or tar.gz, keep `Numera-Browser-cli`
 and `numera-browser-runtime` together. See the [setup guide](docs/setup.md) for extraction,
 platform prerequisites and Docker.
 
@@ -100,29 +100,32 @@ loopback; the CLI-only archive has no desktop shell, dashboard assets or vendor 
 PowerShell 7:
 
 ```powershell
-.\numera-engine.exe --data-dir .\numera-data serve
+.\Numera-Browser-cli.exe --data-dir .\numera-data serve
 ```
 
 Bash:
 
 ```bash
-./numera-engine --data-dir ./numera-data serve
+./Numera-Browser-cli --data-dir ./numera-data serve
 ```
 
 In another terminal, check readiness at <http://127.0.0.1:8787/api/ready>.
 
 ### CLI without a server
 
-On Linux, with `numera-engine` on `PATH`, run:
+On Linux, with `Numera-Browser-cli` on `PATH`, run:
 
 ```bash
-numera-engine create qa-profile --engine playwright
-numera-engine list --json
-numera-engine check qa-profile --json
-numera-engine --help
+Numera-Browser-cli create qa-profile --engine playwright
+Numera-Browser-cli list --json
+Numera-Browser-cli audit-fingerprint qa-profile --json
+Numera-Browser-cli trash list --json
+Numera-Browser-cli search qa --json
+Numera-Browser-cli cache status --json
+Numera-Browser-cli --help
 ```
 
-On Windows, use `.\numera-engine.exe` from the extracted folder. With a desktop
+On Windows, use `.\Numera-Browser-cli.exe` from the extracted folder. With a desktop
 installation, find the CLI under `engine/` and use the same data root as the dashboard.
 
 ### Source build
@@ -135,7 +138,7 @@ rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.129 --locked
 cargo run --manifest-path dashboard/Cargo.toml --locked --bin dashboard-build
 cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser --bins
-cargo run --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser --bin numera-engine -- serve --port 8787
+cargo run --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser --bin Numera-Browser-cli -- serve --port 8787
 ```
 
 Use `$env:PLAYWRIGHT_SKIP_DRIVER_DOWNLOAD = '1'` in PowerShell 7 instead of `export`.
@@ -146,7 +149,7 @@ packages, use the [native build tooling](tools/xtask/README.md).
 
 ## CLI command reference
 
-Run `numera-engine <command> --help` for the installed build's syntax. Pass
+Run `Numera-Browser-cli <command> --help` for the installed build's syntax. Pass
 `--data-dir <path>` before the command to select the data root. Pass `--json`
 after the command for structured stdout, or `--detach` after it to start a
 background job and get a handle. Stdio MCP must stay attached. Read the exit
@@ -188,7 +191,7 @@ code and JSON together; [the agent guide](docs/agents.md) explains exceptions.
 
 ## HTTP API and authentication
 
-`numera-engine serve` listens on `127.0.0.1:8787` by default. The [agent guide](docs/agents.md#http-api)
+`Numera-Browser-cli serve` listens on `127.0.0.1:8787` by default. The [agent guide](docs/agents.md#http-api)
 covers request validation and ownership. The running server serves its OpenAPI
 schema at `/openapi.json` and interactive documentation at `/docs`.
 
@@ -206,14 +209,14 @@ schema at `/openapi.json` and interactive documentation at `/docs`.
 | `POST /api/mcp` | Exchange MCP JSON-RPC messages. Always requires a valid bearer token. |
 
 Send `Authorization: Bearer <token>` where required. Set `NUMERA_API_TOKEN`
-before starting the server or create a named token with `numera-engine token create <name>`.
+before starting the server or create a named token with `Numera-Browser-cli token create <name>`.
 Numera prints the named token once, stores its hash and lets you revoke it by ID.
 Use a separate token per client. If you need cross-origin browser access, explicitly
 set `NUMERA_ALLOWED_ORIGINS`. Keep the manager and CDP ports private.
 
 ## MCP integration
 
-`numera-engine mcp` speaks newline-delimited JSON-RPC over stdio. The bridge
+`Numera-Browser-cli mcp` speaks newline-delimited JSON-RPC over stdio. The bridge
 forwards messages to `POST /api/mcp` on a running service. Start `serve` and
 configure a valid bearer before connecting. The loopback bridge can read
 `NUMERA_API_TOKEN` from its environment; keep the value out of shared configs
@@ -232,7 +235,7 @@ before starting the client:
 {
   "mcpServers": {
     "numera-browser": {
-      "command": "<numera-dir>/bin/numera-engine.exe",
+      "command": "<numera-dir>/bin/engine/Numera-Browser-cli.exe",
       "args": ["mcp", "--bridge", "http://127.0.0.1:8787"],
       "env": {
         "NUMERA_DATA_DIR": "<numera-dir>/data",
@@ -355,9 +358,9 @@ Review and redact copies before sharing. Never attach raw cookies, tokens or pro
 | Symptom | What to do |
 | --- | --- |
 | Port 8787 is already in use | Use an unused port with `serve --port <port>` and point the client at that port. Check `/api/ready` to identify the intended service. |
-| Browser missing or download waiting for consent | Check `numera-engine engines`, provision the matched browser, and approve the exact vendor acquisition only if intended. |
-| Vault locked | Check `numera-engine vault status`. Supply the correct master password before retrying a secret-dependent operation. Do not delete the vault to bypass a lock. |
-| Session remains busy after a crash | Inspect `numera-engine jobs list --json`, try `numera-engine stop <ref>` and keep the latest logs. Do not remove ownership records while a browser may still be using the data. |
+| Browser missing or download waiting for consent | Check `Numera-Browser-cli engines`, provision the matched browser, and approve the exact vendor acquisition only if intended. |
+| Vault locked | Check `Numera-Browser-cli vault status`. Supply the correct master password before retrying a secret-dependent operation. Do not delete the vault to bypass a lock. |
+| Session remains busy after a crash | Inspect `Numera-Browser-cli jobs list --json`, try `Numera-Browser-cli stop <ref>` and keep the latest logs. Do not remove ownership records while a browser may still be using the data. |
 | Update stopped or interrupted | Preserve logs, staging and recovery state. Follow [update recovery](docs/updates.md#data-safety-and-recovery). |
 
 ## Development and verification

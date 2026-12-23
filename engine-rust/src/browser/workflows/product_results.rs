@@ -267,7 +267,7 @@ mod tests {
             rows: vec![vec![text]],
             warnings: vec![],
             truncated: false,
-            runtime_version: Some("0.5.2".into()),
+            runtime_version: Some("0.5.4".into()),
             runtime_generation: None,
             page_ref: None,
             session_generation: None,

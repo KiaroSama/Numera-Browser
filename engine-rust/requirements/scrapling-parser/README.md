@@ -1,7 +1,7 @@
 # Optional Scrapling parser runtime
 
 This lock contains the complete parser-only dependency set for the reviewed
-Scrapling 0.5.2 integration. It installs no fetcher, browser, shell, or AI extras.
+Scrapling 0.5.4 integration. It installs no fetcher, browser, shell, or AI extras.
 The native browser still owns navigation, identity, cookies, proxy selection,
 and process cleanup. A Python virtual environment isolates dependencies; it is
 not an operating system security sandbox.
@@ -10,11 +10,11 @@ The approved wheel hashes come from these exact official PyPI release records:
 
 | Package | Version | Release metadata |
 | --- | --- | --- |
-| Scrapling | 0.5.2 | <https://pypi.org/pypi/scrapling/0.5.2/json> |
+| Scrapling | 0.5.4 | <https://pypi.org/pypi/scrapling/0.5.4/json> |
 | cssselect | 1.6.0 | <https://pypi.org/pypi/cssselect/1.6.0/json> |
 | frostwork | 0.2.2 | <https://pypi.org/pypi/frostwork/0.2.2/json> |
 | lxml | 6.2.1 | <https://pypi.org/pypi/lxml/6.2.1/json> |
-| orjson | 3.13.0 | <https://pypi.org/pypi/orjson/3.13.0/json> |
+| msgspec | 0.23.0 | <https://pypi.org/pypi/msgspec/0.23.0/json> |
 | tld | 0.13.2 | <https://pypi.org/pypi/tld/0.13.2/json> |
 | typing-extensions | 4.16.0 | <https://pypi.org/pypi/typing-extensions/4.16.0/json> |
 | w3lib | 2.6.0 | <https://pypi.org/pypi/w3lib/2.6.0/json> |

@@ -1,0 +1,55 @@
+# Roadmap
+
+This document formally registers architecture record 37 (dated 2026-11-26, updated 2026-11-28) as the repository's official architecture and roadmap for Numera Browser.
+
+## Responsibility Boundary
+
+Numera Browser manages profiles and product workflows. Browser execution belongs in the worker and, later, in the separate Core runtime.
+
+| Layer | Owner | Responsibilities |
+| --- | --- | --- |
+| Manager | Numera Browser (`Numera Browser`, `Numera-Browser-cli`, `numera-engine`) | Profiles, folders, proxy pool, settings, workflows, job queue, optional Scrapling integration, and update control. |
+| Worker | `numera-browser-runtime` | Receive admitted profile options, translate them to the selected browser SDK, report readiness, and shut down owned processes cleanly. |
+| Core (planned) | Numera Core Browser (separate repository, NCB-2 contract) | Browser binary bundles, profile locks, process ownership, network stack, native Chromium/Firefox identity enforcement, and rollback-safe updates. |
+
+Current builds still launch third-party Chromium and Firefox runtimes through `numera-browser-runtime`. The optional Scrapling parser and its independent updater stay inside the Manager.
+
+## Audit Closure Summary (v0.38.0 to v0.40.0)
+
+| Range | Status | Summary |
+| --- | --- | --- |
+| B01-B13 | Closed in v0.38.0-v0.40.0 | Verified TLS for HTTPS upstream proxies before credentials (B01), secret redaction in detached job diagnostics (B02), sandboxed launch defaults (B03), malformed schedule preservation (B04), CLI updater routing (B05), honest workflow failure outcomes (B06), cancellable pending startup and bounded bulk stops (B07-B08), Camoufox mobile rejection and persisted effective identity (B09-B10), optional Scrapling extraction worker and independent updater (B11-B12), and expanded workflow execution and retained run history (B13). |
+| R01-R08 | Closed in v0.39.0 | Kept detached cookie exports inside the allowed root, adopted dot-free Scrapling generation IDs, validated repair and rollback through the normal loader, aligned workflow deletion modes, reported aggregate fleet outcomes across CLI/HTTP/MCP, wired the prepared HTTPS relay into launches, and added bounded workflow previews with JSON/CSV export and explicit page selection. |
+| R09-R10 | Closed in v0.40.0 | Recovered failed first-time Scrapling installs (R09) and separated isolated HTTP fetch failures from parser runtime health (R10). |
+| N01-N03 | Closed in v0.40.0 | Wired native CLI `extract` and `support` aliases (N01), required valid bounded readiness responses before opening the desktop dashboard (N02), and replaced a yanked `sha2` release with `sha2` 0.11.3 (N03). |
+
+## B14 and `numera_core_v2` Status
+
+B14 remains open by design. `Numera Core Browser` is a separate greenfield repository implementing the proposed NCB-2 contract (`numera_core_v2`, major version 2).
+
+- This repository does not modify `Numera Core Browser` and does not bundle a Core executable.
+- `GET /api/providers/numera-core-v2` reports the real local state (`missing`, `incompatible`, or `installed`).
+- Selecting `numera_core_v2` never falls back to a legacy browser backend.
+
+## v0.50.0 Deliverables
+
+- **Dedicated CLI/MCP binary**: ship `Numera-Browser-cli` (`Numera-Browser-cli.exe` on Windows) alongside `Numera Browser` (`Numera Browser.exe` on Windows). Keep `engine/numera-engine` and `engine/numera-browser-runtime` sidecars for desktop compatibility.
+- **Windows MSI-only installer**: target `msi` only on Windows with standard Add/Remove Programs uninstall, alongside Windows Portable and CLI-only archives and Linux AppImage, DEB, Portable, and CLI-only archives across 64-bit x64 and arm64.
+- **Scrapling 0.5.4**: upgrade the optional parser runtime from `0.5.2` (removing vulnerable `orjson`) to `0.5.4` with `msgspec`, `SCRAPLING_INTERNAL_REQUESTS=0`, `pierce_shadow`, and `load_dom` exposed on all four surfaces.
+- **Fingerprint Audit**: cross-field consistency checks returning a 0-100 score, grade (`good`, `warn`, `risk`), and remediation findings without mutating profiles or launching browsers.
+- **Profile Trash and Restore**: atomic soft-delete store under `<data_dir>/trash/<profile_id>/` preserving companion metadata without deleting vault secrets or storing secret values in metadata.
+- **Command Palette and Quick Search**: keyboard-first `Ctrl+K` search across allowlisted profile fields, proxy fields, and built-in workspace actions, excluding secret fields.
+- **Precision Command-Center UI**: dark-first Rust/WASM dashboard with coordinated high-contrast light mode and WCAG 2.2 AA accessibility across desktop and mobile viewports.
+- **800-line file ceiling**: split all oversized source and test files so no tracked code or test file exceeds 800 lines.
+- **Real CI coverage**: enforce `>85%` Rust line coverage in GitHub Actions and publish live coverage badge assets via GitHub Pages alongside live `CI` and `Gitleaks` status badges.
+
+## Permanent 4-Surface Parity Rule
+
+Every user-facing capability must stay synchronized across all four surfaces:
+
+1. **CLI** (`Numera-Browser-cli`)
+2. **HTTP + OpenAPI** (`numera-engine serve`, `/api/*`, `/openapi.json`)
+3. **MCP** (stdio and HTTP bridge tools)
+4. **GUI** (Rust/WASM Dashboard in `Numera Browser`)
+
+`engine-rust/src/parity_inventory.rs` holds the shared typed registry of capability IDs, CLI commands, HTTP routes, MCP tools, and dashboard surfaces. Adding, renaming, or removing a capability requires updating all four surfaces and the inventory in the same change.

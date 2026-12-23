@@ -1,9 +1,24 @@
 use super::*;
 use ferrav::{Avatar, ColorOptions};
 pub fn profiles(a: &App) -> String {
+    let mut o = String::new();
+    let is_trash = a.profile_tab == "trash";
+    let _ = write!(
+        o,
+        r#"<div class="ps-profiles-head"><h1 class="ps-view-title">Profiles</h1><nav class="ps-view-tabs" aria-label="Profile lists"><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="active">Active <span class="ps-view-tab-count">{}</span></button><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="trash">Trash <span class="ps-view-tab-count">{}</span></button></nav></div>"#,
+        if is_trash { "false" } else { "page" },
+        if is_trash { "" } else { " active" },
+        a.profiles.len(),
+        if is_trash { "page" } else { "false" },
+        if is_trash { " active" } else { "" },
+        a.trash.len()
+    );
+    if is_trash {
+        o.push_str(&trash::trash_view(a));
+        return o;
+    }
     let filtered = a.filtered();
     let selected = a.selected_profiles();
-    let mut o = String::new();
     if !selected.is_empty() {
         let _ = write!(
             o,
@@ -70,7 +85,7 @@ pub fn profiles(a: &App) -> String {
     };
     let _ = write!(
         o,
-        r#"<div class="ps-toolbar"><div class="ps-search">{}<input id="profile-search" placeholder="Search profiles, tags…" data-scope="app" data-field="query" value="{}"></div><div class="ps-crumb">{} {}</div><div style="flex:1"></div><div class="ps-filter-wrap">{}"#,
+        r#"<div class="ps-toolbar"><div class="ps-search">{}<input id="profile-search" aria-label="Search profiles and tags" placeholder="Search profiles, tags…" data-scope="app" data-field="query" value="{}"></div><div class="ps-crumb">{} {}</div><div style="flex:1"></div><div class="ps-filter-wrap">{}"#,
         icon_at("search", 15),
         escape(&a.query),
         icon_at("folder-tree", 13),
@@ -175,16 +190,22 @@ pub fn profiles(a: &App) -> String {
         let all = filtered.iter().all(|p| a.selected.contains(s(p, "id")));
         let _ = write!(
             o,
-            r#"<table class="ps-table"><thead><tr><th><input type="checkbox" data-action="select-all" aria-label="Select every profile" {}></th><th>Profile</th><th>Environment</th><th>Engine</th><th>Proxy</th><th>Coherence</th><th>Last active</th><th>Actions</th></tr></thead><tbody>"#,
+            r#"<table class="ps-table"><thead><tr><th scope="col"><label class="ps-check-hit"><input type="checkbox" data-action="select-all" aria-label="Select every profile" {}></label></th><th scope="col">Profile</th><th scope="col">Environment</th><th scope="col">Engine</th><th scope="col">Proxy</th><th scope="col">Audit</th><th scope="col">Last active</th><th scope="col">Actions</th></tr></thead><tbody>"#,
             if all { "checked" } else { "" }
         );
         let page = a.page.min(filtered.len().saturating_sub(1) / 100);
         for p in filtered.iter().skip(page * 100).take(100) {
             let id = s(p, "id");
-            let issues = coherence(p);
+            let report = a.audit_for(p);
+            let status_raw = s(p, "status");
+            let status_label = if status_raw == "running" {
+                "Running"
+            } else {
+                "Stopped"
+            };
             let _ = write!(
                 o,
-                r#"<tr class="{}"><td><input type="checkbox" data-action="select" data-id="{}" aria-label="Select {}" {}></td><td><div class="ps-name"><span class="ps-status {}"></span>{}<div>"#,
+                r#"<tr class="{}"><td><label class="ps-check-hit"><input type="checkbox" data-action="select" data-id="{}" aria-label="Select {}" {}></label></td><td><div class="ps-name"><span class="ps-status {}" title="{status_label}"></span><span class="ps-sr-only">{status_label}</span>{}<div>"#,
                 if a.selected.contains(id) { "sel" } else { "" },
                 escape(id),
                 e(&p["name"]),
@@ -193,7 +214,7 @@ pub fn profiles(a: &App) -> String {
                 } else {
                     ""
                 },
-                escape(s(p, "status")),
+                escape(status_raw),
                 identicon(id)
             );
             if a.rename == id {
@@ -205,7 +226,8 @@ pub fn profiles(a: &App) -> String {
             } else {
                 let _ = write!(
                     o,
-                    r#"<div class="ps-pname editable" title="Click to rename" data-action="rename-profile" data-id="{}">{}</div>"#,
+                    r#"<button type="button" class="ps-pname editable" title="Click to rename" aria-label="Rename {}" data-action="rename-profile" data-id="{}">{}</button>"#,
+                    e(&p["name"]),
                     escape(id),
                     e(&p["name"])
                 );
@@ -222,7 +244,7 @@ pub fn profiles(a: &App) -> String {
             }
             let _ = write!(
                 o,
-                r#"</div></div></div></td><td><div class="ps-env"><span class="ps-os">{}</span><span class="ps-mono{}">{}</span>{}</div></td><td><span class="ps-engine-chip">{}</span></td><td><div class="ps-proxy{}">{}</div></td><td><span class="ps-pill {}" title="{}">{}{}</span></td><td class="ps-mono dim">{}</td><td><div class="ps-actions">"#,
+                r#"</div></div></div></td><td><div class="ps-env"><span class="ps-os">{}</span><span class="ps-mono{}">{}</span>{}</div></td><td><span class="ps-engine-chip">{}</span></td><td><div class="ps-proxy{}">{}</div></td><td>{}</td><td class="ps-mono dim">{}</td><td><div class="ps-actions">"#,
                 e(&p["os"]),
                 if owns_identity(s(p, "engine")) {
                     " dim"
@@ -255,20 +277,10 @@ pub fn profiles(a: &App) -> String {
                 } else {
                     format!("{} Direct", icon_at("wifi-off", 13))
                 },
-                if issues.is_empty() { "ok" } else { "warn" },
-                escape(&issues.join("\n")),
-                icon_at("shield", 12),
-                if issues.is_empty() {
-                    "Coherent".into()
-                } else {
-                    format!(
-                        "{} issue{}",
-                        issues.len(),
-                        if issues.len() == 1 { "" } else { "s" }
-                    )
-                },
+                audit::audit_badge(&report, id, &text(&p["name"])),
                 e(&p["lastActive"])
             );
+            let pname = text(&p["name"]);
             for (act, title, ic) in [
                 (
                     "run",
@@ -283,17 +295,26 @@ pub fn profiles(a: &App) -> String {
                         "run"
                     },
                 ),
+                ("audit-profile", "Audit fingerprint", "shield"),
                 ("edit", "Edit", "edit"),
                 ("clone", "Clone", "clone"),
                 ("delete-profile", "Delete", "delete"),
             ] {
-                o.push_str(&action(act, id, title, ic, a.busy));
+                o.push_str(&action_labeled(
+                    act,
+                    id,
+                    title,
+                    &format!("{title} {pname}"),
+                    ic,
+                    a.busy,
+                ));
             }
             if a.live() {
-                o.push_str(&action(
+                o.push_str(&action_labeled(
                     "profile-ip-check",
                     id,
                     "Check IP readiness",
+                    &format!("Check IP readiness for {pname}"),
                     "search",
                     a.busy,
                 ));

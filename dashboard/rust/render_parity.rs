@@ -30,7 +30,7 @@ fn error(out: &mut String, message: &str) {
 
 pub(super) fn integrations(a: &App) -> String {
     let mut out = String::from(
-        r#"<section class="ps-set-card ps-parity"><h3 class="ps-set-h">Scrapling</h3>"#,
+        r#"<section class="ps-set-card ps-parity"><h2 class="ps-set-h">Scrapling</h2>"#,
     );
     if !a.live() {
         out.push_str("<p>Connect the engine to check Scrapling availability.</p>");
@@ -73,6 +73,34 @@ pub(super) fn integrations(a: &App) -> String {
                         ("cdp_attach_runtime_ready", "CDP attach runtime ready"),
                     ],
                 );
+                let version = s(status, "active_version");
+                out.push_str(
+                    r#"<div class="ps-cap-chips" role="list" aria-label="Scrapling capabilities">"#,
+                );
+                for key in [
+                    "internal_ip_guard",
+                    "msgspec_no_orjson",
+                    "pierce_shadow",
+                    "load_dom",
+                ] {
+                    let (state_cls, state_sym, state_lbl) = match capabilities[key].as_bool() {
+                        Some(true) => ("on", "✓", "supported"),
+                        Some(false) => ("off", "—", "unsupported"),
+                        None => ("off", "?", "unknown"),
+                    };
+                    let _ = write!(
+                        out,
+                        r#"<span role="listitem" class="ps-cap-chip {state_cls}" aria-label="{key}: {state_lbl}"><span aria-hidden="true">{state_sym}</span>{key}</span>"#
+                    );
+                }
+                if !version.is_empty() {
+                    let _ = write!(
+                        out,
+                        r#"<span role="listitem" class="ps-cap-chip on">v{}</span>"#,
+                        escape(version)
+                    );
+                }
+                out.push_str("</div>");
                 let enabled = status["enabled"] != false;
                 let repair = matches!(s(status, "health"), "missing" | "broken");
                 let active = enabled

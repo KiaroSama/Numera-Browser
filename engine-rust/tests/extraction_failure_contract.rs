@@ -30,6 +30,28 @@ fn fixture_runtime(root: &Path) -> TestResult {
         .as_array_mut()
         .ok_or("Install rows missing")?
     {
+        let raw_name = row["metadata"]["name"]
+            .as_str()
+            .ok_or("Package name missing")?;
+        if raw_name == "scrapling" {
+            row["metadata"]["version"] = VERSION.into();
+            row["download_info"]["url"] =
+                "https://files.pythonhosted.org/packages/fb/8f/64123c5222918da159ae06be6cc2f08a3cce7d4672501e71a7a7efa26dab/scrapling-0.5.4-py3-none-any.whl"
+                    .into();
+            row["download_info"]["archive_info"]["hashes"]["sha256"] = SHA256.into();
+            row["download_info"]["archive_info"]["hash"] = format!("sha256={SHA256}").into();
+        } else if raw_name == "orjson" {
+            *row = json!({
+                "metadata": {"name": "msgspec", "version": "0.23.0"},
+                "download_info": {
+                    "url": "https://files.pythonhosted.org/packages/59/7a/910a8ff19a5e759f6775eb9efc3b27c509d8c3705f142ab18b9ef3ae0c48/msgspec-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+                    "archive_info": {
+                        "hashes": {"sha256": "c08f294663135183bd633efd843645687285a445054a876c37506d4e9de7d80b"},
+                        "hash": "sha256=c08f294663135183bd633efd843645687285a445054a876c37506d4e9de7d80b"
+                    }
+                }
+            });
+        }
         let name = row["metadata"]["name"]
             .as_str()
             .ok_or("Package name missing")?

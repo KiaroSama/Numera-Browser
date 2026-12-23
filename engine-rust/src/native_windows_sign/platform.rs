@@ -544,6 +544,9 @@ pub(super) fn sign(
 ) -> io::Result<Value> {
     let stage = fs::canonicalize(stage)?;
     let mut names = vec!["Numera Browser.exe", "engine/numera-engine.exe"];
+    if stage.join("engine/Numera-Browser-cli.exe").exists() {
+        names.push("engine/Numera-Browser-cli.exe");
+    }
     if stage.join("engine/numera-browser-runtime.exe").exists() {
         names.push("engine/numera-browser-runtime.exe");
     }

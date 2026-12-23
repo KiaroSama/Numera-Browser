@@ -17,6 +17,38 @@ pub struct Output {
     pub command: capture::Output,
     pub memory: Value,
 }
+pub fn transient_windows_teardown_only(natural_reason: &str, diagnostics: &Value) -> bool {
+    if natural_reason == "accounting-cap" {
+        return true;
+    }
+    if natural_reason != "live-member"
+        || diagnostics["complete"].as_bool() != Some(true)
+        || diagnostics
+            .get("omitted_members")
+            .is_some_and(|count| count.as_u64() != Some(0))
+    {
+        return false;
+    }
+    let Some(members) = diagnostics["members"].as_array() else {
+        return false;
+    };
+    let mut saw_live_conhost = false;
+    for member in members {
+        match member["wait"].as_str() {
+            Some("exited") => {}
+            Some("live")
+                if member["leader"].as_bool() == Some(false)
+                    && member["membership"].as_str() == Some("verified")
+                    && member["image_class"].as_str() == Some("conhost") =>
+            {
+                saw_live_conhost = true;
+            }
+            _ => return false,
+        }
+    }
+    saw_live_conhost
+}
+
 pub fn run(root: &Path, command: &mut Command, limits: capture::Limits) -> Result<Output> {
     run_streamed(root, command, limits, |_, _| {})
 }
@@ -51,6 +83,8 @@ pub fn run_streamed(
             .flatten()
     });
     let started = Instant::now();
+    #[cfg(windows)]
+    let wall_deadline = started.checked_add(limits.wall);
     let mut recorder = None;
     let mut verdict = None;
     let mut observed = false;
@@ -110,17 +144,43 @@ pub fn run_streamed(
                 ..
             } => {
                 observed = true;
+                #[cfg(windows)]
                 if resources::require_natural_settlement(leader_exited, natural_settlement).is_err() {
-                    #[cfg(windows)]
-                    retain_member_diagnostic(
-                        root,
-                        tree,
-                        leader_exited,
-                        natural_settlement,
-                        natural_reason,
-                    );
+                    if leader_exited
+                        && natural_settlement == Some(false)
+                        && matches!(natural_reason, "accounting-cap" | "live-member")
+                        && let Some(wall_deadline) = wall_deadline
+                    {
+                        let allow_settle = natural_reason == "accounting-cap"
+                            || tree.job_member_diagnostics().ok().is_some_and(|diagnostic| {
+                                transient_windows_teardown_only(natural_reason, &diagnostic)
+                            });
+                        if allow_settle {
+                            // Diagnostics allow waiting only; the final sample must prove emptiness.
+                            let end = (Instant::now() + Duration::from_secs(2)).min(wall_deadline);
+                            while Instant::now() < end {
+                                if !matches!(tree.complete_job_empty(), Ok(false)) {
+                                    break;
+                                }
+                                std::thread::sleep(
+                                    end.saturating_duration_since(Instant::now())
+                                        .min(Duration::from_millis(10)),
+                                );
+                            }
+                        }
+                    }
+                    if !matches!(tree.complete_job_empty(), Ok(true)) {
+                        retain_member_diagnostic(
+                            root,
+                            tree,
+                            leader_exited,
+                            natural_settlement,
+                            natural_reason,
+                        );
+                    }
                 }
-                let _ = natural_reason;
+                #[cfg(not(windows))]
+                let _ = (leader_exited, natural_settlement, natural_reason);
                 log.event("INFO", "ci-owned", "phase=initial-pre-cleanup-sample");
                 #[cfg(windows)]
                 if let Some(scope) = accounting.take() {

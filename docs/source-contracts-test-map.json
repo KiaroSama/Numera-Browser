@@ -975,10 +975,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[tags-value0]",
-      "rust_test": "profile_schema::c000_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -989,10 +989,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[tags-value1]",
-      "rust_test": "profile_schema::c001_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c001_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1003,10 +1003,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[tags-work]",
-      "rust_test": "profile_schema::c002_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c002_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1017,10 +1017,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[ipBased-value3]",
-      "rust_test": "profile_schema::c003_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c003_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1031,10 +1031,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[clearOnStart-value4]",
-      "rust_test": "profile_schema::c004_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c004_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1045,10 +1045,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[switchedOff-value5]",
-      "rust_test": "profile_schema::c005_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c005_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1059,10 +1059,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[fontList-17]",
-      "rust_test": "profile_schema::c006_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c006_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1073,10 +1073,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[fontList-value7]",
-      "rust_test": "profile_schema::c007_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c007_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1087,10 +1087,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[cores-nan]",
-      "rust_test": "profile_schema::c008_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c008_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1101,10 +1101,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[cores-inf]",
-      "rust_test": "profile_schema::c009_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c009_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1115,10 +1115,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[cores--4]",
-      "rust_test": "profile_schema::c010_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c010_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1129,10 +1129,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[memory--inf]",
-      "rust_test": "profile_schema::c011_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c011_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1143,10 +1143,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[seed-nan]",
-      "rust_test": "profile_schema::c012_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c012_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1157,10 +1157,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[mediaVideo-inf]",
-      "rust_test": "profile_schema::c013_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c013_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1171,10 +1171,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[devicePixelRatio-big]",
-      "rust_test": "profile_schema::c014_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c014_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1185,10 +1185,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[devicePixelRatio-0]",
-      "rust_test": "profile_schema::c015_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c015_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1199,10 +1199,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[maxTouchPoints-value16]",
-      "rust_test": "profile_schema::c016_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c016_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1213,10 +1213,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[canvas-5]",
-      "rust_test": "profile_schema::c017_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c017_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1227,10 +1227,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[webglRenderer-value18]",
-      "rust_test": "profile_schema::c018_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c018_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1241,10 +1241,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[osVersion-value19]",
-      "rust_test": "profile_schema::c019_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c019_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1255,10 +1255,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[deviceModel-12]",
-      "rust_test": "profile_schema::c020_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c020_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1269,10 +1269,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[browser-value21]",
-      "rust_test": "profile_schema::c021_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c021_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1283,10 +1283,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_malformed_bulk_patch_reaches_no_profile[proxy-1.2.3.4:8080]",
-      "rust_test": "profile_schema::c022_a_malformed_bulk_patch_reaches_no_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c022_a_malformed_bulk_patch_reaches_no_profile",
       "case_type": "parameterized",
       "assertion_family": "a_malformed_bulk_patch_reaches_no_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1297,10 +1297,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_non_string_tag_never_reaches_the_rendered_listing",
-      "rust_test": "profile_schema::c000_a_non_string_tag_never_reaches_the_rendered_listing",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_non_string_tag_never_reaches_the_rendered_listing",
       "case_type": "standard",
       "assertion_family": "a_non_string_tag_never_reaches_the_rendered_listing",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1311,10 +1311,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_no_non_finite_number_is_ever_stored",
-      "rust_test": "profile_schema::c000_no_non_finite_number_is_ever_stored",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_no_non_finite_number_is_ever_stored",
       "case_type": "standard",
       "assertion_family": "no_non_finite_number_is_ever_stored",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1325,10 +1325,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_profile_the_engine_cannot_model_is_refused_not_half_written",
-      "rust_test": "profile_schema::c000_a_profile_the_engine_cannot_model_is_refused_not_half_written",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_profile_the_engine_cannot_model_is_refused_not_half_written",
       "case_type": "standard",
       "assertion_family": "a_profile_the_engine_cannot_model_is_refused_not_half_written",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1339,10 +1339,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_conversion_failure_refuses_the_write_rather_than_dropping_the_twin",
-      "rust_test": "profile_schema::c000_a_conversion_failure_refuses_the_write_rather_than_dropping_the_twin",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_conversion_failure_refuses_the_write_rather_than_dropping_the_twin",
       "case_type": "standard",
       "assertion_family": "a_conversion_failure_refuses_the_write_rather_than_dropping_the_twin",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "tmp_path",
@@ -1353,10 +1353,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_an_import_that_cannot_be_mirrored_is_refused_as_a_client_error",
-      "rust_test": "profile_schema::c000_an_import_that_cannot_be_mirrored_is_refused_as_a_client_error",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_an_import_that_cannot_be_mirrored_is_refused_as_a_client_error",
       "case_type": "standard",
       "assertion_family": "an_import_that_cannot_be_mirrored_is_refused_as_a_client_error",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1369,10 +1369,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_every_stored_profile_has_its_engine_twin[/api/profiles-body0]",
-      "rust_test": "profile_schema::c000_every_stored_profile_has_its_engine_twin",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_every_stored_profile_has_its_engine_twin",
       "case_type": "parameterized",
       "assertion_family": "every_stored_profile_has_its_engine_twin",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1383,10 +1383,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_every_stored_profile_has_its_engine_twin[/api/profiles/batch-body1]",
-      "rust_test": "profile_schema::c001_every_stored_profile_has_its_engine_twin",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c001_every_stored_profile_has_its_engine_twin",
       "case_type": "parameterized",
       "assertion_family": "every_stored_profile_has_its_engine_twin",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1397,10 +1397,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_minimal_payload_is_still_a_valid_profile",
-      "rust_test": "profile_schema::c000_a_minimal_payload_is_still_a_valid_profile",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_minimal_payload_is_still_a_valid_profile",
       "case_type": "standard",
       "assertion_family": "a_minimal_payload_is_still_a_valid_profile",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1411,10 +1411,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_fully_populated_profile_round_trips",
-      "rust_test": "profile_schema::c000_a_fully_populated_profile_round_trips",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_fully_populated_profile_round_trips",
       "case_type": "standard",
       "assertion_family": "a_fully_populated_profile_round_trips",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1425,10 +1425,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_an_empty_list_and_an_empty_string_are_still_valid",
-      "rust_test": "profile_schema::c000_an_empty_list_and_an_empty_string_are_still_valid",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_an_empty_list_and_an_empty_string_are_still_valid",
       "case_type": "standard",
       "assertion_family": "an_empty_list_and_an_empty_string_are_still_valid",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1439,10 +1439,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_an_explicit_null_is_still_a_missing_field_not_a_bad_one",
-      "rust_test": "profile_schema::c000_an_explicit_null_is_still_a_missing_field_not_a_bad_one",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_an_explicit_null_is_still_a_missing_field_not_a_bad_one",
       "case_type": "standard",
       "assertion_family": "an_explicit_null_is_still_a_missing_field_not_a_bad_one",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1453,10 +1453,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_corrupt_record_does_not_take_an_unrelated_view_down[/api/profiles]",
-      "rust_test": "profile_schema::c000_a_corrupt_record_does_not_take_an_unrelated_view_down",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_corrupt_record_does_not_take_an_unrelated_view_down",
       "case_type": "parameterized",
       "assertion_family": "a_corrupt_record_does_not_take_an_unrelated_view_down",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1467,10 +1467,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_corrupt_record_does_not_take_an_unrelated_view_down[/api/profiles/health]",
-      "rust_test": "profile_schema::c001_a_corrupt_record_does_not_take_an_unrelated_view_down",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c001_a_corrupt_record_does_not_take_an_unrelated_view_down",
       "case_type": "parameterized",
       "assertion_family": "a_corrupt_record_does_not_take_an_unrelated_view_down",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1481,10 +1481,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_corrupt_record_does_not_take_an_unrelated_view_down[/api/profiles/collisions]",
-      "rust_test": "profile_schema::c002_a_corrupt_record_does_not_take_an_unrelated_view_down",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c002_a_corrupt_record_does_not_take_an_unrelated_view_down",
       "case_type": "parameterized",
       "assertion_family": "a_corrupt_record_does_not_take_an_unrelated_view_down",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -1495,10 +1495,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_writing_a_corrupt_record_back_says_which_field_is_wrong",
-      "rust_test": "profile_schema::c000_writing_a_corrupt_record_back_says_which_field_is_wrong",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_writing_a_corrupt_record_back_says_which_field_is_wrong",
       "case_type": "standard",
       "assertion_family": "writing_a_corrupt_record_back_says_which_field_is_wrong",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1509,10 +1509,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_corrupt_record_can_be_repaired_by_sending_good_values",
-      "rust_test": "profile_schema::c000_a_corrupt_record_can_be_repaired_by_sending_good_values",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_corrupt_record_can_be_repaired_by_sending_good_values",
       "case_type": "standard",
       "assertion_family": "a_corrupt_record_can_be_repaired_by_sending_good_values",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1523,10 +1523,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_the_revision_conflict_still_refuses_a_stale_write",
-      "rust_test": "profile_schema::c000_the_revision_conflict_still_refuses_a_stale_write",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_the_revision_conflict_still_refuses_a_stale_write",
       "case_type": "standard",
       "assertion_family": "the_revision_conflict_still_refuses_a_stale_write",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1537,10 +1537,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_an_unrelated_edit_still_preserves_the_proxy_password",
-      "rust_test": "profile_schema::c000_an_unrelated_edit_still_preserves_the_proxy_password",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_an_unrelated_edit_still_preserves_the_proxy_password",
       "case_type": "standard",
       "assertion_family": "an_unrelated_edit_still_preserves_the_proxy_password",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1551,10 +1551,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_an_empty_password_still_clears_it",
-      "rust_test": "profile_schema::c000_an_empty_password_still_clears_it",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_an_empty_password_still_clears_it",
       "case_type": "standard",
       "assertion_family": "an_empty_password_still_clears_it",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1565,10 +1565,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_new_password_still_replaces_it",
-      "rust_test": "profile_schema::c000_a_new_password_still_replaces_it",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_new_password_still_replaces_it",
       "case_type": "standard",
       "assertion_family": "a_new_password_still_replaces_it",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1579,10 +1579,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_a_null_proxy_still_removes_it",
-      "rust_test": "profile_schema::c000_a_null_proxy_still_removes_it",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_a_null_proxy_still_removes_it",
       "case_type": "standard",
       "assertion_family": "a_null_proxy_still_removes_it",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1593,10 +1593,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_the_schema_covers_every_writable_field",
-      "rust_test": "profile_schema::c000_the_schema_covers_every_writable_field",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_the_schema_covers_every_writable_field",
       "case_type": "standard",
       "assertion_family": "the_schema_covers_every_writable_field",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -1604,10 +1604,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_an_unknown_field_is_still_refused",
-      "rust_test": "profile_schema::c000_an_unknown_field_is_still_refused",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_an_unknown_field_is_still_refused",
       "case_type": "standard",
       "assertion_family": "an_unknown_field_is_still_refused",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -1618,10 +1618,10 @@
     },
     {
       "python_id": "tests/test_profile_schema.py::test_an_unknown_engine_is_still_refused",
-      "rust_test": "profile_schema::c000_an_unknown_engine_is_still_refused",
+      "rust_test": "profile_schema::bulk_and_roundtrip::c000_an_unknown_engine_is_still_refused",
       "case_type": "standard",
       "assertion_family": "an_unknown_engine_is_still_refused",
-      "rust_file": "engine-rust/tests/source_contracts/profile_schema.rs",
+      "rust_file": "engine-rust/tests/source_contracts/profile_schema/bulk_and_roundtrip.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3454,10 +3454,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_bad_entry_after_the_first_still_refuses_the_whole_import[numeric name]",
-      "rust_test": "write_contract_entry_points::c000_a_bad_entry_after_the_first_still_refuses_the_whole_import",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_a_bad_entry_after_the_first_still_refuses_the_whole_import",
       "case_type": "parameterized",
       "assertion_family": "a_bad_entry_after_the_first_still_refuses_the_whole_import",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3468,10 +3468,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_bad_entry_after_the_first_still_refuses_the_whole_import[list name]",
-      "rust_test": "write_contract_entry_points::c001_a_bad_entry_after_the_first_still_refuses_the_whole_import",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c001_a_bad_entry_after_the_first_still_refuses_the_whole_import",
       "case_type": "parameterized",
       "assertion_family": "a_bad_entry_after_the_first_still_refuses_the_whole_import",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3482,10 +3482,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_bad_entry_after_the_first_still_refuses_the_whole_import[numeric notes]",
-      "rust_test": "write_contract_entry_points::c002_a_bad_entry_after_the_first_still_refuses_the_whole_import",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c002_a_bad_entry_after_the_first_still_refuses_the_whole_import",
       "case_type": "parameterized",
       "assertion_family": "a_bad_entry_after_the_first_still_refuses_the_whole_import",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3496,10 +3496,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_bad_entry_after_the_first_still_refuses_the_whole_import[object timezone]",
-      "rust_test": "write_contract_entry_points::c003_a_bad_entry_after_the_first_still_refuses_the_whole_import",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c003_a_bad_entry_after_the_first_still_refuses_the_whole_import",
       "case_type": "parameterized",
       "assertion_family": "a_bad_entry_after_the_first_still_refuses_the_whole_import",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3510,10 +3510,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_bad_entry_after_the_first_still_refuses_the_whole_import[numeric webgl vendor]",
-      "rust_test": "write_contract_entry_points::c004_a_bad_entry_after_the_first_still_refuses_the_whole_import",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c004_a_bad_entry_after_the_first_still_refuses_the_whole_import",
       "case_type": "parameterized",
       "assertion_family": "a_bad_entry_after_the_first_still_refuses_the_whole_import",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3524,10 +3524,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_bad_entry_after_the_first_still_refuses_the_whole_import[object in the tag list]",
-      "rust_test": "write_contract_entry_points::c005_a_bad_entry_after_the_first_still_refuses_the_whole_import",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c005_a_bad_entry_after_the_first_still_refuses_the_whole_import",
       "case_type": "parameterized",
       "assertion_family": "a_bad_entry_after_the_first_still_refuses_the_whole_import",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3538,10 +3538,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_bad_entry_after_the_first_still_refuses_the_whole_import[number in the tag list]",
-      "rust_test": "write_contract_entry_points::c006_a_bad_entry_after_the_first_still_refuses_the_whole_import",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c006_a_bad_entry_after_the_first_still_refuses_the_whole_import",
       "case_type": "parameterized",
       "assertion_family": "a_bad_entry_after_the_first_still_refuses_the_whole_import",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3552,10 +3552,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_bad_entry_after_the_first_still_refuses_the_whole_import[object proxy user]",
-      "rust_test": "write_contract_entry_points::c007_a_bad_entry_after_the_first_still_refuses_the_whole_import",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c007_a_bad_entry_after_the_first_still_refuses_the_whole_import",
       "case_type": "parameterized",
       "assertion_family": "a_bad_entry_after_the_first_still_refuses_the_whole_import",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3566,10 +3566,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_bad_entry_after_the_first_still_refuses_the_whole_import[list proxy country]",
-      "rust_test": "write_contract_entry_points::c008_a_bad_entry_after_the_first_still_refuses_the_whole_import",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c008_a_bad_entry_after_the_first_still_refuses_the_whole_import",
       "case_type": "parameterized",
       "assertion_family": "a_bad_entry_after_the_first_still_refuses_the_whole_import",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3580,10 +3580,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_vendor_value_the_importer_cannot_read_is_never_a_traceback[tag list that is not a list]",
-      "rust_test": "write_contract_entry_points::c000_a_vendor_value_the_importer_cannot_read_is_never_a_traceback",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_a_vendor_value_the_importer_cannot_read_is_never_a_traceback",
       "case_type": "parameterized",
       "assertion_family": "a_vendor_value_the_importer_cannot_read_is_never_a_traceback",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3594,10 +3594,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_vendor_value_the_importer_cannot_read_is_never_a_traceback[user agent that is not text]",
-      "rust_test": "write_contract_entry_points::c001_a_vendor_value_the_importer_cannot_read_is_never_a_traceback",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c001_a_vendor_value_the_importer_cannot_read_is_never_a_traceback",
       "case_type": "parameterized",
       "assertion_family": "a_vendor_value_the_importer_cannot_read_is_never_a_traceback",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3608,10 +3608,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_vendor_value_the_importer_cannot_read_is_never_a_traceback[language that is not text]",
-      "rust_test": "write_contract_entry_points::c002_a_vendor_value_the_importer_cannot_read_is_never_a_traceback",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c002_a_vendor_value_the_importer_cannot_read_is_never_a_traceback",
       "case_type": "parameterized",
       "assertion_family": "a_vendor_value_the_importer_cannot_read_is_never_a_traceback",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3622,10 +3622,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_every_imported_profile_passes_the_same_schema_a_created_one_does",
-      "rust_test": "write_contract_entry_points::c000_every_imported_profile_passes_the_same_schema_a_created_one_does",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_every_imported_profile_passes_the_same_schema_a_created_one_does",
       "case_type": "standard",
       "assertion_family": "every_imported_profile_passes_the_same_schema_a_created_one_does",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3636,10 +3636,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_vendor_number_outside_the_contract_is_refused_with_its_bounds",
-      "rust_test": "write_contract_entry_points::c000_a_vendor_number_outside_the_contract_is_refused_with_its_bounds",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_a_vendor_number_outside_the_contract_is_refused_with_its_bounds",
       "case_type": "standard",
       "assertion_family": "a_vendor_number_outside_the_contract_is_refused_with_its_bounds",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3650,10 +3650,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_an_imported_profile_can_still_be_edited_afterwards",
-      "rust_test": "write_contract_entry_points::c000_an_imported_profile_can_still_be_edited_afterwards",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_an_imported_profile_can_still_be_edited_afterwards",
       "case_type": "standard",
       "assertion_family": "an_imported_profile_can_still_be_edited_afterwards",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3664,10 +3664,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_vendor_name_is_rendered_as_text_by_every_reader",
-      "rust_test": "write_contract_entry_points::c000_a_vendor_name_is_rendered_as_text_by_every_reader",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_a_vendor_name_is_rendered_as_text_by_every_reader",
       "case_type": "standard",
       "assertion_family": "a_vendor_name_is_rendered_as_text_by_every_reader",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3678,10 +3678,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_native_branch_holds_the_same_line",
-      "rust_test": "write_contract_entry_points::c000_the_native_branch_holds_the_same_line",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_the_native_branch_holds_the_same_line",
       "case_type": "standard",
       "assertion_family": "the_native_branch_holds_the_same_line",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3692,10 +3692,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[name]",
-      "rust_test": "write_contract_entry_points::c000_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3706,10 +3706,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[title]",
-      "rust_test": "write_contract_entry_points::c001_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c001_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3720,10 +3720,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[notes]",
-      "rust_test": "write_contract_entry_points::c002_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c002_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3734,10 +3734,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[nested user agent]",
-      "rust_test": "write_contract_entry_points::c003_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c003_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3748,10 +3748,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[os_type]",
-      "rust_test": "write_contract_entry_points::c004_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c004_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3762,10 +3762,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[screen_resolution]",
-      "rust_test": "write_contract_entry_points::c005_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c005_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3776,10 +3776,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[nested locale]",
-      "rust_test": "write_contract_entry_points::c006_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c006_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3790,10 +3790,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[nested timezone]",
-      "rust_test": "write_contract_entry_points::c007_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c007_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3804,10 +3804,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[hardware_concurrency]",
-      "rust_test": "write_contract_entry_points::c008_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c008_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3818,10 +3818,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[device_memory]",
-      "rust_test": "write_contract_entry_points::c009_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c009_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3832,10 +3832,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[unmaskedVendor]",
-      "rust_test": "write_contract_entry_points::c010_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c010_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3846,10 +3846,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[comma-separated tags]",
-      "rust_test": "write_contract_entry_points::c011_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c011_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3860,10 +3860,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_the_importer_is_still_tolerant_about_the_name_a_vendor_uses[group_name becomes a tag]",
-      "rust_test": "write_contract_entry_points::c012_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c012_the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
       "case_type": "parameterized",
       "assertion_family": "the_importer_is_still_tolerant_about_the_name_a_vendor_uses",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "parameterized",
       "original_fixtures": [
         "c",
@@ -3874,10 +3874,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_missing_field_is_still_filled_in_coherently",
-      "rust_test": "write_contract_entry_points::c000_a_missing_field_is_still_filled_in_coherently",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_a_missing_field_is_still_filled_in_coherently",
       "case_type": "standard",
       "assertion_family": "a_missing_field_is_still_filled_in_coherently",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -3888,10 +3888,10 @@
     },
     {
       "python_id": "tests/test_write_contract_entry_points.py::test_a_proxy_a_vendor_actually_exports_still_arrives_whole",
-      "rust_test": "write_contract_entry_points::c000_a_proxy_a_vendor_actually_exports_still_arrives_whole",
+      "rust_test": "write_contract_entry_points::import_and_vendor::c000_a_proxy_a_vendor_actually_exports_still_arrives_whole",
       "case_type": "standard",
       "assertion_family": "a_proxy_a_vendor_actually_exports_still_arrives_whole",
-      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points.rs",
+      "rust_file": "engine-rust/tests/source_contracts/write_contract_entry_points/import_and_vendor.rs",
       "original_type": "standard",
       "original_fixtures": [
         "c",
@@ -5627,10 +5627,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_complete_mappings_cannot_become_partial_patches[None]",
-      "rust_test": "validation_context_regression::c000_complete_mappings_cannot_become_partial_patches",
+      "rust_test": "validation_context_regression::complete_context::c000_complete_mappings_cannot_become_partial_patches",
       "case_type": "parameterized",
       "assertion_family": "complete_mappings_cannot_become_partial_patches",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "parameterized",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5638,10 +5638,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_complete_mappings_cannot_become_partial_patches[17]",
-      "rust_test": "validation_context_regression::c001_complete_mappings_cannot_become_partial_patches",
+      "rust_test": "validation_context_regression::complete_context::c001_complete_mappings_cannot_become_partial_patches",
       "case_type": "parameterized",
       "assertion_family": "complete_mappings_cannot_become_partial_patches",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "parameterized",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5649,10 +5649,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_complete_mappings_cannot_become_partial_patches[bad2]",
-      "rust_test": "validation_context_regression::c002_complete_mappings_cannot_become_partial_patches",
+      "rust_test": "validation_context_regression::complete_context::c002_complete_mappings_cannot_become_partial_patches",
       "case_type": "parameterized",
       "assertion_family": "complete_mappings_cannot_become_partial_patches",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "parameterized",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5660,10 +5660,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_complete_mappings_cannot_become_partial_patches[fingerprint]",
-      "rust_test": "validation_context_regression::c003_complete_mappings_cannot_become_partial_patches",
+      "rust_test": "validation_context_regression::complete_context::c003_complete_mappings_cannot_become_partial_patches",
       "case_type": "parameterized",
       "assertion_family": "complete_mappings_cannot_become_partial_patches",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "parameterized",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5671,10 +5671,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_missing_fingerprint_is_refused_in_complete_context",
-      "rust_test": "validation_context_regression::c000_missing_fingerprint_is_refused_in_complete_context",
+      "rust_test": "validation_context_regression::complete_context::c000_missing_fingerprint_is_refused_in_complete_context",
       "case_type": "standard",
       "assertion_family": "missing_fingerprint_is_refused_in_complete_context",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "standard",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5682,10 +5682,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_mapping_subclasses_are_supported",
-      "rust_test": "validation_context_regression::c000_mapping_subclasses_are_supported",
+      "rust_test": "validation_context_regression::complete_context::c000_mapping_subclasses_are_supported",
       "case_type": "standard",
       "assertion_family": "mapping_subclasses_are_supported",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "standard",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5694,10 +5694,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_fractional_compatibility_is_preserved[0.25]",
-      "rust_test": "validation_context_regression::c000_fractional_compatibility_is_preserved",
+      "rust_test": "validation_context_regression::complete_context::c000_fractional_compatibility_is_preserved",
       "case_type": "parameterized",
       "assertion_family": "fractional_compatibility_is_preserved",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "parameterized",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5705,10 +5705,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_fractional_compatibility_is_preserved[0.5]",
-      "rust_test": "validation_context_regression::c001_fractional_compatibility_is_preserved",
+      "rust_test": "validation_context_regression::complete_context::c001_fractional_compatibility_is_preserved",
       "case_type": "parameterized",
       "assertion_family": "fractional_compatibility_is_preserved",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "parameterized",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5716,10 +5716,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_fractional_compatibility_is_preserved[1]",
-      "rust_test": "validation_context_regression::c002_fractional_compatibility_is_preserved",
+      "rust_test": "validation_context_regression::complete_context::c002_fractional_compatibility_is_preserved",
       "case_type": "parameterized",
       "assertion_family": "fractional_compatibility_is_preserved",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "parameterized",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5727,10 +5727,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_fractional_compatibility_is_preserved[16]",
-      "rust_test": "validation_context_regression::c003_fractional_compatibility_is_preserved",
+      "rust_test": "validation_context_regression::complete_context::c003_fractional_compatibility_is_preserved",
       "case_type": "parameterized",
       "assertion_family": "fractional_compatibility_is_preserved",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "parameterized",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5738,10 +5738,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_patch_omission_is_not_a_complete_record_omission",
-      "rust_test": "validation_context_regression::c000_patch_omission_is_not_a_complete_record_omission",
+      "rust_test": "validation_context_regression::complete_context::c000_patch_omission_is_not_a_complete_record_omission",
       "case_type": "standard",
       "assertion_family": "patch_omission_is_not_a_complete_record_omission",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "standard",
       "original_fixtures": [],
       "native_type": "#[test]",
@@ -5749,10 +5749,10 @@
     },
     {
       "python_id": "tests/test_validation_context_regression.py::test_invalid_context_still_rejects_programmer_mistakes",
-      "rust_test": "validation_context_regression::c000_invalid_context_still_rejects_programmer_mistakes",
+      "rust_test": "validation_context_regression::complete_context::c000_invalid_context_still_rejects_programmer_mistakes",
       "case_type": "standard",
       "assertion_family": "invalid_context_still_rejects_programmer_mistakes",
-      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression.rs",
+      "rust_file": "engine-rust/tests/source_contracts/validation_context_regression/complete_context.rs",
       "original_type": "standard",
       "original_fixtures": [],
       "native_type": "#[test]",

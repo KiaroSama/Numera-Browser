@@ -52,7 +52,11 @@ fn windows_resources() {
     for (feature, binaries) in [
         (
             "CARGO_FEATURE_NATIVE_PRODUCT",
-            &["numera-engine", "numera-http-observer"][..],
+            &[
+                "numera-engine",
+                "Numera-Browser-cli",
+                "numera-http-observer",
+            ][..],
         ),
         (
             "CARGO_FEATURE_NATIVE_BROWSER",

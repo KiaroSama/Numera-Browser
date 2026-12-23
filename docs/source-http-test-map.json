@@ -2439,8 +2439,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_demodata_ts_28126a",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_demodata_ts_28126a",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[demoData.ts]",
       "original_type": "parameterized",
@@ -2451,8 +2451,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_devicedata_ts_ac5e02",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_devicedata_ts_ac5e02",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[deviceData.ts]",
       "original_type": "parameterized",
@@ -2463,8 +2463,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_main_tsx_3ccd1f",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_main_tsx_3ccd1f",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[main.tsx]",
       "original_type": "parameterized",
@@ -2475,8 +2475,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_profileedits_ts_382e8f",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_profileedits_ts_382e8f",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[profileEdits.ts]",
       "original_type": "parameterized",
@@ -2487,8 +2487,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_theme_ts_129e0c",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_theme_ts_129e0c",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust component compilation enforces imports; the native theme control remains present in both rendered themes.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[theme.ts]",
       "original_type": "parameterized",
@@ -2499,8 +2499,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_toast_tsx_b49664",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_toast_tsx_b49664",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[toast.tsx]",
       "original_type": "parameterized",
@@ -2511,8 +2511,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_types_ts_ddda30",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_types_ts_ddda30",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[types.ts]",
       "original_type": "parameterized",
@@ -2523,8 +2523,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_ui_tsx_3601b5",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_ui_tsx_3601b5",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[ui.tsx]",
       "original_type": "parameterized",
@@ -2535,8 +2535,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_updates_ts_bfef28",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_updates_ts_bfef28",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[updates.ts]",
       "original_type": "parameterized",
@@ -2547,8 +2547,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_useupdates_ts_93c899",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_useupdates_ts_93c899",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[useUpdates.ts]",
       "original_type": "parameterized",
@@ -2559,8 +2559,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_automationview_tsx_aab80e",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_automationview_tsx_aab80e",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[AutomationView.tsx]",
       "original_type": "parameterized",
@@ -2571,8 +2571,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_cloakacquisition_tsx_85d519",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_cloakacquisition_tsx_85d519",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[CloakAcquisition.tsx]",
       "original_type": "parameterized",
@@ -2583,8 +2583,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_commandpalette_tsx_1f7172",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_commandpalette_tsx_1f7172",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[CommandPalette.tsx]",
       "original_type": "parameterized",
@@ -2595,8 +2595,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_editor_tsx_15ff42",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_editor_tsx_15ff42",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[Editor.tsx]",
       "original_type": "parameterized",
@@ -2607,8 +2607,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_enginesview_tsx_2e99f4",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_enginesview_tsx_2e99f4",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[EnginesView.tsx]",
       "original_type": "parameterized",
@@ -2619,8 +2619,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_extensionsview_tsx_0d5c9e",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_extensionsview_tsx_0d5c9e",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[ExtensionsView.tsx]",
       "original_type": "parameterized",
@@ -2631,8 +2631,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_foldersview_tsx_0c42da",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_foldersview_tsx_0c42da",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[FoldersView.tsx]",
       "original_type": "parameterized",
@@ -2643,8 +2643,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_healthview_tsx_518a71",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_healthview_tsx_518a71",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[HealthView.tsx]",
       "original_type": "parameterized",
@@ -2655,8 +2655,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_ipswitch_tsx_022188",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_ipswitch_tsx_022188",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[IpSwitch.tsx]",
       "original_type": "parameterized",
@@ -2667,8 +2667,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_probepanel_tsx_765ccf",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_probepanel_tsx_765ccf",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[ProbePanel.tsx]",
       "original_type": "parameterized",
@@ -2679,8 +2679,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_profilesummary_tsx_6ee813",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_profilesummary_tsx_6ee813",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[ProfileSummary.tsx]",
       "original_type": "parameterized",
@@ -2691,8 +2691,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_profilesview_tsx_9cab69",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_profilesview_tsx_9cab69",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[ProfilesView.tsx]",
       "original_type": "parameterized",
@@ -2703,8 +2703,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_proxiesview_tsx_9fd31c",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_proxiesview_tsx_9fd31c",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[ProxiesView.tsx]",
       "original_type": "parameterized",
@@ -2715,8 +2715,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_settingsview_tsx_5c5422",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_settingsview_tsx_5c5422",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[SettingsView.tsx]",
       "original_type": "parameterized",
@@ -2727,8 +2727,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_timezonefield_tsx_3be896",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_timezonefield_tsx_3be896",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[TimezoneField.tsx]",
       "original_type": "parameterized",
@@ -2739,8 +2739,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_updatepanel_tsx_213eae",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_updatepanel_tsx_213eae",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[UpdatePanel.tsx]",
       "original_type": "parameterized",
@@ -2751,8 +2751,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_is_dead_bulk_tsx_a3febf",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_is_dead_bulk_tsx_a3febf",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust dependency and import resolution replaces TypeScript import liveness; each frozen source module individually exercises its corresponding production native model, contract, or renderer API.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_is_dead[bulk.tsx]",
       "original_type": "parameterized",
@@ -2763,8 +2763,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_module_imports_the_demo_data_except_the_app",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_module_imports_the_demo_data_except_the_app",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Checks runtime demo/live isolation in the actual Rust renderer; clearing live state never reintroduces embedded demo profiles.",
       "python_id": "tests/test_dashboard_imports.py::test_no_module_imports_the_demo_data_except_the_app",
       "original_type": "standard",
@@ -2773,8 +2773,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::dashboard_imports_test_no_import_cycles",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::dashboard_imports_test_no_import_cycles",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Rust compiler resolves the module graph. The native runtime guard traverses every corresponding view and editor composition, catching recursive or unresolved component wiring without reading obsolete TypeScript.",
       "python_id": "tests/test_dashboard_imports.py::test_no_import_cycles",
       "original_type": "standard",
@@ -3866,8 +3866,8 @@
       ]
     },
     {
-      "rust_test": "ui_cases::editor_covers_the_engine_test_every_engine_field_is_reachable_in_the_editor",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::editor_covers_the_engine_test_every_engine_field_is_reachable_in_the_editor",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Reads actual native conversion field accesses and actual rendered editor controls across all tabs; source-derived exemptions retain their documented derived/assigned meanings.",
       "python_id": "tests/test_editor_covers_the_engine.py::test_every_engine_field_is_reachable_in_the_editor",
       "original_type": "standard",
@@ -3876,8 +3876,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::editor_covers_the_engine_test_the_exemption_list_has_not_gone_stale",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::editor_covers_the_engine_test_the_exemption_list_has_not_gone_stale",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_editor_covers_the_engine.py::test_the_exemption_list_has_not_gone_stale",
       "original_type": "standard",
@@ -3886,8 +3886,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::editor_covers_the_engine_test_the_summary_panel_stays_in_step_with_the_editor",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::editor_covers_the_engine_test_the_summary_panel_stays_in_step_with_the_editor",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Exercises production summary output against actual edited field values, then checks those same fields are present in native rendered controls.",
       "python_id": "tests/test_editor_covers_the_engine.py::test_the_summary_panel_stays_in_step_with_the_editor",
       "original_type": "standard",
@@ -3896,8 +3896,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::editor_covers_the_engine_test_a_minimal_post_cannot_blank_the_profile_list",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::editor_covers_the_engine_test_a_minimal_post_cannot_blank_the_profile_list",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_editor_covers_the_engine.py::test_a_minimal_post_cannot_blank_the_profile_list",
       "original_type": "standard",
@@ -3906,8 +3906,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::editor_covers_the_engine_test_a_profile_created_without_a_user_agent_still_gets_a_real_one",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::editor_covers_the_engine_test_a_profile_created_without_a_user_agent_still_gets_a_real_one",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_editor_covers_the_engine.py::test_a_profile_created_without_a_user_agent_still_gets_a_real_one",
       "original_type": "standard",
@@ -3916,8 +3916,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "ui_cases::editor_covers_the_engine_test_an_explicit_user_agent_is_never_overwritten",
-      "rust_file": "engine-rust/tests/source_http/ui.rs",
+      "rust_test": "ui_cases::imports_and_editor::editor_covers_the_engine_test_an_explicit_user_agent_is_never_overwritten",
+      "rust_file": "engine-rust/tests/source_http/ui/imports_and_editor.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_editor_covers_the_engine.py::test_an_explicit_user_agent_is_never_overwritten",
       "original_type": "standard",
@@ -4734,8 +4734,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_test_converts_os_and_screen",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_test_converts_os_and_screen",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server.py::test_converts_os_and_screen",
       "original_type": "standard",
@@ -4744,8 +4744,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "server_cases::server_test_maps_gpu_to_real_engine_string",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_test_maps_gpu_to_real_engine_string",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server.py::test_maps_gpu_to_real_engine_string",
       "original_type": "standard",
@@ -4754,8 +4754,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "server_cases::server_test_converted_profile_is_coherent",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_test_converted_profile_is_coherent",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server.py::test_converted_profile_is_coherent",
       "original_type": "standard",
@@ -4764,8 +4764,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "server_cases::server_test_proxy_is_converted",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_test_proxy_is_converted",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server.py::test_proxy_is_converted",
       "original_type": "standard",
@@ -4774,8 +4774,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "server_cases::server_test_validate_tolerates_missing_id",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_test_validate_tolerates_missing_id",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server.py::test_validate_tolerates_missing_id",
       "original_type": "standard",
@@ -4784,8 +4784,8 @@
       "original_fixtures": []
     },
     {
-      "rust_test": "server_cases::server_api_test_no_token_configured_keeps_the_api_open",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_api_test_no_token_configured_keeps_the_api_open",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_api.py::test_no_token_configured_keeps_the_api_open",
       "original_type": "standard",
@@ -4800,8 +4800,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_api_test_token_is_required_when_configured",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_api_test_token_is_required_when_configured",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_api.py::test_token_is_required_when_configured",
       "original_type": "standard",
@@ -4816,8 +4816,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_api_test_config_round_trips_the_new_settings",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_api_test_config_round_trips_the_new_settings",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_api.py::test_config_round_trips_the_new_settings",
       "original_type": "standard",
@@ -4834,8 +4834,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_api_test_created_profiles_inherit_default_extensions",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_api_test_created_profiles_inherit_default_extensions",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_api.py::test_created_profiles_inherit_default_extensions",
       "original_type": "standard",
@@ -4852,8 +4852,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_api_test_an_explicit_extension_choice_wins",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_api_test_an_explicit_extension_choice_wins",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_api.py::test_an_explicit_extension_choice_wins",
       "original_type": "standard",
@@ -4870,8 +4870,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_health_test_schedule_crud",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_health_test_schedule_crud",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_health.py::test_schedule_crud",
       "original_type": "standard",
@@ -4884,8 +4884,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_health_test_schedule_rejects_unknown_profile",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_health_test_schedule_rejects_unknown_profile",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_health.py::test_schedule_rejects_unknown_profile",
       "original_type": "standard",
@@ -4898,8 +4898,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_health_test_health_overview",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_health_test_health_overview",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_health.py::test_health_overview",
       "original_type": "standard",
@@ -4912,8 +4912,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_health_test_attach_rejects_non_chromium_engine",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_health_test_attach_rejects_non_chromium_engine",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_health.py::test_attach_rejects_non_chromium_engine",
       "original_type": "standard",
@@ -4926,8 +4926,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_health_test_attach_unknown_profile_404",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_health_test_attach_unknown_profile_404",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_health.py::test_attach_unknown_profile_404",
       "original_type": "standard",
@@ -4940,8 +4940,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_health_test_collisions_endpoint_and_health_flag",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_health_test_collisions_endpoint_and_health_flag",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_health.py::test_collisions_endpoint_and_health_flag",
       "original_type": "standard",
@@ -4954,8 +4954,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_health_test_config_exposes_folders_root_and_version",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_health_test_config_exposes_folders_root_and_version",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_health.py::test_config_exposes_folders_root_and_version",
       "original_type": "standard",
@@ -4968,8 +4968,8 @@
       ]
     },
     {
-      "rust_test": "server_cases::server_health_test_folder_create_rename_delete",
-      "rust_file": "engine-rust/tests/source_http/server.rs",
+      "rust_test": "server_cases::api_and_conversion::server_health_test_folder_create_rename_delete",
+      "rust_file": "engine-rust/tests/source_http/server/api_and_conversion.rs",
       "adaptation": "Native production operation with original assertions and isolated state.",
       "python_id": "tests/test_server_health.py::test_folder_create_rename_delete",
       "original_type": "standard",

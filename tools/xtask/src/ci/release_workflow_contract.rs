@@ -148,7 +148,12 @@ pub fn release_workflows(workflows: &Value) -> Result<()> {
             run == "cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci codeql-verdict"
         })
     });
-    let verification = steps.iter().position(|step| step["run"].as_str().is_some_and(|run| run == "cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci signed-product-review build/owner-review \"${{ inputs.source_sha }}\""));
+    let verification = steps.iter().position(|step| {
+        step["env"]["NUMERA_REVIEW_SOURCE_SHA"] == "${{ inputs.source_sha }}"
+            && step["run"].as_str().is_some_and(|run| {
+                run == "cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci signed-product-review build/owner-review \"$NUMERA_REVIEW_SOURCE_SHA\""
+            })
+    });
     if !matches!((codeql, verification), (Some(codeql), Some(verification)) if codeql < verification)
     {
         return fail(

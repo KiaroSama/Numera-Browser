@@ -449,13 +449,22 @@ where
     F: FnMut(&Path, &std::collections::BTreeMap<String, String>) -> Result<Vec<u8>>,
 {
     let clean = super::release_signing::tool_environment(environment, "identity");
-    for relative in if cfg!(windows) {
-        ["Numera Browser.exe", "engine/numera-engine.exe"]
+    let mut targets = if cfg!(windows) {
+        vec!["Numera Browser.exe", "engine/numera-engine.exe"]
     } else if cfg!(target_os = "macos") {
-        ["numera", "engine/numera-engine"]
+        vec!["numera", "engine/numera-engine"]
     } else {
-        ["Numera Browser", "engine/numera-engine"]
-    } {
+        vec!["Numera Browser", "engine/numera-engine"]
+    };
+    let cli = if cfg!(windows) {
+        "engine/Numera-Browser-cli.exe"
+    } else {
+        "engine/Numera-Browser-cli"
+    };
+    if stage.join(cli).exists() {
+        targets.push(cli);
+    }
+    for relative in targets {
         let path = stage.join(relative);
         regular(&path, false)?;
         let bytes = tool(&path, &clean)?;
@@ -502,14 +511,16 @@ pub fn bundled_browser(
 pub fn build_graph(root: &Path) -> Result<Value> {
     let manifest = fs::read_to_string(root.join("engine-rust/Cargo.toml"))?;
     let binary=regex::Regex::new(r#"(?s)\[\[bin\]\]\s*name\s*=\s*"numera-engine"\s*path\s*=\s*"([^"]+)"\s*required-features\s*=\s*\["native-product"\]"#)?.captures(&manifest).and_then(|c|c.get(1)).map(|v|v.as_str()).ok_or("Native engine build entry missing")?;
+    let cli_binary=regex::Regex::new(r#"(?s)\[\[bin\]\]\s*name\s*=\s*"Numera-Browser-cli"\s*path\s*=\s*"([^"]+)"\s*required-features\s*=\s*\["native-product"\]"#)?.captures(&manifest).and_then(|c|c.get(1)).map(|v|v.as_str()).ok_or("Native CLI build entry missing")?;
     let entry = root.join("engine-rust").join(binary);
     regular(&entry, false)?;
+    regular(&root.join("engine-rust").join(cli_binary), false)?;
     let source = fs::read_to_string(&entry)?;
     if !source.contains("native_entry::") || !manifest.contains("native-browser") {
         return fail("Native engine is missing its launch/API/vault entry");
     }
     Ok(
-        serde_json::json!({"engine_entry":binary,"runtime":"rust","launch":true,"api":true,"vault":true,"icon":"desktop/src-tauri/icons/icon.ico"}),
+        serde_json::json!({"engine_entry":binary,"cli_entry":cli_binary,"runtime":"rust","launch":true,"api":true,"vault":true,"icon":"desktop/src-tauri/icons/icon.ico"}),
     )
 }
 #[path = "release_workflow_contract.rs"]

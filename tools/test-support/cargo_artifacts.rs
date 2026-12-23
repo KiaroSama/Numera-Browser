@@ -1,6 +1,7 @@
 //! Locate the libraries linked by this Cargo test when compiling a fixture with rustc.
 use serde_json::Value;
 use std::{
+    collections::BTreeSet,
     fs, io,
     path::{Path, PathBuf},
     process::Command,
@@ -170,16 +171,21 @@ impl Artifacts {
         command: &mut Command,
         response_file: &Path,
     ) -> io::Result<()> {
-        match &self.layout {
+        let (paths, extra) = match &self.layout {
             Layout::Flat { .. } => {
-                let mut argument = std::ffi::OsString::from("dependency=");
-                argument.push(self.output_directory());
-                command.arg("-L").arg(argument);
+                let mut extra = Vec::new();
+                if let Some(profile) = self.output_directory().parent() {
+                    extra = collect_build_script_link_search_paths(&profile.join("build"), false)?;
+                }
+                if extra.is_empty() {
+                    let mut argument = std::ffi::OsString::from("dependency=");
+                    argument.push(self.output_directory());
+                    command.arg("-L").arg(argument);
+                    return Ok(());
+                }
+                (vec![self.output_directory().to_path_buf()], extra)
             }
             Layout::Split { build } => {
-                // In the split layout rustc still needs to resolve transitive
-                // libraries by metadata hash. Use one argument file so a large
-                // dependency graph fits the Windows process command-line limit.
                 let mut paths = Vec::new();
                 for package in fs::read_dir(build)? {
                     let package = package?;
@@ -193,24 +199,93 @@ impl Artifacts {
                     }
                 }
                 paths.sort_unstable();
-                let mut arguments = String::new();
-                for path in paths {
-                    let text = path
-                        .to_str()
-                        .filter(|text| !text.contains(['\r', '\n']))
-                        .ok_or_else(|| io::Error::other("Rustc search path is not a UTF-8 line"))?;
-                    arguments.push_str("-L\ndependency=");
-                    arguments.push_str(text);
-                    arguments.push('\n');
-                }
-                fs::write(response_file, arguments)?;
-                let mut argument = std::ffi::OsString::from("@");
-                argument.push(response_file);
-                command.arg(argument);
+                (paths, collect_build_script_link_search_paths(build, true)?)
             }
+        };
+        // Keep large dependency graphs within Windows command-line limits.
+        let mut arguments = String::new();
+        for path in paths {
+            let text = path
+                .to_str()
+                .filter(|text| !text.contains(['\r', '\n']))
+                .ok_or_else(|| io::Error::other("Rustc search path is not a UTF-8 line"))?;
+            arguments.push_str("-L\ndependency=");
+            arguments.push_str(text);
+            arguments.push('\n');
         }
+        for entry in extra {
+            arguments.push_str("-L\n");
+            arguments.push_str(&entry);
+            arguments.push('\n');
+        }
+        fs::write(response_file, arguments)?;
+        let mut argument = std::ffi::OsString::from("@");
+        argument.push(response_file);
+        command.arg(argument);
         Ok(())
     }
+}
+
+pub fn parse_link_search_directive(line: &str) -> Option<(Option<&str>, &str)> {
+    let value = line
+        .strip_prefix("cargo::rustc-link-search=")
+        .or_else(|| line.strip_prefix("cargo:rustc-link-search="))?;
+    let (kind, dir) = match value.split_once('=') {
+        Some((kind @ ("dependency" | "crate" | "native" | "framework" | "all"), dir)) => {
+            (Some(kind), dir)
+        }
+        _ => (None, value),
+    };
+    (!dir.is_empty()).then_some((kind, dir))
+}
+
+pub fn collect_build_script_link_search_paths(
+    build_dir: &Path,
+    split: bool,
+) -> io::Result<Vec<String>> {
+    if !build_dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut files = Vec::new();
+    for package in fs::read_dir(build_dir)? {
+        let package = package?;
+        if !package.file_type()?.is_dir() {
+            continue;
+        }
+        if split {
+            for unit in fs::read_dir(package.path())? {
+                let unit = unit?;
+                if unit.file_type()?.is_dir() {
+                    files.extend([
+                        unit.path().join("run/stdout"),
+                        unit.path().join("build-script-execution/output"),
+                    ]);
+                }
+            }
+        } else {
+            files.push(package.path().join("output"));
+        }
+    }
+    let mut paths = BTreeSet::new();
+    for file in files.into_iter().filter(|file| file.is_file()) {
+        let bytes = fs::read(&file)?;
+        for line in bytes.split(|byte| *byte == b'\n') {
+            let line = line.strip_suffix(b"\r").unwrap_or(line);
+            let Ok(line) = std::str::from_utf8(line) else {
+                continue;
+            };
+            if let Some((kind, dir)) = parse_link_search_directive(line)
+                && !dir.contains(['\r', '\n'])
+                && Path::new(dir).is_dir()
+            {
+                paths.insert(match kind {
+                    Some(kind) => format!("{kind}={dir}"),
+                    None => dir.to_owned(),
+                });
+            }
+        }
+    }
+    Ok(paths.into_iter().collect())
 }
 
 fn fingerprint_matches(path: &Path, expected: &str) -> io::Result<bool> {

@@ -144,5 +144,13 @@ pub(crate) fn http_tool(tool: &str) -> bool {
             | "fleet_start"
             | "fleet_stop"
             | "fleet_sync"
+            | "audit_fingerprint"
+            | "trash_list"
+            | "trash_restore"
+            | "trash_purge"
+            | "trash_empty"
+            | "search"
+            | "cache_status"
+            | "cache_clean"
     )
 }

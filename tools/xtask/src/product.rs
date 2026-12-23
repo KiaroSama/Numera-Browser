@@ -250,6 +250,8 @@ pub fn build(root: &Path, options: Options) -> Result<(), Box<dyn Error>> {
             "--bin",
             "numera-engine",
             "--bin",
+            "Numera-Browser-cli",
+            "--bin",
             "numera-browser-runtime",
             "--message-format=json",
         ])
@@ -261,8 +263,10 @@ pub fn build(root: &Path, options: Options) -> Result<(), Box<dyn Error>> {
         return Err("native product/SDK runtime compilation failed".into());
     }
     let engine = compiler_artifact(&built.stdout, "numera-engine")?;
+    let cli = compiler_artifact(&built.stdout, "Numera-Browser-cli")?;
     let browser = compiler_artifact(&built.stdout, "numera-browser-runtime")?;
     inspect(&identity, &engine, "engine")?;
+    inspect(&identity, &cli, "cli")?;
     inspect(&identity, &browser, "browser-runtime")?;
     // Verify again after compilation; a changed source must not get the old SHA.
     verify_source(root, &identity)?;
@@ -275,8 +279,11 @@ pub fn build(root: &Path, options: Options) -> Result<(), Box<dyn Error>> {
         &options,
         &identity,
         receipt.as_ref().map(|(path, receipt)| (*path, receipt)),
-        &engine,
-        &browser,
+        CompiledBinaries {
+            engine: &engine,
+            cli: &cli,
+            browser: &browser,
+        },
         &bundles,
     );
     if let Err(error) = result {
@@ -357,15 +364,51 @@ fn source_archive(
     Ok(path)
 }
 
+fn stage_cli_binary(
+    stage_path: &Path,
+    identity: &BuildIdentity,
+    cli: &Path,
+) -> Result<(), Box<dyn Error>> {
+    let runtime = stage_path.join("engine");
+    let suffix = if identity.platform == "windows" {
+        ".exe"
+    } else {
+        ""
+    };
+    resources::copy_file(cli, &runtime.join(format!("Numera-Browser-cli{suffix}")))?;
+    let provenance_path = runtime.join("PROVENANCE.json");
+    let mut provenance: Value = serde_json::from_slice(&fs::read(&provenance_path)?)?;
+    provenance["cli_sha256"] = json!(hash(cli)?);
+    fs::write(
+        &provenance_path,
+        format!("{}\n", serde_json::to_string_pretty(&provenance)?),
+    )?;
+    let files_path = runtime.join("FILES.json");
+    if files_path.exists() {
+        fs::remove_file(&files_path)?;
+    }
+    inventory(&runtime)
+}
+
+struct CompiledBinaries<'a> {
+    engine: &'a Path,
+    cli: &'a Path,
+    browser: &'a Path,
+}
+
 fn build_inner(
     root: &Path,
     options: &Options,
     identity: &BuildIdentity,
     vendor: Option<(&Path, &Receipt)>,
-    engine: &Path,
-    browser: &Path,
+    bins: CompiledBinaries<'_>,
     bundles: &[String],
 ) -> Result<(), Box<dyn Error>> {
+    let CompiledBinaries {
+        engine,
+        cli,
+        browser,
+    } = bins;
     let source = source_archive(root, &options.output, identity)?;
     let stage_path = options.output.join("Numera Browser");
     stage(
@@ -380,6 +423,7 @@ fn build_inner(
             identity,
         },
     )?;
+    stage_cli_binary(&stage_path, identity, cli)?;
     let server_name = format!(
         "numera-server-{}-{}-{}.zip",
         identity.platform, identity.architecture, identity.source_sha

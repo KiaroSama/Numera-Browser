@@ -118,7 +118,11 @@ where
             argv.push(path.as_os_str().into());
             request("codesign", argv, env)
         };
-        let paths = [stage.join("numera"), stage.join("engine/numera-engine")];
+        let mut paths = vec![stage.join("numera"), stage.join("engine/numera-engine")];
+        let cli = stage.join("engine/Numera-Browser-cli");
+        if cli.exists() {
+            paths.push(cli);
+        }
         for path in &paths {
             regular(path, false)?;
             let mut sign = args(&["--force", "--sign", &certificate.sha1, "--keychain"]);

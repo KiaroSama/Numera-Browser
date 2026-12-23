@@ -183,6 +183,16 @@ fn extract_command() -> Command {
         "adaptive",
         "Use adaptive selector matching",
     ))
+    .arg(flag(
+        "pierce_shadow",
+        "pierce-shadow",
+        "Include open Shadow DOM content when extracting",
+    ))
+    .arg(flag(
+        "load_dom",
+        "load-dom",
+        "Wait for full load event instead of domcontentloaded during CDP attach",
+    ))
     .arg(option(
         "selector",
         "selector",

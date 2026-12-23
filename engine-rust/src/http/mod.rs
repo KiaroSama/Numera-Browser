@@ -44,5 +44,6 @@ pub mod token_errors;
 pub mod token_routes;
 pub mod tokens;
 pub(crate) mod update_routes;
+pub mod v050_routes;
 mod warmup_routes;
 mod workflow_routes;

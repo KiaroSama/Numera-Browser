@@ -73,7 +73,7 @@ pub fn create(root: &Path, offer: &str) -> io::Result<Journal> {
         installed: Vec::new(),
         pending: None,
         started: now()?,
-        clean_old: false,
+        clean_old: true,
     };
     journal.save()?;
     Ok(journal)

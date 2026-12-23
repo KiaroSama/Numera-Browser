@@ -17,9 +17,9 @@ use std::{
     time::Duration,
 };
 
-const VERSION: &str = "0.5.2";
-const WHEEL: &str = "scrapling-0.5.2-py3-none-any.whl";
-const SHA256: &str = "b5a6b5fb98d8c61e60af69ebc7d420dbffcd7c5ea94f2a81491333f57c6a6bda";
+const VERSION: &str = "0.5.4";
+const WHEEL: &str = "scrapling-0.5.4-py3-none-any.whl";
+const SHA256: &str = "ac0dff81167ad7e901ea7f46dabf47e73103ad6dbf6c6c45c067206ed76a6c1d";
 const METADATA: &str = "https://pypi.org/pypi/scrapling/json";
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -178,6 +178,7 @@ pub(crate) fn status(root: &Path) -> io::Result<Value> {
         "cdp_attach_engines":["playwright","patchright","cloak"],
         "cdp_attach_disabled_engines":["camoufox"],"cdp_attach_runtime_ready":fetchers,
         "features":["base_href_links","skip_file_links","adaptive_selectors","xpath_scalars","executable_path_env"],
+        "pierce_shadow":true,"load_dom":true,"internal_ip_guard":true,"msgspec_no_orjson":true,
         "page_html":true,"firefox":"parser_only","cdp_attach":true,"http_isolated":true,
         "request_recording":false,"retention":false,"ad_blocking":false,"shares_browser_identity":false});
     Ok(result)

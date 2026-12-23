@@ -196,6 +196,8 @@ pub(super) fn parser_check(
         base_url: None,
         extract_links: false,
         adaptive: false,
+        pierce_shadow: false,
+        load_dom: false,
         cdp: None,
         selectors: &selectors,
         max_bytes: 256,

@@ -34,7 +34,10 @@ fn record() -> Value {
     serde_json::to_value(profile("p")).expect("profile record")
 }
 fn number(text: &str) -> Value {
-    Value::Number(serde_json::Number::from_string_unchecked(text.into()))
+    Value::Number(
+        serde_json::from_value(json!({"$serde_json::private::Number": text}))
+            .expect("number token"),
+    )
 }
 fn big(exponent: usize, negative: bool) -> Value {
     serde_json::from_str(&format!(

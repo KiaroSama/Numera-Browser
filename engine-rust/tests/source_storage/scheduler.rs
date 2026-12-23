@@ -440,7 +440,10 @@ source_test!(
     "tests/test_scheduler.py::test_a_non_finite_interval_is_refused",
     {
         for text in ["Infinity", "-Infinity", "NaN"] {
-            let value = Value::Number(serde_json::Number::from_string_unchecked(text.to_owned()));
+            let value = Value::Number(
+                serde_json::from_value(json!({"$serde_json::private::Number": text}))
+                    .expect("number token"),
+            );
             let error = {
                 let mut patch = json!({});
                 patch["everyHours"] = value;

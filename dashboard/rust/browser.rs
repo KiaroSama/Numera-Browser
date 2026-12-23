@@ -28,6 +28,7 @@ struct Runtime {
     startup_error: Option<Closure<dyn FnMut(JsValue)>>,
     last_poll: f64,
     update_next: f64,
+    last_focus: String,
     disposed: bool,
 }
 impl Drop for Runtime {
@@ -149,6 +150,9 @@ pub async fn handle(act: &str, id: &str) -> Result<(), ApiError> {
             | "workflow-run"
             | "workflow-cancel"
             | "identity-regenerate"
+            | "audit-profile"
+            | "refresh-trash"
+            | "restore-profile"
     );
     if managed {
         if snapshot().busy {

@@ -16,6 +16,10 @@ pub fn cdp_snippet(lang: &str, port: u64) -> String {
 }
 pub(super) fn automation(a: &App) -> String {
     let mut o = String::from(r#"<div class="ps-scroll">"#);
+    o.push_str(&head(
+        "Automation",
+        "Attach Playwright, Puppeteer, or Selenium directly over Chrome DevTools Protocol.",
+    ));
     o.push_str(&hint("Numera opens the browser wearing the identity; your script attaches to that same window over the Chrome DevTools Protocol — session, cookies, proxy and fingerprint stay exactly as set. Chromium engines only: cloak, patchright, playwright."));
     let lang = if s(&a.form, "lang").is_empty() {
         "Playwright"
@@ -23,7 +27,7 @@ pub(super) fn automation(a: &App) -> String {
         s(&a.form, "lang")
     };
     if !a.live() {
-        o.push_str(r#"<div class="ps-cdp"><div class="ps-cdp-h">Start the engine, then attach</div><pre class="ps-code">numera-engine attach acct-01 --port 9222</pre>"#);
+        o.push_str(r#"<div class="ps-cdp"><div class="ps-cdp-h">Start the engine, then attach</div><pre class="ps-code">Numera-Browser-cli attach acct-01 --port 9222</pre>"#);
         o.push_str(&seg(
             "form",
             "lang",
@@ -96,7 +100,7 @@ pub(super) fn settings(a: &App) -> String {
     ));
     let _ = write!(
         o,
-        r#"<div class="ps-set-grid"><div class="ps-set-card"><div class="ps-set-h">Appearance</div><div class="ps-set-row"><div><div class="ps-set-label">Theme</div><div class="ps-set-note">Switch the whole console between light and dark.</div></div>{}</div></div><div class="ps-set-card"><div class="ps-set-h">Default launch engine</div><p class="ps-set-note">Every new profile starts on this engine — you can still change it per profile.</p><div class="ps-seg wrap">"#,
+        r#"<div class="ps-set-grid"><div class="ps-set-card"><h2 class="ps-set-h">Appearance</h2><div class="ps-set-row"><div><div class="ps-set-label">Theme</div><div class="ps-set-note">Switch the whole console between light and dark.</div></div>{}</div></div><div class="ps-set-card"><h2 class="ps-set-h">Default launch engine</h2><p class="ps-set-note">Every new profile starts on this engine — you can still change it per profile.</p><div class="ps-seg wrap">"#,
         btn(
             "theme",
             "",
@@ -121,7 +125,7 @@ pub(super) fn settings(a: &App) -> String {
     }
     let _ = write!(
         o,
-        r#"</div></div><div class="ps-set-card"><div class="ps-set-h">Storage</div><div class="ps-set-label">Data location</div><pre class="ps-code">{}</pre><p class="ps-set-note">Profiles, sessions, proxies and settings all live here on your machine. Back up this folder to move everything to another computer.</p><div class="ps-set-counts"><span><b>{}</b> profiles</span><span><b>{}</b> folders</span><span><b>{}</b> proxies</span></div></div>"#,
+        r#"</div></div><div class="ps-set-card"><h2 class="ps-set-h">Storage</h2><div class="ps-set-label">Data location</div><pre class="ps-code">{}</pre><p class="ps-set-note">Profiles, sessions, proxies and settings all live here on your machine. Back up this folder to move everything to another computer.</p><div class="ps-set-counts"><span><b>{}</b> profiles</span><span><b>{}</b> folders</span><span><b>{}</b> proxies</span></div></div>"#,
         if a.live() {
             e(&a.config["root"])
         } else {
@@ -136,7 +140,7 @@ pub(super) fn settings(a: &App) -> String {
     o.push_str(&update_panel(a));
     o.push_str(&release::update_controls(a));
     o.push_str(&release::bridge_status(a));
-    o.push_str(r#"<div class="ps-set-card"><div class="ps-set-h">API tokens</div>"#);
+    o.push_str(r#"<div class="ps-set-card"><h2 class="ps-set-h">API tokens</h2>"#);
     if !a.live() {
         o.push_str(&hint(
             "Connect the engine (numera-engine serve) to mint and revoke tokens.",
@@ -151,8 +155,9 @@ pub(super) fn settings(a: &App) -> String {
                 btn("dismiss-token", "", "Done")
             );
         }
-        o.push_str(r#"<table class="ps-table ps-token-table"><thead><tr><th>Name</th><th>Created</th><th>Last used</th><th></th></tr></thead><tbody>"#);
+        o.push_str(r#"<table class="ps-table ps-token-table"><thead><tr><th scope="col">Name</th><th scope="col">Created</th><th scope="col">Last used</th><th scope="col"><span class="ps-sr-only">Actions</span></th></tr></thead><tbody>"#);
         for t in list(&a.tokens["tokens"]) {
+            let tname = text(&t["name"]);
             let _ = write!(
                 o,
                 r#"<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>"#,
@@ -163,7 +168,14 @@ pub(super) fn settings(a: &App) -> String {
                 } else {
                     date(&t["lastUsed"])
                 },
-                action("revoke-token", s(&t, "id"), "Revoke", "delete", a.busy)
+                action_labeled(
+                    "revoke-token",
+                    s(&t, "id"),
+                    "Revoke",
+                    &format!("Revoke token {tname}"),
+                    "delete",
+                    a.busy
+                )
             );
         }
         o.push_str("</tbody></table>");
@@ -184,7 +196,8 @@ pub(super) fn settings(a: &App) -> String {
     }
     let _ = write!(
         o,
-        r#"</div><div class="ps-set-card"><div class="ps-set-h">About</div><div class="ps-set-row"><div class="ps-set-label">Numera Browser</div><span class="ps-pill">{}</span></div><p class="ps-set-note">Local-first browser-profile manager for authorized testing and automation. {}</p></div></div></div>"#,
+        r#"</div>{}<div class="ps-set-card"><h2 class="ps-set-h">About</h2><div class="ps-set-row"><div class="ps-set-label">Numera Browser</div><span class="ps-pill">{}</span></div><p class="ps-set-note">Local-first browser-profile manager for authorized testing and automation. {}</p></div></div></div>"#,
+        storage_caches_card(a),
         if s(&a.config, "version").is_empty() {
             "version unknown".into()
         } else {
@@ -193,8 +206,72 @@ pub(super) fn settings(a: &App) -> String {
         if a.live() {
             "Manager connected."
         } else {
-            "Running in demo mode — start numera-engine serve to go live."
+            "Running in demo mode — start Numera-Browser-cli serve to go live."
         }
+    );
+    o
+}
+pub(super) fn storage_caches_card(a: &App) -> String {
+    let inv = &a.cache_inventory;
+    let total = number(inv, "total_reclaimable_bytes");
+    let size_label = if inv.is_object() {
+        e(&inv["formatted_size"])
+    } else {
+        "Not scanned".into()
+    };
+    let mut o = format!(
+        r#"<section class="ps-set-card ps-cache-card" aria-label="Storage and caches"><div class="ps-set-row"><h2 class="ps-set-h">Storage &amp; stale caches</h2><span class="ps-pill" style="font-variant-numeric:tabular-nums">{size_label}</span></div><p class="ps-set-note">Remove old update staging, unused parser generations, temporary scratch, and rotated logs. Profiles, cookies, vault secrets, trash, and active runtime data are never touched.</p>"#,
+    );
+    if !a.cache_error.is_empty() {
+        let _ = write!(
+            o,
+            r#"<p class="ps-set-note" role="alert">{}</p>"#,
+            escape(&a.cache_error)
+        );
+    }
+    if inv["categories"].is_array() {
+        o.push_str(r#"<ul class="ps-cache-list">"#);
+        for cat in list(&inv["categories"]) {
+            let _ = write!(
+                o,
+                r#"<li class="ps-set-row"><span>{}</span><span style="font-variant-numeric:tabular-nums">{} ({} items)</span></li>"#,
+                e(&cat["label"]),
+                updates::bytes(number(&cat, "bytes")),
+                number(&cat, "item_count")
+            );
+        }
+        o.push_str("</ul>");
+    }
+    o.push_str(r#"<div class="ps-set-row">"#);
+    o.push_str(&button(
+        "cache-refresh",
+        "",
+        if a.cache_busy {
+            "Scanning…"
+        } else {
+            "Scan cache size"
+        },
+        "ps-btn ghost sm",
+        !a.live() || a.cache_busy,
+    ));
+    o.push_str(&button(
+        "cache-clean",
+        "",
+        "Clean stale caches",
+        "ps-btn primary sm",
+        !a.live() || a.cache_busy || !inv.is_object() || total == 0,
+    ));
+    o.push_str("</div>");
+    let status_text = if a.cache_busy {
+        "Scanning or cleaning stale caches…".into()
+    } else if inv.is_object() {
+        format!("Reclaimable: {size_label}.")
+    } else {
+        "Scan cache size before cleaning.".into()
+    };
+    let _ = write!(
+        o,
+        r#"<p class="ps-set-note" role="status" aria-live="polite">{status_text}</p></section>"#
     );
     o
 }
@@ -212,7 +289,7 @@ fn date(v: &Value) -> String {
 }
 pub fn update_panel(a: &App) -> String {
     let mut o = String::from(
-        r#"<section class="ps-set-card ps-update-panel" aria-label="Software updates"><h3 class="ps-set-h">Software updates</h3>"#,
+        r#"<section class="ps-set-card ps-update-panel" aria-label="Software updates"><h2 class="ps-set-h">Software updates</h2>"#,
     );
     if a.update_bridge.is_none() {
         o.push_str(r#"<p class="ps-set-note">Source and server installations use their package or deployment workflow. Open a signed portable desktop build for managed updates.</p></section>"#);
@@ -323,7 +400,7 @@ pub(super) fn update_approval(a: &App) -> String {
         &a.update_error,
     );
     format!(
-        r#"<div class="ps-overlay center"><div class="ps-modal ps-update-dialog" role="dialog" aria-modal="true" aria-label="Confirm update"><div class="ps-drawer-h"><h3 class="ps-drawer-title">{}</h3></div><div class="ps-update-body"><p>Numera Browser {} · generation {}</p><p>{}</p><p>Managed browser SDKs and binaries update together. Profiles, vault data and external browser overrides are not replaced.</p>{}</div><div class="ps-drawer-foot">{}{}</div></div></div>"#,
+        r#"<div class="ps-overlay center"><div class="ps-modal ps-update-dialog" role="dialog" aria-modal="true" aria-labelledby="ps-update-dialog-title"><div class="ps-drawer-h"><h2 id="ps-update-dialog-title" class="ps-drawer-title">{}</h2></div><div class="ps-update-body"><p>Numera Browser {} · generation {}</p><p>{}</p><p>Managed browser SDKs and binaries update together. Profiles, vault data and external browser overrides are not replaced.</p>{}</div><div class="ps-drawer-foot">{}{}</div></div></div>"#,
         if install {
             "Install this update and restart?"
         } else {

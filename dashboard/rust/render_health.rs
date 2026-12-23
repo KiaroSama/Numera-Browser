@@ -78,7 +78,12 @@ pub(super) fn health(a: &App) -> String {
             })
             .collect()
     };
-    let mut o = String::from(r#"<div class="ps-scroll"><div class="ps-health-summary">"#);
+    let mut o = String::from(r#"<div class="ps-scroll">"#);
+    o.push_str(&head(
+        "Health",
+        "Check profile coherence, fingerprint collisions, proxy status, and warm-up schedules.",
+    ));
+    o.push_str(r#"<div class="ps-health-summary">"#);
     let total = rows.len();
     for (label, value) in [
         ("Profiles", total.to_string()),

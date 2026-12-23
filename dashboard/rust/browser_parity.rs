@@ -229,6 +229,12 @@ fn extraction_body(a: &App, job_id: &str) -> Result<Value, ApiError> {
     let (origin, selector) = query(f, "extract")?;
     let mut body = json!({"schema_version":1,"job_id":job_id,"origin":origin,"selectors":[selector],"mode":mode,
         "extract_links":f["extract_links"] == true,"adaptive":f["extract_adaptive"] == true});
+    if f["extract_pierce_shadow"] == true {
+        body["pierce_shadow"] = json!(true);
+    }
+    if f["extract_load_dom"] == true {
+        body["load_dom"] = json!(true);
+    }
     if mode == "isolated_http" {
         let raw = s(f, "extract_url").trim();
         let url = url::Url::parse(raw)
@@ -337,7 +343,11 @@ pub(super) async fn dispatch(action: &str, id: &str, a: &App) -> Result<bool, Ap
         "scrapling-toggle" => {
             if matches!(
                 id,
-                "extract_links" | "extract_adaptive" | "extract_new_context"
+                "extract_links"
+                    | "extract_adaptive"
+                    | "extract_new_context"
+                    | "extract_pierce_shadow"
+                    | "extract_load_dom"
             ) {
                 change(|a| a.parity_form[id] = json!(a.parity_form[id] != true));
             }

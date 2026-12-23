@@ -223,10 +223,18 @@ fn project_legacy_parse_values(
                 actual_map.remove(key);
             }
         }
-        if !expected_map.contains_key("allow_remote_bridge")
-            && actual_map.get("allow_remote_bridge") == Some(&serde_json::Value::Bool(false))
-        {
-            actual_map.remove("allow_remote_bridge");
+        for key in [
+            "allow_remote_bridge",
+            "permanent",
+            "trash",
+            "pierce_shadow",
+            "load_dom",
+        ] {
+            if !expected_map.contains_key(key)
+                && actual_map.get(key) == Some(&serde_json::Value::Bool(false))
+            {
+                actual_map.remove(key);
+            }
         }
     }
     actual

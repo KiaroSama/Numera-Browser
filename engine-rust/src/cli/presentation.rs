@@ -83,13 +83,20 @@ impl Application<'_> {
                     .filter_map(Value::as_str)
                     .map(str::to_owned)
                     .collect::<Vec<_>>();
-                profiles.delete_with_output(
-                    &references,
-                    args.get("yes") == Some(&Value::Bool(true)),
-                    time,
-                    confirm,
-                    output,
-                )
+                let refs = references;
+                let yes = args.get("yes") == Some(&Value::Bool(true));
+                if super::v050_commands::wants_trash(args) {
+                    super::v050_commands::soft_delete_observed(
+                        self,
+                        &refs,
+                        yes,
+                        time,
+                        confirm,
+                        |text, tone| output.say(text, tone).map_err(RepoError::from),
+                    )
+                } else {
+                    profiles.delete_with_output(&refs, yes, time, confirm, output)
+                }
             };
         }
         if command == "attach" {
@@ -228,7 +235,7 @@ impl Application<'_> {
         }
         let supported = match command {
             "pool" | "jobs" | "engines" | "default-engine" | "config" | "folder" | "vault"
-            | "token" => true,
+            | "token" | "audit-fingerprint" | "trash" | "search" | "cache" => true,
             "schedule" => args.get("schedule_command").and_then(Value::as_str) != Some("run-due"),
             "ext" => args.get("ext_command").and_then(Value::as_str) != Some("install"),
             "list" | "show" | "create" | "regen" | "check" | "edit" | "import" | "restore"
@@ -312,6 +319,9 @@ impl Application<'_> {
             self.execute_with_input(args, time, confirm, cancelled, input)?
         };
         let handled = match command {
+            "audit-fingerprint" | "trash" | "search" | "cache" => {
+                super::v050_commands::render(output, args, &outcome.payload)?
+            }
             "pool" => super::pool_output::render(output, args, &outcome.payload)?,
             "jobs" => super::job_render::render(output, args, &outcome.payload)?,
             "health" | "collisions" | "bulk-create" | "import-from" => {

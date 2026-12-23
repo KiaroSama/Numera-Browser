@@ -12,7 +12,7 @@ use zip::{ZipWriter, write::SimpleFileOptions};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const APPROVED_ICON: &[u8] = include_bytes!("../../../desktop/src-tauri/icons/icon.ico");
-const README: &[u8] = b"Numera Browser headless server\n\nKeep both executables together and put their directory on PATH.\n\nStart the headless HTTP server (no GUI or WebView is needed):\n  numera-engine serve --host 127.0.0.1 --port 8787\n\nGet machine-readable output from a one-shot command:\n  numera-engine engines --json\n\nUse either command as an AI agent's stdio MCP server:\n  numera-engine mcp\n  numera-engine mcp --bridge http://127.0.0.1:8787 --token YOUR_API_TOKEN\n\nReplace YOUR_API_TOKEN with the running server's API token.\nDo not expose API or DevTools ports publicly. Browser cores are not included;\nconfigure a supported browser separately before launching a profile. Browser\nlaunch commands accept --headless. Run numera-engine --help for command syntax.\n";
+const README: &[u8] = b"Numera Browser headless server and agent CLI\n\nKeep both executables together and put their directory on PATH.\n\nStart the headless HTTP server (no GUI or WebView is needed):\n  Numera-Browser-cli serve --host 127.0.0.1 --port 8787\n\nGet machine-readable output from a one-shot command:\n  Numera-Browser-cli engines --json\n\nUse either command as an AI agent's stdio MCP server:\n  Numera-Browser-cli mcp\n  Numera-Browser-cli mcp --bridge http://127.0.0.1:8787 --token YOUR_API_TOKEN\n\nReplace YOUR_API_TOKEN with the running server's API token.\nDo not expose API or DevTools ports publicly. Browser cores are not included;\nconfigure a supported browser separately before launching a profile. Browser\nlaunch commands accept --headless. Run Numera-Browser-cli --help for command syntax.\n";
 
 #[derive(Clone, Copy)]
 struct Target {
@@ -40,12 +40,37 @@ impl Target {
         })
     }
 
-    fn names(self) -> [&'static str; 2] {
+    fn cli_name(self) -> &'static str {
         if self.windows {
-            ["numera-engine.exe", "numera-browser-runtime.exe"]
+            "Numera-Browser-cli.exe"
         } else {
-            ["numera-engine", "numera-browser-runtime"]
+            "Numera-Browser-cli"
         }
+    }
+
+    fn engine_name(self) -> &'static str {
+        if self.windows {
+            "numera-engine.exe"
+        } else {
+            "numera-engine"
+        }
+    }
+
+    fn runtime_name(self) -> &'static str {
+        if self.windows {
+            "numera-browser-runtime.exe"
+        } else {
+            "numera-browser-runtime"
+        }
+    }
+
+    fn primary_in(self, dir: &Path) -> Option<&'static str> {
+        let cli = self.cli_name();
+        if dir.join(cli).is_file() {
+            return Some(cli);
+        }
+        let engine = self.engine_name();
+        dir.join(engine).is_file().then_some(engine)
     }
 }
 
@@ -94,23 +119,31 @@ pub fn package(root: &Path, args: impl Iterator<Item = OsString>) -> Result<()> 
         return Err("invalid package version".into());
     }
     let output = PathBuf::from(take(&mut flags, "--out")?);
+    let runtime = target.runtime_name();
     let binaries = if let Some(directory) = flags.remove("--bin-dir") {
         PathBuf::from(directory)
     } else {
         [root.join("bin"), root.join("engine-rust/target/release")]
             .into_iter()
-            .find(|dir| target.names().iter().all(|name| dir.join(name).is_file()))
-            .ok_or("engine and runtime binaries not found in bin/ or engine-rust/target/release; pass --bin-dir")?
+            .find(|dir| dir.join(runtime).is_file() && target.primary_in(dir).is_some())
+            .ok_or("CLI/engine and runtime binaries not found in bin/ or engine-rust/target/release; pass --bin-dir")?
     };
     if !flags.is_empty() {
         return Err("unexpected cli-package flag".into());
     }
-    let [engine, runtime] = target.names();
-    let engine_bytes = read_binary(&binaries.join(engine), target)?;
+    let primary = target.primary_in(&binaries).ok_or_else(|| {
+        format!(
+            "neither {} nor {} found in {}",
+            target.cli_name(),
+            target.engine_name(),
+            binaries.display()
+        )
+    })?;
+    let primary_bytes = read_binary(&binaries.join(primary), target)?;
     let runtime_bytes = read_binary(&binaries.join(runtime), target)?;
     let license = fs::read(root.join("LICENSE"))?;
     let entries = [
-        (engine, engine_bytes.as_slice()),
+        (primary, primary_bytes.as_slice()),
         (runtime, runtime_bytes.as_slice()),
         ("LICENSE", license.as_slice()),
         ("README-CLI.txt", README),
@@ -152,10 +185,15 @@ fn write_archive<W: io::Write + io::Seek>(
         Ok(zip.finish()?)
     } else {
         let mut tar = tar::Builder::new(GzEncoder::new(writer, Compression::default()));
-        for (index, (name, bytes)) in entries.iter().enumerate() {
+        for (name, bytes) in entries {
             let mut header = tar::Header::new_gnu();
             header.set_size(bytes.len() as u64);
-            header.set_mode(if index < 2 { 0o755 } else { 0o644 });
+            let mode = if matches!(*name, "LICENSE" | "README-CLI.txt") {
+                0o644
+            } else {
+                0o755
+            };
+            header.set_mode(mode);
             tar.append_data(&mut header, name, *bytes)?;
         }
         Ok(tar.into_inner()?.finish()?)
@@ -409,24 +447,49 @@ mod tests {
     }
 
     #[test]
+    fn prefers_dedicated_cli_and_falls_back_to_engine() -> Result<()> {
+        let base = std::env::temp_dir().join(format!("numera-cli-select-{}", std::process::id()));
+        if base.exists() {
+            fs::remove_dir_all(&base)?;
+        }
+        fs::create_dir_all(&base)?;
+        for name in ["linux-x64", "windows-x64"] {
+            let target = Target::parse(&name.into())?;
+            let dir = base.join(name);
+            fs::create_dir_all(&dir)?;
+            assert_eq!(target.primary_in(&dir), None);
+            fs::write(dir.join(target.engine_name()), b"engine")?;
+            assert_eq!(target.primary_in(&dir), Some(target.engine_name()));
+            fs::write(dir.join(target.cli_name()), b"cli")?;
+            assert_eq!(target.primary_in(&dir), Some(target.cli_name()));
+        }
+        fs::remove_dir_all(&base)?;
+        Ok(())
+    }
+
+    #[test]
     fn archives_contain_only_the_four_allowed_files() -> Result<()> {
+        let readme = std::str::from_utf8(README)?;
+        assert!(readme.contains("Numera-Browser-cli serve"));
+        assert!(readme.contains("Numera-Browser-cli mcp\n"));
+        assert!(readme.contains("Numera-Browser-cli mcp --bridge"));
         for windows in [false, true] {
             let names = if windows {
                 [
-                    "numera-engine.exe",
+                    "Numera-Browser-cli.exe",
                     "numera-browser-runtime.exe",
                     "LICENSE",
                     "README-CLI.txt",
                 ]
             } else {
                 [
-                    "numera-engine",
+                    "Numera-Browser-cli",
                     "numera-browser-runtime",
                     "LICENSE",
                     "README-CLI.txt",
                 ]
             };
-            let contents = [b"engine".as_slice(), b"runtime", b"license", README];
+            let contents = [b"cli".as_slice(), b"runtime", b"license", README];
             let entries = names.into_iter().zip(contents).collect::<Vec<_>>();
             let data = write_archive(Cursor::new(Vec::new()), windows, &entries)?.into_inner();
             if windows {

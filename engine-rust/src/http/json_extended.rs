@@ -3,6 +3,11 @@
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
+fn number_from_token(token: &str) -> serde_json::Number {
+    serde_json::from_value(serde_json::json!({ "$serde_json::private::Number": token }))
+        .unwrap_or_else(|_| serde_json::Number::from(0))
+}
+
 fn strings(value: &Value, seen: &mut HashSet<String>) {
     match value {
         Value::String(value) => {
@@ -26,9 +31,7 @@ fn restore(value: &mut Value, markers: &HashMap<String, &str>) {
     match value {
         Value::String(text) => {
             if let Some(number) = markers.get(text) {
-                *value = Value::Number(serde_json::Number::from_string_unchecked(
-                    (*number).to_owned(),
-                ));
+                *value = Value::Number(number_from_token(number));
             }
         }
         Value::Array(values) => {

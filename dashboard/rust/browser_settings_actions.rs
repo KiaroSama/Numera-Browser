@@ -85,6 +85,55 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             result?;
         }
         "update-check" => run_update("check", "").await?,
+        "cache-refresh" => {
+            if !a.live() || a.cache_busy {
+                return Ok(true);
+            }
+            change(|a| {
+                a.cache_busy = true;
+                a.cache_error.clear();
+            });
+            draw();
+            let res = request("GET", "/api/storage/caches", None).await;
+            change(|a| {
+                a.cache_busy = false;
+                match &res {
+                    Ok(val) => a.cache_inventory = val.clone(),
+                    Err(err) => a.cache_error = err.message.clone(),
+                }
+            });
+            res?;
+        }
+        "cache-clean" => {
+            if !a.live() || a.cache_busy {
+                return Ok(true);
+            }
+            change(|a| {
+                a.cache_busy = true;
+                a.cache_error.clear();
+            });
+            draw();
+            let res = request("POST", "/api/storage/caches/clean", Some(json!({}))).await;
+            let refreshed = request("GET", "/api/storage/caches", None).await;
+            change(|a| {
+                a.cache_busy = false;
+                if let Ok(val) = &refreshed {
+                    a.cache_inventory = val.clone();
+                }
+                match &res {
+                    Ok(val) => a.say(
+                        format!(
+                            "Removed {} stale item(s), freed {}.",
+                            number(val, "removed_items"),
+                            s(val, "formatted_freed")
+                        ),
+                        false,
+                    ),
+                    Err(err) => a.cache_error = err.message.clone(),
+                }
+            });
+            res?;
+        }
         "update-cancel" => run_update("cancel", s(&a.update["offer"], "id")).await?,
         "update-review" => {
             if a.update["offer"].is_object() {
@@ -116,18 +165,31 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             a.modal = "commands".into();
             a.command.clear();
             a.command_index = 0;
+            a.search_results = None;
+            a.search_query_sent.clear();
         }),
         "command" => {
             if let Some((_, action, id)) =
                 a.commands().get(id.parse::<usize>().unwrap_or(0)).cloned()
             {
-                change(|a| a.modal.clear());
-                Box::pin(handle(&action, &id)).await?;
+                change(|a| {
+                    a.modal.clear();
+                    a.search_results = None;
+                    a.search_query_sent.clear();
+                });
+                if action != "command-remote" {
+                    Box::pin(handle(&action, &id)).await?;
+                }
             }
         }
         "close-modal" => {
             if !a.busy {
-                change(|a| a.modal.clear());
+                change(|a| {
+                    a.modal.clear();
+                    a.search_results = None;
+                    a.search_query_sent.clear();
+                });
+                restore_last_focus();
             }
         }
         "clear-message" => change(|a| {

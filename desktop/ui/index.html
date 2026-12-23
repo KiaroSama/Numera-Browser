@@ -5,31 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Numera Browser</title>
 <style>
-  /* ShardX dark tokens (see .ai/UI_THEME.md). Dark only: this page is on
-     screen for a second or two before the real dashboard takes over. */
+  /* Precision Command-Center dark splash tokens aligned with dashboard/assets/app.css */
   :root { color-scheme: dark; }
   html, body { height: 100%; margin: 0; }
   body {
-    background: #0a0c11; color: #ecedf3;
-    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Arial, sans-serif;
+    background: #11141b; color: #f1f3f8;
+    font: 14px/1.5 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     display: flex; align-items: center; justify-content: center;
     -webkit-user-select: none; user-select: none;
   }
-  .box { text-align: center; max-width: 34rem; padding: 2rem; }
-  .mark {
-    font-size: 2.6rem; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 1.4rem;
-    color: #ecedf3;
+  .box {
+    text-align: center; max-width: 34rem; padding: 2rem;
+    background: #0d0f14; border: 1px solid #262c3a; border-radius: 12px;
   }
-  .bar { width: min(13rem, 100%); height: 3px; margin: 0 auto 1.1rem; border-radius: 999px; background: #232734; overflow: hidden; }
+  .mark {
+    font-size: 2.2rem; font-weight: 650; letter-spacing: -0.025em; margin: 0 0 1.25rem;
+    color: #f1f3f8;
+  }
+  .bar { width: min(13rem, 100%); height: 3px; margin: 0 auto 1rem; border-radius: 999px; background: #262c3a; overflow: hidden; }
   .bar i { display: block; width: 40%; height: 100%; border-radius: 999px;
-           background: #a78bfa; animation: slide 1.1s ease-in-out infinite; }
+           background: #8b7cff; animation: slide 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
   @keyframes slide { 0% { transform: translateX(-110%) } 100% { transform: translateX(360%) } }
   @media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100% } }
-  #msg { color: #a6acbc; margin: 0; }
+  #msg { color: #a9b1c3; margin: 0; }
   #err { display: none; margin: 1.2rem 0 0; padding: 0.9rem 1rem; text-align: left;
-         background: #181c26; border: 1px solid #3b4256; border-left: 3px solid #fb7185;
-         border-radius: 8px; color: #ecedf3; white-space: pre-wrap;
-         font: 12px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace;
+         background: #171b24; border: 1px solid #343c4e; border-left: 3px solid #ff6b7a;
+         border-radius: 8px; color: #f1f3f8; white-space: pre-wrap;
+         font: 12px/1.6 "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
          -webkit-user-select: text; user-select: text; }
   body.failed .bar { display: none; }
 </style>
@@ -47,6 +49,7 @@
       document.body.classList.add('failed');
       document.getElementById('msg').textContent = 'The Numera engine did not start.';
       var e = document.getElementById('err');
+      e.setAttribute('role', 'alert');
       e.textContent = text;
       e.style.display = 'block';
     };

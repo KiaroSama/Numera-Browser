@@ -57,6 +57,8 @@ fn build() -> Result<(), String> {
         fs::copy(root.join("public").join(name), out.join(name)).map_err(|e| e.to_string())?;
     }
     fs::copy(root.join("assets/app.css"), out.join("assets/app.css")).map_err(|e| e.to_string())?;
+    fs::copy(root.join("assets/v050.css"), out.join("assets/v050.css"))
+        .map_err(|e| e.to_string())?;
     let source = fs::read_to_string(root.join("index.html")).map_err(|e| e.to_string())?;
     fs::write(out.join("index.html"), source).map_err(|e| e.to_string())?;
     let source_sha = env::var("GITHUB_SHA")

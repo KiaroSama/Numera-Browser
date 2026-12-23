@@ -1,0 +1,564 @@
+/* Precision Command-Center v0.50.0 components, accessibility, and responsive rules */
+
+/* Skip link */
+.ps-skip-link {
+  position: fixed;
+  top: -100px;
+  left: var(--sp-3);
+  z-index: 2000;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--accent-strong);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: top var(--dur-fast) var(--ease);
+}
+.ps-skip-link:focus,
+.ps-skip-link:focus-visible {
+  top: var(--sp-3);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Tabular numerals across metrics, scores, timestamps, and addresses */
+.ps-stat-val,
+.ps-count,
+.ps-hchip-val,
+.ps-mono,
+.ps-audit-score,
+.ps-audit-num,
+.ps-tab-n,
+.ps-foot-ver {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Single disciplined radius & easing override on core controls */
+.ps-btn,
+.ps-iconbtn,
+.ps-navitem,
+.ps-folder,
+.ps-in,
+.ps-actions button {
+  border-radius: var(--radius);
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease);
+}
+.ps-eng-card,
+.ps-fold-card,
+.ps-set-card,
+.ps-help-card,
+.ps-modal,
+.ps-cmd {
+  border-radius: var(--radius-lg);
+}
+
+/* Command bar trigger in elevated header */
+.ps-stats {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-panel);
+  border-bottom: 1px solid var(--border-subtle);
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-6);
+}
+.ps-cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 34px;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font: 500 12.5px/1 inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.ps-cmd-trigger:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+.ps-cmd-trigger .ps-kbd {
+  margin-left: var(--sp-1);
+  color: var(--text-tertiary);
+  background: var(--surface-panel);
+}
+.ps-top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.ps-topbar-spacer {
+  flex: 1 1 auto;
+  min-width: var(--sp-2);
+}
+
+/* Profiles view header & Active / Trash tabs */
+.ps-profiles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-6) 0;
+}
+.ps-profiles-head .ps-view-title {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.ps-view-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--surface-panel);
+}
+.ps-view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: var(--sp-1) var(--sp-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 500 12.5px/1.2 inherit;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.ps-view-tab:hover {
+  color: var(--text-primary);
+  background: var(--surface-raised);
+}
+.ps-view-tab.active {
+  color: var(--text-primary);
+  background: var(--violetDim);
+}
+.ps-view-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font: 600 10.5px/1 "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-page);
+  color: var(--text-secondary);
+}
+.ps-view-tab.active .ps-view-tab-count {
+  background: var(--accent-strong);
+  color: #ffffff;
+}
+
+/* Status indicator with accessible non-color dot + text */
+.ps-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.ps-status-chip.running {
+  color: var(--state-ok);
+}
+
+/* Inline Audit score pills (good / warn / risk) */
+.ps-audit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+  font: 600 11.5px/1.2 "Inter", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.ps-audit-pill:hover {
+  border-color: var(--border-strong);
+}
+.ps-audit-pill.good {
+  color: var(--state-ok);
+  background: var(--mintDim);
+  border-color: color-mix(in srgb, var(--state-ok) 32%, transparent);
+}
+.ps-audit-pill.warn {
+  color: var(--state-warn);
+  background: var(--amberDim);
+  border-color: color-mix(in srgb, var(--state-warn) 35%, transparent);
+}
+.ps-audit-pill.risk {
+  color: var(--state-error);
+  background: var(--redDim);
+  border-color: color-mix(in srgb, var(--state-error) 35%, transparent);
+}
+.ps-audit-num {
+  font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+}
+
+/* Audit drawer */
+.ps-audit-drawer {
+  width: min(520px, 100vw);
+  max-width: 100vw;
+  height: 100%;
+  background: var(--surface-panel);
+  border-left: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  animation: slidein var(--dur) var(--ease);
+}
+.ps-audit-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-page);
+}
+.ps-audit-score {
+  font: 700 32px/1 "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  letter-spacing: -0.02em;
+}
+.ps-audit-score.good { color: var(--state-ok); }
+.ps-audit-score.warn { color: var(--state-warn); }
+.ps-audit-score.risk { color: var(--state-error); }
+.ps-audit-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ps-audit-meta small {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+.ps-audit-findings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  overflow-y: auto;
+  flex: 1;
+}
+.ps-finding {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+  background: var(--surface-page);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.ps-finding.error { border-left: 3px solid var(--state-error); }
+.ps-finding.warn { border-left: 3px solid var(--state-warn); }
+.ps-finding.info { border-left: 3px solid var(--accent); }
+.ps-finding-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ps-finding-sev {
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+}
+.ps-finding.error .ps-finding-sev { color: var(--state-error); background: var(--redDim); }
+.ps-finding.warn .ps-finding-sev { color: var(--state-warn); background: var(--amberDim); }
+.ps-finding.info .ps-finding-sev { color: var(--lilac); background: var(--violetDim); }
+.ps-finding p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.ps-finding .ps-finding-fix {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* Trash tab */
+.ps-trash-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-6);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+.ps-trash-actions {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.ps-trash-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+}
+
+/* Scrapling 0.5.4 capability chips */
+.ps-cap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 var(--sp-3);
+}
+.ps-cap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+  font: 500 11px/1.2 "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  color: var(--text-secondary);
+}
+.ps-cap-chip.on {
+  color: var(--state-ok);
+  background: var(--mintDim);
+  border-color: color-mix(in srgb, var(--state-ok) 32%, transparent);
+}
+.ps-cap-chip.off {
+  color: var(--text-tertiary);
+}
+
+/* Enhanced Command Palette */
+.ps-cmd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-page);
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+.ps-cmd-item {
+  justify-content: space-between;
+  min-height: 36px;
+}
+.ps-cmd-kind {
+  font: 500 10px/1 "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+}
+
+/* Alert banner */
+.ps-alert-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-3) var(--sp-6);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--state-error) 40%, transparent);
+  border-left: 3px solid var(--state-error);
+  border-radius: var(--radius);
+  background: var(--redDim);
+  color: var(--text-primary);
+  font-size: 12.5px;
+}
+
+/* Responsive layout across 390px / 768px / 1024px / 1440px and 200% zoom */
+html,
+body,
+.ps-root,
+.ps-shell,
+.ps-main {
+  max-width: 100%;
+  overflow-x: clip;
+}
+.ps-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 0 var(--sp-6) var(--sp-6);
+}
+.ps-toolbar {
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-6);
+}
+.ps-search {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.ps-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ps-table th,
+.ps-table td {
+  min-width: 0;
+}
+.ps-actions button {
+  min-width: 28px;
+  min-height: 28px;
+}
+.ps-navitem {
+  min-height: 32px;
+}
+
+@media (max-width: 1024px) {
+  .ps-side {
+    width: 210px;
+  }
+  .ps-stats {
+    padding: var(--sp-3) var(--sp-4);
+    gap: var(--sp-3);
+  }
+  .ps-profiles-head,
+  .ps-toolbar,
+  .ps-trash-bar,
+  .ps-scroll {
+    padding-left: var(--sp-4);
+    padding-right: var(--sp-4);
+  }
+}
+
+@media (max-width: 768px) {
+  .ps-shell {
+    flex-direction: column;
+  }
+  .ps-side {
+    position: static;
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: var(--sp-3);
+  }
+  .ps-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+  }
+  .ps-navitem {
+    min-height: 44px;
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .ps-folders {
+    display: none;
+  }
+  .ps-side-foot {
+    margin-top: var(--sp-2);
+    padding: var(--sp-2) var(--sp-1) 0;
+  }
+  .ps-stats {
+    position: static;
+    padding: var(--sp-3);
+    gap: var(--sp-2);
+  }
+  .ps-stat {
+    min-width: 0;
+  }
+  .ps-top-actions {
+    width: 100%;
+  }
+  .ps-top-actions .ps-btn,
+  .ps-top-actions .ps-cmd-trigger,
+  .ps-top-actions .ps-iconbtn,
+  .ps-actions button,
+  .ps-view-tab,
+  .ps-tag.clickable,
+  .ps-folders-manage,
+  .ps-toast button,
+  .ps-check-hit,
+  .ps-audit-pill {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .ps-profiles-head,
+  .ps-toolbar,
+  .ps-trash-bar,
+  .ps-scroll,
+  .ps-alert-banner {
+    padding-left: var(--sp-3);
+    padding-right: var(--sp-3);
+  }
+  .ps-alert-banner {
+    margin-left: var(--sp-3);
+    margin-right: var(--sp-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .ps-cmd-trigger span.ps-cmd-label {
+    display: none;
+  }
+  .ps-brand {
+    padding-bottom: var(--sp-2);
+  }
+  .ps-donate-table thead {
+    display: none;
+  }
+  .ps-donate-table tr,
+  .ps-donate-table th,
+  .ps-donate-table td {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  .ps-donate-table tr {
+    padding: var(--sp-2) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
+@media (pointer: coarse) {
+  .ps-view-tab,
+  .ps-tag.clickable,
+  .ps-folders-manage,
+  .ps-toast button,
+  .ps-check-hit,
+  .ps-actions button,
+  .ps-audit-pill {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Honor reduced motion on v0.50.0 components */
+@media (prefers-reduced-motion: reduce) {
+  .ps-skip-link,
+  .ps-audit-drawer,
+  .ps-cmd-trigger,
+  .ps-view-tab,
+  .ps-audit-pill {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

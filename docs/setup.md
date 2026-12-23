@@ -12,7 +12,7 @@ Select a completed [GitHub Release](https://github.com/KiaroSama/Numera-Browser/
 2. Choose the signed MSI for your CPU. From the download directory in PowerShell 7, substitute the filename as needed:
 
    ```powershell
-   $msi = Get-Item -LiteralPath '.\numera-browser-0.40.0-windows-x64.msi'
+   $msi = Get-Item -LiteralPath '.\numera-browser-0.50.0-windows-x64.msi'
    Get-AuthenticodeSignature -LiteralPath $msi.FullName
    msiexec.exe /i $msi.FullName
    ```
@@ -25,10 +25,10 @@ Select a completed [GitHub Release](https://github.com/KiaroSama/Numera-Browser/
 Linux desktop packages need WebKitGTK 4.1, GTK 3 and the installed browser's system libraries. Check your distribution's package names and version support.
 
 ```bash
-sudo apt install ./numera-browser-0.40.0-linux-x64.deb
+sudo apt install ./numera-browser-0.50.0-linux-x64.deb
 # Or, for AppImage:
-chmod +x ./numera-browser-0.40.0-linux-x64.AppImage
-./numera-browser-0.40.0-linux-x64.AppImage
+chmod +x ./numera-browser-0.50.0-linux-x64.AppImage
+./numera-browser-0.50.0-linux-x64.AppImage
 ```
 
 ### Portable desktop
@@ -46,17 +46,17 @@ Full x64 desktop packages bundle the reviewed Playwright, Patchright and Camoufo
 3. Launch it from **Profiles**. Close or stop the session before editing resources that require exclusive profile ownership.
 4. Open **Settings → Software updates** to check, review a target, approve its download and separately approve installation/restart. See [update safety](updates.md).
 
-`playwright` is the initial default. Choosing an engine while creating a profile or changing its engine can update the default. A notes edit leaves it alone. Use Settings or `numera-engine default-engine` to set it deliberately.
+`playwright` is the initial default. Choosing an engine while creating a profile or changing its engine can update the default. A notes edit leaves it alone. Use Settings or `Numera-Browser-cli default-engine` to set it deliberately.
 
 On Windows, the native titlebar follows the light or dark theme you pick in the desktop dashboard. In a standalone browser, the toggle changes the page only.
 
 ### Optional Scrapling extraction
 
-Open **Engines > Scrapling** to check runtime versions and manage Scrapling updates separately from application updates. This optional Python worker requires Python 3.11 or later for installation. To use Scrapling 0.5.2, choose a running profile, select **Refresh pages**, and pick an authorized page. Check the origin, then enter a CSS selector. Leave the picker on **Auto** only when one eligible page matches. CDP attach supports Playwright, Patchright and CloakBrowser; use owned-page HTML with Camoufox. Use **Workflows** to review or export retained results. **Help** contains project links and the **Donate** section.
+Open **Engines > Scrapling** to check runtime versions and manage Scrapling updates separately from application updates. This optional Python worker requires Python 3.11 or later for installation. To use Scrapling 0.5.4 (which uses `msgspec` instead of `orjson`), choose a running profile, select **Refresh pages**, and pick an authorized page. Check the origin, then enter a CSS selector. Optional **Pierce open Shadow DOM** and **Wait for full load** toggles mirror the CLI and MCP flags. Leave the picker on **Auto** only when one eligible page matches. CDP attach supports Playwright, Patchright and CloakBrowser; use owned-page HTML with Camoufox. Use **Workflows** to review or export retained results. **Help** contains project links and the **Donate** section.
 
 ### Data and backups
 
-The portable shell resolves data beside its installation when writable, with explicit configuration taking precedence. **Settings → Storage** shows the actual root: use that location, not a guessed folder. Preserve the entire data root for a full backup; profile exports contain configuration, not necessarily browser sessions. `numera-engine backup`/`restore` handle an individual profile and its session.
+The portable shell resolves data beside its installation when writable, with explicit configuration taking precedence. **Settings → Storage** shows the actual root, and **Settings → Storage & stale caches** lets you scan reclaimable disposable bytes and clean old staging, unused parser generations, temp files and rotated logs without touching profiles, cookies, vault secrets or Trash. Back up the data root rather than guessing a folder. Preserve the entire data root for a full backup; profile exports contain configuration, not necessarily browser sessions. `numera-engine backup`/`restore` handle an individual profile and its session.
 
 Stop owned sessions before copying live browser storage. Protect backups like credentials: cookies, proxy credentials and API-token records can grant access. Do not put them into Git, release artifacts or public support attachments. Updates preserve mutable data and external browser overrides; application rollback is not a guarantee that a newer browser's database can be opened by an older browser.
 
@@ -146,15 +146,19 @@ API prompts for a token rather than exposing live data as a demo.
 
 ### CLI examples
 
-The extracted server bundle exposes `numera-engine` directly; the desktop bundle
-keeps it under `engine/`. Add `.exe` on Windows. From source, append these arguments
-to the Cargo `numera-engine` invocation shown above.
+The extracted CLI-only bundle ships `Numera-Browser-cli` directly; the desktop bundle
+keeps it under `engine/` alongside `numera-engine`. Add `.exe` on Windows. From source,
+append these arguments to the Cargo `Numera-Browser-cli` invocation shown above.
 
 ```sh
-numera-engine create qa-profile --os windows --locale en-US --engine playwright
-numera-engine list --json
-numera-engine launch qa-profile
-numera-engine --help
+Numera-Browser-cli create qa-profile --os windows --locale en-US --engine playwright
+Numera-Browser-cli list --json
+Numera-Browser-cli audit-fingerprint qa-profile --json
+Numera-Browser-cli search qa --json
+Numera-Browser-cli cache status --json
+Numera-Browser-cli delete qa-profile --trash --json
+Numera-Browser-cli launch qa-profile
+Numera-Browser-cli --help
 ```
 
 The [CLI and MCP guide](agents.md) describes JSON automation. Profile consistency
@@ -170,20 +174,20 @@ compatible vendor resources separately if you need to launch browsers.
 PowerShell 7:
 
 ```powershell
-Expand-Archive -LiteralPath '.\numera-browser-cli-0.40.0-windows-x64.zip' -DestinationPath '.\numera-cli'
+Expand-Archive -LiteralPath '.\numera-browser-cli-0.50.0-windows-x64.zip' -DestinationPath '.\numera-cli'
 Set-Location -LiteralPath '.\numera-cli'
-.\numera-engine.exe --help
-.\numera-engine.exe --data-dir .\numera-data serve --host 127.0.0.1 --port 8787
+.\Numera-Browser-cli.exe --help
+.\Numera-Browser-cli.exe --data-dir .\numera-data serve --host 127.0.0.1 --port 8787
 ```
 
 Bash:
 
 ```bash
 mkdir -p ./numera-cli
-tar -xzf ./numera-browser-cli-0.40.0-linux-x64.tar.gz -C ./numera-cli
+tar -xzf ./numera-browser-cli-0.50.0-linux-x64.tar.gz -C ./numera-cli
 cd ./numera-cli
-./numera-engine --help
-./numera-engine --data-dir ./numera-data serve --host 127.0.0.1 --port 8787
+./Numera-Browser-cli --help
+./Numera-Browser-cli --data-dir ./numera-data serve --host 127.0.0.1 --port 8787
 ```
 
 In a second terminal, check <http://127.0.0.1:8787/api/ready>. If the port is
@@ -239,7 +243,7 @@ The native engine writes UTF-8 run logs under the actual data root's `logs/`. Ch
 | Symptom | Check |
 |---|---|
 | Demo mode | Start the API, verify its port, then reload. |
-| `numera-engine` not found | Use the full extracted binary path or the Cargo invocation above. |
+| `Numera-Browser-cli` or `numera-engine` not found | Use the full extracted binary path or the Cargo invocation above. |
 | Browser executable missing | Explicitly provision the selected SDK's matching browser, or use a complete portable bundle. |
 | Update unavailable | Check the signed portable identity, supported platform, network, permissions and current update status. Do not bypass signature checks. |
 | Busy/deferred update | Finish active sessions/jobs and review again; uncertain ownership must not be force-cleared. |

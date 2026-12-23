@@ -562,6 +562,38 @@ pub(super) async fn save_extensions(paths: Vec<String>) -> Result<(), ApiError> 
     }
     Ok(())
 }
+pub(super) async fn load_trash() {
+    change(|a| a.trash_loading = true);
+    match request("GET", "/api/profiles/trash", None).await {
+        Ok(value) => {
+            let items = if value.is_array() {
+                list(&value)
+            } else if value["profiles"].is_array() {
+                list(&value["profiles"])
+            } else if value["items"].is_array() {
+                list(&value["items"])
+            } else {
+                vec![]
+            };
+            if alive() {
+                change(|a| {
+                    a.trash = items;
+                    a.trash_loading = false;
+                    a.trash_error.clear();
+                });
+            }
+        }
+        Err(err) => {
+            if alive() {
+                change(|a| {
+                    a.trash_loading = false;
+                    a.trash_error = err.message;
+                });
+            }
+        }
+    }
+}
+
 pub(super) async fn execute_confirmation() -> Result<(), ApiError> {
     let a = snapshot();
     if a.busy {
@@ -574,7 +606,9 @@ pub(super) async fn execute_confirmation() -> Result<(), ApiError> {
 "release-apply"=>{release::apply_release(&a,ids.first().map_or("",String::as_str)).await?;},
 "identity-regenerate"=>{if let Some(id)=ids.first(){parity::identity(&a,id,true).await?;}},
 "scrapling-apply"=>{parity::apply_scrapling().await?;},
-"delete-profiles"=>{if a.live(){let r=request("POST","/api/profiles/delete",Some(json!({"ids":ids}))).await?;let removed=list(&r["removed"]).len();let missing=list(&r["missing"]).len();let failed=list(&r["failed"]);change(|a|a.say(format!("Deleted {removed} profile(s). {} no longer existed. {} could not be deleted. {}",missing,failed.len(),failed.first().map(|f|s(f,"error")).unwrap_or("")),!failed.is_empty()||missing>0));let _=refresh().await;}else{change(|a|{a.profiles.retain(|p|!ids.contains(&s(p,"id").to_owned()));a.say(format!("Deleted {} profiles.",ids.len()),false);});}change(|a|a.selected.clear());},
+"delete-profiles"=>{if a.live(){if ids.len()==1{let id=&ids[0];let path=crate::release_controls::profile_path(id,"?permanent=false").ok_or_else(||fail("Invalid profile ID."))?;request("DELETE",&path,None).await?;change(|a|a.say("Moved profile to Trash.",false));let _=refresh().await;load_trash().await;}else{let r=request("POST","/api/profiles/delete",Some(json!({"ids":ids}))).await?;let removed=list(&r["removed"]).len();let missing=list(&r["missing"]).len();let failed=list(&r["failed"]);change(|a|a.say(format!("Deleted {removed} profile(s). {} no longer existed. {} could not be deleted. {}",missing,failed.len(),failed.first().map(|f|s(f,"error")).unwrap_or("")),!failed.is_empty()||missing>0));let _=refresh().await;}}else{change(|a|{let mut moved=vec![];a.profiles.retain(|p|{if ids.contains(&s(p,"id").to_owned()){moved.push(json!({"profile_id":s(p,"id"),"name":text(&p["name"]),"deleted_at":"just now","has_vault_secret":false,"profile":p}));false}else{true}});a.trash.extend(moved);a.say(if ids.len()==1{"Moved profile to Trash.".into()}else{format!("Moved {} profiles to Trash.",ids.len())},false);});}change(|a|a.selected.clear());},
+"purge-profile"=>{if let Some(id)=ids.first(){if a.live(){let suffix=format!("/{id}");let valid=crate::release_controls::profile_path(id,"").is_some();if !valid{return Err(fail("Invalid profile ID."));}let path=format!("/api/profiles/trash{suffix}");request("DELETE",&path,None).await?;change(|a|a.say("Profile deleted permanently.",false));load_trash().await;}else{change(|a|{a.trash.retain(|t|s(t,"profile_id")!=id&&s(t,"id")!=id);a.say("Profile deleted permanently.",false);});}}},
+"empty-trash"=>{if a.live(){request("POST","/api/profiles/trash/empty",None).await?;change(|a|a.say("Trash emptied.",false));load_trash().await;}else{change(|a|{a.trash.clear();a.say("Trash emptied.",false);});}},
 "delete-folder"=>{let name=ids.first().map(String::as_str).unwrap_or("");if a.live(){let cfg=request("POST","/api/folders/delete",Some(json!({"name":name}))).await?;change(|a|a.config=cfg);refresh().await?;}else{change(|a|{a.config["folders"]=json!(a.folders().into_iter().filter(|f|f!=name).collect::<Vec<_>>());for p in &mut a.profiles{if s(p,"folder")==name{p["folder"]=json!("Unfiled");}}});}change(|a|{if a.folder==name{a.folder="All profiles".into();}});},"delete-proxies"=>{let r=request("POST","/api/proxies/delete",Some(json!({"ids":ids}))).await?;change(|a|a.say(format!("Deleted {} proxies.",number(&r,"deleted")),false));load_view().await?;},"assign-proxies"=>{let r=request("POST","/api/proxies/assign",Some(json!({}))).await?;change(|a|a.say(format!("Assigned proxies to {} profile(s).",number(&r,"assigned")),false));refresh().await?;load_view().await?;},"revoke-token"=>{if let Some(id)=ids.first(){request("DELETE",&format!("/api/tokens/{id}"),None).await?;change(|a|a.say("Revoked.",false));load_view().await?;}},_=>{}}Ok::<_,ApiError>(())}.await;
     change(|a| {
         a.busy = false;
