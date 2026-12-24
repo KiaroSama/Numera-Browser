@@ -283,7 +283,7 @@ jobs:
             browser-page-rust/target/browser-page-generated/compiled.js
           if-no-files-found: error
           retention-days: 7
-      - run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci counted-tests 10 build/xtask-unit.log -- cargo test --manifest-path tools/xtask/Cargo.toml --locked --bin numera-xtask -- --test-threads=2 --color=never
+      - run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci counted-tests 11 build/xtask-unit.log -- cargo test --manifest-path tools/xtask/Cargo.toml --locked --bin numera-xtask -- --test-threads=2 --color=never
       - run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 180 -- cargo test --manifest-path tools/xtask/Cargo.toml --locked --test dependency_update_regressions --test scrapling_workflow_regressions --test scrapling_live_acceptance_regressions -- --test-threads=2 --color=never
       - run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 180 -- cargo test --manifest-path tools/xtask/Cargo.toml --locked --test signing_inventory_regressions -- --test-threads=2 --color=never
       - run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci counted-tests 643 build/source-ci.log -- cargo test --manifest-path tools/xtask/Cargo.toml --locked --test source_ci -- --test-threads=2 --color=never
@@ -572,13 +572,18 @@ jobs:
           mkdir -p build pages-root/badges
           cargo build --manifest-path tools/xtask/Cargo.toml --locked
           # shellcheck disable=SC1090
-          source <(cargo llvm-cov show-env --export-prefix --manifest-path engine-rust/Cargo.toml)
+          source <(cargo llvm-cov show-env --sh --manifest-path engine-rust/Cargo.toml)
+          cov_target="${CARGO_TARGET_DIR:-$GITHUB_WORKSPACE/engine-rust/target}/debug"
+          export NUMERA_NATIVE_CANDIDATE="$cov_target/numera-engine"
+          export NUMERA_NATIVE_ENGINE="$cov_target/numera-engine"
+          export NUMERA_NATIVE_CLI="$cov_target/Numera-Browser-cli"
+          export NUMERA_BROWSER_RUNTIME="$cov_target/numera-browser-runtime"
           cargo llvm-cov clean --workspace --manifest-path engine-rust/Cargo.toml
           cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci native-phase build
           cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime
           cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1800 --idle 180 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci native-phase test
-          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test surface_parity --features "test-support native-product"
-          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test parity_inventory_contract --features "test-support native-product"
+          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test surface_parity --features native-product,native-browser,test-support
+          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test parity_inventory_contract --features native-product,native-browser,test-support
           cargo llvm-cov report --manifest-path engine-rust/Cargo.toml --json --output-path build/engine-cov.json
           python3 - <<'PY'
           import html, json, pathlib, sys
@@ -599,7 +604,7 @@ jobs:
           svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="126" height="20" role="img" aria-label="coverage: {html.escape(msg)}"><rect width="62" height="20" fill="#555"/><rect x="62" width="64" height="20" fill="{hex_color}"/><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="31" y="14">coverage</text><text x="94" y="14">{html.escape(msg)}</text></g></svg>'''
           pathlib.Path("pages-root/badges/coverage.svg").write_text(svg + "\n", encoding="utf-8")
           pathlib.Path("pages-root/index.html").write_text(f"<!doctype html><meta charset=utf-8><title>Numera Browser Coverage</title><p>coverage: {html.escape(msg)}</p><img src=badges/coverage.svg alt=coverage>", encoding="utf-8")
-          print(f"Measured Rust line coverage: {msg} (threshold: >85.00%)")
+          print(f"Measured Rust line coverage: {msg} ({totals['covered']}/{totals['count']} lines, threshold: >85.00%)")
           if not ok:
               files = sorted(
                   data["data"][0]["files"],
