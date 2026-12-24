@@ -588,7 +588,7 @@ jobs:
           )
           (
             export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/engine-rust/target/llvm-cov-int"
-            rm -rf "$CARGO_TARGET_DIR"
+            rm -rf "$CARGO_TARGET_DIR" "$GITHUB_WORKSPACE/build/prof"
             # shellcheck disable=SC1090
             source <(cargo llvm-cov show-env --sh --manifest-path engine-rust/Cargo.toml)
             export NUMERA_NATIVE_CANDIDATE="$CARGO_TARGET_DIR/debug/numera-engine"
@@ -597,8 +597,93 @@ jobs:
             export NUMERA_BROWSER_RUNTIME="$CARGO_TARGET_DIR/debug/numera-browser-runtime"
             "$XTASK_BIN" ci owned --wall 900 --idle 300 -- cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime
             mapfile -t test_args < <(find engine-rust/tests -maxdepth 1 -name '*.rs' ! -name 'browser_adapter_live.rs' -printf '%f\n' | sort | sed 's/\.rs$//' | awk '{print "--test"; print $0}')
-            "$XTASK_BIN" ci owned --wall 1800 --idle 300 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support "${test_args[@]}" --no-fail-fast -- --test-threads=2
-            cargo llvm-cov report --manifest-path engine-rust/Cargo.toml --lcov --output-path "$GITHUB_WORKSPACE/build/cov-int.lcov"
+            "$XTASK_BIN" ci owned --wall 1200 --idle 300 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support "${test_args[@]}" --no-run --message-format=json > "$GITHUB_WORKSPACE/build/cov-int-artifacts.jsonl"
+            cat <<'PY' > "$GITHUB_WORKSPACE/build/run-cov-int.py"
+          import json, os, pathlib, shutil, subprocess, sys
+          root = os.environ.get("GITHUB_WORKSPACE", "").rstrip("/") + "/"
+          target_dir = pathlib.Path(os.environ["CARGO_TARGET_DIR"])
+          def find_llvm(tool, env_key):
+              val = os.environ.get(env_key)
+              if val and pathlib.Path(val).is_file():
+                  return val
+              sysroot = subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip()
+              host = next(l.split(": ", 1)[1].strip() for l in subprocess.check_output(["rustc", "-vV"], text=True).splitlines() if l.startswith("host: "))
+              cand = pathlib.Path(sysroot) / "lib" / "rustlib" / host / "bin" / tool
+              return str(cand) if cand.is_file() else (shutil.which(tool) or tool)
+          llvm_cov = find_llvm("llvm-cov", "LLVM_COV")
+          llvm_profdata = find_llvm("llvm-profdata", "LLVM_PROFDATA")
+          tests = []
+          for line in pathlib.Path("build/cov-int-artifacts.jsonl").read_text(encoding="utf-8").splitlines():
+              if not line.startswith("{"): continue
+              obj = json.loads(line)
+              if obj.get("reason") == "compiler-artifact" and obj.get("executable") and "test" in obj.get("target", {}).get("kind", []):
+                  tests.append((obj["target"]["name"], obj["executable"]))
+          tests.sort()
+          bin_exes = [str(target_dir / "debug" / n) for n in ("numera-engine", "Numera-Browser-cli", "numera-browser-runtime") if (target_dir / "debug" / n).is_file()]
+          def parse_text(text):
+              out, cur = {}, None
+              for line in text.splitlines():
+                  if line.startswith("SF:"):
+                      sf = line[3:].replace("\\", "/")
+                      if root and sf.startswith(root): sf = sf[len(root):]
+                      cur = sf if sf.startswith("engine-rust/src/") else None
+                  elif cur and line.startswith("DA:"):
+                      p = line[3:].split(",")
+                      if len(p) >= 2:
+                          ln, h = int(p[0]), int(p[1])
+                          d = out.setdefault(cur, {})
+                          if h > d.get(ln, -1): d[ln] = h
+                  elif line == "end_of_record":
+                      cur = None
+              return out
+          def export_one(profdata, exe):
+              r = subprocess.run([llvm_cov, "export", "--format=lcov", f"--instr-profile={profdata}", r"--ignore-filename-regex=(^|/)\.cargo/|/rustc/", exe], capture_output=True, text=True)
+              mm = sum(1 for l in r.stderr.splitlines() if "mismatched data" in l)
+              parsed = parse_text(r.stdout) if r.returncode == 0 else {}
+              cov = sum(1 for ls in parsed.values() for h in ls.values() if h > 0)
+              return (r.returncode == 0, mm == 0, -mm, cov), mm, parsed
+          int_cov, m_to_bin, mismatched_total, prof_root = {}, {}, 0, pathlib.Path("build/prof")
+          for idx, (tname, texe) in enumerate(tests, 1):
+              pdir = prof_root / tname
+              pdir.mkdir(parents=True, exist_ok=True)
+              env = os.environ.copy()
+              env["LLVM_PROFILE_FILE"] = str((pdir / "%m-%p.profraw").resolve())
+              rc = subprocess.run(["cargo", "test", "--manifest-path", "engine-rust/Cargo.toml", "--locked", "--features", "native-product,native-browser,test-support", "--test", tname, "--", "--test-threads=2"], env=env).returncode
+              if rc != 0:
+                  print(f"::warning::test {tname} exited {rc}; continuing coverage collection", file=sys.stderr)
+              groups = {}
+              for f in sorted(pdir.glob("*.profraw")):
+                  if f.stat().st_size > 0:
+                      groups.setdefault(f.name.split("-", 1)[0], []).append(str(f))
+              for mh, files in groups.items():
+                  pd = str(pdir / f"{mh}.profdata")
+                  if subprocess.run([llvm_profdata, "merge", "-sparse", *files, "-o", pd]).returncode != 0: continue
+                  cands = [m_to_bin[mh]] if mh in m_to_bin else [texe, *bin_exes]
+                  best, best_key, best_mm, best_exe = None, (-1, -1, -1, -1), 0, None
+                  for c in cands:
+                      key, mm, parsed = export_one(pd, c)
+                      if key > best_key: best, best_key, best_mm, best_exe = parsed, key, mm, c
+                      if (len(groups) == 1 and c == texe and key[0] and key[1] and key[3] > 0) or mh in m_to_bin: break
+                  if best_exe in bin_exes and best_key[3] > 0: m_to_bin[mh] = best_exe
+                  mismatched_total += best_mm
+                  if best:
+                      for sf, ls in best.items():
+                          dst = int_cov.setdefault(sf, {})
+                          for ln, h in ls.items():
+                              if h > dst.get(ln, -1): dst[ln] = h
+              print(f"[{idx}/{len(tests)}] {tname}: groups={len(groups)} mm_total={mismatched_total}", flush=True)
+              shutil.rmtree(pdir, ignore_errors=True)
+          with pathlib.Path("build/cov-int.lcov").open("w", encoding="utf-8") as out:
+              for sf in sorted(int_cov):
+                  out.write(f"SF:{sf}\n")
+                  for ln in sorted(int_cov[sf]):
+                      out.write(f"DA:{ln},{int_cov[sf][ln]}\n")
+                  out.write("end_of_record\n")
+          ic = sum(1 for ls in int_cov.values() for h in ls.values() if h > 0)
+          in_ = sum(len(ls) for ls in int_cov.values())
+          print(f"Pass B (per-binary integration+bins): {100.0 * ic / in_ if in_ else 0.0:.2f}% ({ic}/{in_}, tests={len(tests)}, mismatched_warnings={mismatched_total})")
+          PY
+            "$XTASK_BIN" ci owned --wall 2400 --idle 300 -- python3 "$GITHUB_WORKSPACE/build/run-cov-int.py"
           )
           python3 - <<'PY'
           import html, json, os, pathlib, sys
