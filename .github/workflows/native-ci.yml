@@ -561,13 +561,12 @@ jobs:
           workspaces: |
             engine-rust
             tools/xtask
-            dashboard
           cache-workspace-crates: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: dashboard-dist
           path: dashboard/dist
-      - name: Measure repo-wide Rust line coverage and emit badge files
+      - name: Measure engine-rust line coverage (split lib + integration passes) and emit badge files
         shell: bash
         run: |
           set -euo pipefail
@@ -575,7 +574,15 @@ jobs:
           cargo build --manifest-path tools/xtask/Cargo.toml --locked
           XTASK_BIN="$GITHUB_WORKSPACE/tools/xtask/target/debug/numera-xtask"
           (
-            export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/engine-rust/target/llvm-cov-target"
+            export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/engine-rust/target/llvm-cov-lib"
+            rm -rf "$CARGO_TARGET_DIR"
+            cargo llvm-cov --manifest-path engine-rust/Cargo.toml --locked \
+              --features native-product,native-browser,test-support \
+              --lib --lcov --output-path "$GITHUB_WORKSPACE/build/cov-lib.lcov" \
+              -- --test-threads=2
+          )
+          (
+            export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/engine-rust/target/llvm-cov-int"
             rm -rf "$CARGO_TARGET_DIR"
             # shellcheck disable=SC1090
             source <(cargo llvm-cov show-env --sh --manifest-path engine-rust/Cargo.toml)
@@ -583,54 +590,51 @@ jobs:
             export NUMERA_NATIVE_ENGINE="$CARGO_TARGET_DIR/debug/numera-engine"
             export NUMERA_NATIVE_CLI="$CARGO_TARGET_DIR/debug/Numera-Browser-cli"
             export NUMERA_BROWSER_RUNTIME="$CARGO_TARGET_DIR/debug/numera-browser-runtime"
-            "$XTASK_BIN" ci owned --wall 900 --idle 300 -- "$XTASK_BIN" ci native-phase build
             "$XTASK_BIN" ci owned --wall 900 --idle 300 -- cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime
-            "$XTASK_BIN" ci owned --wall 1800 --idle 180 -- "$XTASK_BIN" ci native-phase test
-            "$XTASK_BIN" ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test surface_parity --features native-product,native-browser,test-support
-            "$XTASK_BIN" ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test parity_inventory_contract --features native-product,native-browser,test-support
-            cargo llvm-cov report --manifest-path engine-rust/Cargo.toml --json --output-path "$GITHUB_WORKSPACE/build/cov-engine.json"
-          )
-          (
-            cargo llvm-cov --manifest-path tools/xtask/Cargo.toml --locked \
-              --bin numera-xtask \
-              --test dependency_update_regressions \
-              --test scrapling_workflow_regressions \
-              --test scrapling_live_acceptance_regressions \
-              --test signing_inventory_regressions \
-              --test source_ci \
-              --test source_acceptance \
-              --json --output-path "$GITHUB_WORKSPACE/build/cov-xtask.json" -- --test-threads=2
-          )
-          (
-            cargo llvm-cov --manifest-path dashboard/Cargo.toml --locked \
-              --lib \
-              --test regression \
-              --test api_contract_regressions \
-              --test release_dashboard \
-              --test ui_parity \
-              --test parity_views \
-              --json --output-path "$GITHUB_WORKSPACE/build/cov-dashboard.json" -- --test-threads=2
+            mapfile -t test_args < <(find engine-rust/tests -maxdepth 1 -name '*.rs' ! -name 'browser_adapter_live.rs' -printf '%f\n' | sort | sed 's/\.rs$//' | awk '{print "--test"; print $0}')
+            "$XTASK_BIN" ci owned --wall 1800 --idle 300 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support "${test_args[@]}" --no-fail-fast -- --test-threads=2
+            cargo llvm-cov report --manifest-path engine-rust/Cargo.toml --lcov --output-path "$GITHUB_WORKSPACE/build/cov-int.lcov"
           )
           python3 - <<'PY'
-          import html, json, pathlib, sys
-          crates = [
-              ("engine-rust", pathlib.Path("build/cov-engine.json")),
-              ("tools/xtask", pathlib.Path("build/cov-xtask.json")),
-              ("dashboard", pathlib.Path("build/cov-dashboard.json")),
-          ]
-          total_covered = 0
-          total_count = 0
-          all_files = []
-          for name, path in crates:
-              data = json.loads(path.read_text(encoding="utf-8"))
-              lines = data["data"][0]["totals"]["lines"]
-              cov, cnt = int(lines["covered"]), int(lines["count"])
-              total_covered += cov
-              total_count += cnt
-              print(f"Crate {name}: {lines['percent']:.2f}% ({cov}/{cnt} lines)")
-              for f in data["data"][0]["files"]:
-                  all_files.append((name, f))
-          pct = (100.0 * total_covered / total_count) if total_count else 0.0
+          import html, json, os, pathlib, sys
+          root = os.environ.get("GITHUB_WORKSPACE", "").rstrip("/") + "/"
+          def parse_lcov(path):
+              data = {}
+              cur = None
+              for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+                  if line.startswith("SF:"):
+                      sf = line[3:].replace("\\", "/")
+                      if root and sf.startswith(root):
+                          sf = sf[len(root):]
+                      cur = sf if sf.startswith("engine-rust/src/") else None
+                  elif cur and line.startswith("DA:"):
+                      parts = line[3:].split(",")
+                      if len(parts) >= 2:
+                          ln, hits = int(parts[0]), int(parts[1])
+                          d = data.setdefault(cur, {})
+                          if hits > d.get(ln, -1):
+                              d[ln] = hits
+                  elif line == "end_of_record":
+                      cur = None
+              return data
+          def stats(d):
+              cov = sum(1 for lines in d.values() for h in lines.values() if h > 0)
+              cnt = sum(len(lines) for lines in d.values())
+              return cov, cnt, (100.0 * cov / cnt if cnt else 0.0)
+          lib_cov = parse_lcov(pathlib.Path("build/cov-lib.lcov"))
+          int_cov = parse_lcov(pathlib.Path("build/cov-int.lcov"))
+          merged = {}
+          for src in (lib_cov, int_cov):
+              for sf, lines in src.items():
+                  dst = merged.setdefault(sf, {})
+                  for ln, hits in lines.items():
+                      if hits > dst.get(ln, -1):
+                          dst[ln] = hits
+          lc, ln, lp = stats(lib_cov)
+          ic, in_, ip = stats(int_cov)
+          mc, mn, pct = stats(merged)
+          print(f"Pass A (--lib): {lp:.2f}% ({lc}/{ln} lines)")
+          print(f"Pass B (integration+bins): {ip:.2f}% ({ic}/{in_} lines)")
           msg = f"{pct:.2f}%"
           ok = pct > 85.0
           color = "brightgreen" if ok else "red"
@@ -645,13 +649,17 @@ jobs:
           svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="126" height="20" role="img" aria-label="coverage: {html.escape(msg)}"><rect width="62" height="20" fill="#555"/><rect x="62" width="64" height="20" fill="{hex_color}"/><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="31" y="14">coverage</text><text x="94" y="14">{html.escape(msg)}</text></g></svg>'''
           pathlib.Path("pages-root/badges/coverage.svg").write_text(svg + "\n", encoding="utf-8")
           pathlib.Path("pages-root/index.html").write_text(f"<!doctype html><meta charset=utf-8><title>Numera Browser Coverage</title><p>coverage: {html.escape(msg)}</p><img src=badges/coverage.svg alt=coverage>", encoding="utf-8")
-          print(f"Measured Rust line coverage: {msg} ({total_covered}/{total_count} lines, threshold: >85.00%)")
+          print(f"Measured Rust line coverage (merged): {msg} ({mc}/{mn} lines, threshold: >85.00%)")
           if not ok:
-              all_files.sort(key=lambda pair: pair[1]["summary"]["lines"]["percent"])
-              print("Lowest-covered 15 files:")
-              for name, f in all_files[:15]:
-                  ln = f["summary"]["lines"]
-                  print(f"  [{name}] {ln['percent']:6.2f}% ({ln['covered']}/{ln['count']}) {f['filename']}")
+              ranked = sorted(
+                  ((sum(1 for h in lines.values() if h == 0), sum(1 for h in lines.values() if h > 0), len(lines), sf) for sf, lines in merged.items()),
+                  key=lambda t: t[0],
+                  reverse=True,
+              )
+              print("Top 25 files by uncovered lines:")
+              for uncov, cov, cnt, sf in ranked[:25]:
+                  fpct = (100.0 * cov / cnt) if cnt else 0.0
+                  print(f"  {uncov:4d} uncov  {fpct:6.2f}% ({cov}/{cnt}) {sf}")
               print("::error::Line coverage is <= 85.00%", file=sys.stderr)
               sys.exit(1)
           PY

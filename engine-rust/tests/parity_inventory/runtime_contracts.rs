@@ -326,10 +326,41 @@ fn cli_application_crud_and_engine_binary_contracts() -> Result<(), Box<dyn std:
             json!({"command": "workflow", "workflow_command": "list", "json": true}),
             true,
         ),
+        (json!({"command": "default-engine", "json": true}), true),
+        (
+            json!({"command": "config", "config_command": "list", "json": true}),
+            true,
+        ),
+        (
+            json!({"command": "token", "token_command": "list", "json": true}),
+            true,
+        ),
+        (
+            json!({"command": "schedule", "schedule_command": "list", "json": true}),
+            true,
+        ),
+        (
+            json!({"command": "ext", "ext_command": "list", "ref": "Alpha", "json": true}),
+            true,
+        ),
+        (
+            json!({"command": "jobs", "jobs_command": "list", "json": true}),
+            true,
+        ),
+        (
+            json!({"command": "vault", "vault_command": "status", "json": true}),
+            true,
+        ),
+        (json!({"command": "capabilities", "json": true}), true),
+        (
+            json!({"command": "scrapling", "scrapling_command": "status", "json": true}),
+            true,
+        ),
         (json!({"command": "show", "ref": "NoSuchProfile"}), false),
     ] {
+        let label = args.to_string();
         let code = run_cli(args)?;
-        assert_eq!(code == 0, expect_zero);
+        assert_eq!(code == 0, expect_zero, "cli case {label} exited {code}");
     }
 
     let _ = cli::registry();
@@ -340,10 +371,14 @@ fn cli_application_crud_and_engine_binary_contracts() -> Result<(), Box<dyn std:
         "numera-engine"
     };
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("target");
-    if let Some(engine_bin) = [base.join("llvm-cov-target/debug"), base.join("debug")]
-        .into_iter()
-        .map(|d| d.join(exe_name))
-        .find(|p| p.is_file())
+    if let Some(engine_bin) = [
+        base.join("llvm-cov-int/debug"),
+        base.join("llvm-cov-target/debug"),
+        base.join("debug"),
+    ]
+    .into_iter()
+    .map(|d| d.join(exe_name))
+    .find(|p| p.is_file())
     {
         let info = std::process::Command::new(&engine_bin)
             .arg("--build-info")

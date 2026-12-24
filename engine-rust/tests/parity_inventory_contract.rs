@@ -752,10 +752,14 @@ fn cli_v050_commands_and_binary_contracts() -> Result<(), Box<dyn std::error::Er
         "Numera-Browser-cli"
     };
     let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target");
-    if let Some(cli_bin) = [base.join("llvm-cov-target/debug"), base.join("debug")]
-        .into_iter()
-        .map(|d| d.join(exe_name))
-        .find(|p| p.is_file())
+    if let Some(cli_bin) = [
+        base.join("llvm-cov-int/debug"),
+        base.join("llvm-cov-target/debug"),
+        base.join("debug"),
+    ]
+    .into_iter()
+    .map(|d| d.join(exe_name))
+    .find(|p| p.is_file())
     {
         let status = std::process::Command::new(&cli_bin)
             .arg("--build-info")
