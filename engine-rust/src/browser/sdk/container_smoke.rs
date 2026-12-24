@@ -154,3 +154,27 @@ pub fn main() -> ExitCode {
     };
     ExitCode::from(code as u8)
 }
+
+#[cfg(feature = "test-support")]
+pub mod test_seams {
+    use super::*;
+
+    pub fn for_test(executable: PathBuf, version: Option<&str>) -> Native {
+        Native {
+            installation: version.map(|v| Installation {
+                node: executable.clone(),
+                cli: executable.clone(),
+                version: v.to_owned(),
+            }),
+            driver: None,
+            browser: None,
+            context: None,
+            page: None,
+            executable,
+        }
+    }
+
+    pub fn report_failure_sample(phase: Phase, stderr: Option<&[u8]>) {
+        super::report_failure(phase, &super::invalid(), stderr);
+    }
+}

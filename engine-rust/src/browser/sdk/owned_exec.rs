@@ -201,3 +201,16 @@ pub(crate) fn enter() -> Option<std::process::ExitCode> {
     }
     Some(std::process::ExitCode::FAILURE)
 }
+
+#[cfg(feature = "test-support")]
+pub mod test_seams {
+    use super::*;
+
+    pub fn prepare(options: &mut Value, default_executable: &str) -> io::Result<()> {
+        super::prepare(options, default_executable)
+    }
+
+    pub fn enter() -> Option<std::process::ExitCode> {
+        super::enter()
+    }
+}

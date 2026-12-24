@@ -134,3 +134,47 @@ pub fn prerequisite_failure(error: &io::Error) -> Option<&'static str> {
 pub fn fetch(url: &str, limit: usize) -> io::Result<Vec<u8>> {
     super::install::fetch(url, limit)
 }
+
+pub fn install_runtime(root: &Path, url: &str, cancelled: impl FnMut() -> bool) -> io::Result<()> {
+    let parsed = reqwest::Url::parse(url).map_err(io::Error::other)?;
+    super::install::install(root, &parsed, cancelled).map(|_| ())
+}
+
+pub fn parser_check_path(python: PathBuf, cancelled: impl FnMut() -> bool) -> io::Result<()> {
+    let prov: provenance::Provenance = serde_json::from_value(json!({
+        "schema_version": 1,
+        "captured_at_utc": "2026-01-01T00:00:00Z",
+        "requirements_sha256": "0".repeat(64),
+        "worker_sha256": "0".repeat(64),
+        "python": {
+            "version": "3.13.0",
+            "implementation": "CPython",
+            "cache_tag": "cpython-313",
+            "abi": "cp313",
+            "interpreter_platform": "linux-x86_64",
+            "supported_build": true,
+            "system": "Linux",
+            "machine": "x86_64",
+            "executable_sha256": "0".repeat(64),
+        },
+        "bootstrap_tools": {},
+        "dependencies": [],
+        "scrapling_version": VERSION,
+        "platform": "linux",
+        "arch": "x86_64",
+        "python_implementation": "CPython",
+        "python_version": "3.13.0",
+        "python_abi": "cp313",
+        "python_executable_source": "system_path",
+        "packages": [],
+        "fetchers_available": false,
+    }))
+    .map_err(io::Error::other)?;
+    let runtime = super::Runtime {
+        version: VERSION.into(),
+        python,
+        generation: "gen-test".into(),
+        provenance: prov,
+    };
+    super::install::parser_check(&runtime, cancelled)
+}

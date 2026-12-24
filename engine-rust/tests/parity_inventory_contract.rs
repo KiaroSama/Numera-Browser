@@ -24,6 +24,8 @@ mod domain_cli_and_camoufox;
 mod human_cli_and_workflows;
 #[path = "parity_inventory/runtime_contracts.rs"]
 mod runtime_contracts;
+#[path = "parity_inventory/smoke_and_install.rs"]
+mod smoke_and_install;
 
 #[test]
 fn parity_inventory_is_valid_and_covers_v050_capabilities() {

@@ -15,6 +15,8 @@ pub mod fingerprint;
 mod options;
 #[cfg(unix)]
 mod owned_exec;
+#[cfg(all(unix, feature = "test-support"))]
+pub use owned_exec::test_seams as owned_exec_seams;
 mod page_automation;
 mod policy;
 mod selected_pages;
