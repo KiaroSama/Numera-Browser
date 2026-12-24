@@ -179,7 +179,7 @@ flate2 = "1.1.11"
 
 [dev-dependencies]
 numera-dashboard = { path = "../dashboard" }
-socket2 = "=0.6.5"
+socket2 = "=0.6.7"
 
 [build-dependencies]
 serde_json = { version = "=1.0.157", features = ["preserve_order", "arbitrary_precision", "float_roundtrip"] }
