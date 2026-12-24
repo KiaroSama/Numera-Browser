@@ -576,10 +576,15 @@ jobs:
           (
             export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/engine-rust/target/llvm-cov-lib"
             rm -rf "$CARGO_TARGET_DIR"
-            cargo llvm-cov --manifest-path engine-rust/Cargo.toml --locked \
-              --features native-product,native-browser,test-support \
-              --lib --lcov --output-path "$GITHUB_WORKSPACE/build/cov-lib.lcov" \
-              -- --test-threads=2
+            # shellcheck disable=SC1090
+            source <(cargo llvm-cov show-env --sh --manifest-path engine-rust/Cargo.toml)
+            export NUMERA_NATIVE_CANDIDATE="$CARGO_TARGET_DIR/debug/numera-engine"
+            export NUMERA_NATIVE_ENGINE="$CARGO_TARGET_DIR/debug/numera-engine"
+            export NUMERA_NATIVE_CLI="$CARGO_TARGET_DIR/debug/Numera-Browser-cli"
+            export NUMERA_BROWSER_RUNTIME="$CARGO_TARGET_DIR/debug/numera-browser-runtime"
+            "$XTASK_BIN" ci owned --wall 900 --idle 300 -- cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --bin numera-engine
+            "$XTASK_BIN" ci owned --wall 900 --idle 300 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --lib -- --test-threads=2
+            cargo llvm-cov report --manifest-path engine-rust/Cargo.toml --lcov --output-path "$GITHUB_WORKSPACE/build/cov-lib.lcov"
           )
           (
             export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/engine-rust/target/llvm-cov-int"

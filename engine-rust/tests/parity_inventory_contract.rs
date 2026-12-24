@@ -753,6 +753,7 @@ fn cli_v050_commands_and_binary_contracts() -> Result<(), Box<dyn std::error::Er
     };
     let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target");
     if let Some(cli_bin) = [
+        base.join("llvm-cov-int/llvm-cov-target/debug"),
         base.join("llvm-cov-int/debug"),
         base.join("llvm-cov-target/debug"),
         base.join("debug"),

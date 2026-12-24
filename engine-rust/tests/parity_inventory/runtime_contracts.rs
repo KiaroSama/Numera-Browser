@@ -372,6 +372,7 @@ fn cli_application_crud_and_engine_binary_contracts() -> Result<(), Box<dyn std:
     };
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("target");
     if let Some(engine_bin) = [
+        base.join("llvm-cov-int/llvm-cov-target/debug"),
         base.join("llvm-cov-int/debug"),
         base.join("llvm-cov-target/debug"),
         base.join("debug"),
