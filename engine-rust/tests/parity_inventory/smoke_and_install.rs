@@ -421,11 +421,20 @@ fn scrapling_runtime_install_and_parser_check_contracts() -> Result<(), Box<dyn 
     assert_eq!(err.kind(), io::ErrorKind::InvalidData);
     let _ = srv.join();
 
-    let missing_py = tmp.path().join("no-such-python");
-    let err = su::parser_check_path(missing_py.clone(), || false)
-        .expect_err("missing python must fail parser_check");
+    let failing_py = if cfg!(unix) {
+        let cand = std::path::PathBuf::from("/bin/false");
+        if cand.is_file() {
+            cand
+        } else {
+            std::path::PathBuf::from("/usr/bin/false")
+        }
+    } else {
+        tmp.path().join("no-such-python")
+    };
+    let err = su::parser_check_path(failing_py.clone(), || false)
+        .expect_err("failing python must fail parser_check");
     assert_eq!(err.kind(), io::ErrorKind::InvalidData);
-    let _ = su::parser_check_path(missing_py, || true);
+    let _ = su::parser_check_path(failing_py, || true);
 
     tmp.cleanup()?;
     Ok(())
