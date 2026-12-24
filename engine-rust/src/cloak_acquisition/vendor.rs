@@ -289,7 +289,7 @@ fn timestamp() -> io::Result<f64> {
         .map(|value| value.as_secs_f64())
         .map_err(io::Error::other)
 }
-fn read_license(metadata: &Metadata, key: &str, stale: bool) -> Option<LicenseInfo> {
+pub(super) fn read_license(metadata: &Metadata, key: &str, stale: bool) -> Option<LicenseInfo> {
     let value: Value =
         serde_json::from_slice(&bounded(&metadata.cache.join(".license_cache"), 65536).ok()?)
             .ok()?;
@@ -313,7 +313,7 @@ fn runtime() -> io::Result<tokio::runtime::Runtime> {
         .enable_all()
         .build()
 }
-fn client(budget: Duration) -> io::Result<reqwest::Client> {
+pub(super) fn client(budget: Duration) -> io::Result<reqwest::Client> {
     crate::network::builder(budget)?
         .connect_timeout(Duration::from_secs(10))
         .read_timeout(Duration::from_secs(60))
@@ -336,7 +336,7 @@ pub(super) async fn controlled<T>(
         tokio::select! { result=&mut future=>return result, _=tokio::time::sleep(Duration::from_millis(25))=>check_cancelled(cancelled)? }
     }
 }
-async fn response_bytes(
+pub(super) async fn response_bytes(
     request: reqwest::RequestBuilder,
     limit: usize,
     cancelled: &AtomicBool,

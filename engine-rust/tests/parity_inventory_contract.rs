@@ -20,6 +20,8 @@ mod cli_workflows_and_jobs;
 mod common;
 #[path = "parity_inventory/domain_cli_and_camoufox.rs"]
 mod domain_cli_and_camoufox;
+#[path = "parity_inventory/human_cli_and_workflows.rs"]
+mod human_cli_and_workflows;
 #[path = "parity_inventory/runtime_contracts.rs"]
 mod runtime_contracts;
 

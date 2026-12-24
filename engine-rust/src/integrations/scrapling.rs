@@ -664,4 +664,10 @@ pub mod test_seams {
     pub fn python_command(executable: &Path) -> Command {
         super::python(executable)
     }
+    pub async fn isolated_response(
+        response: reqwest::Response,
+        limit: usize,
+    ) -> io::Result<(String, bool)> {
+        super::isolated_response(response, limit).await
+    }
 }

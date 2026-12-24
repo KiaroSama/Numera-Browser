@@ -399,4 +399,17 @@ pub mod test_seams {
     ) -> io::Result<T> {
         vendor::controlled(future, cancelled).await
     }
+    pub fn read_license(metadata: &Metadata, key: &str, stale: bool) -> Option<LicenseInfo> {
+        vendor::read_license(metadata, key, stale)
+    }
+    pub fn vendor_client(budget: Duration) -> io::Result<reqwest::Client> {
+        vendor::client(budget)
+    }
+    pub async fn response_bytes(
+        request: reqwest::RequestBuilder,
+        limit: usize,
+        cancelled: &AtomicBool,
+    ) -> io::Result<Vec<u8>> {
+        vendor::response_bytes(request, limit, cancelled).await
+    }
 }
