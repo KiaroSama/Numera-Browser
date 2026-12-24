@@ -14,6 +14,8 @@ use std::{collections::BTreeMap, fs, time::Duration};
 use tower::ServiceExt;
 
 mod common;
+#[path = "parity_inventory/runtime_contracts.rs"]
+mod runtime_contracts;
 
 #[test]
 fn parity_inventory_is_valid_and_covers_v050_capabilities() {

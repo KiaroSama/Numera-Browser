@@ -560,36 +560,76 @@ jobs:
           workspaces: |
             engine-rust
             tools/xtask
+            dashboard
           cache-workspace-crates: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: dashboard-dist
           path: dashboard/dist
-      - name: Measure complete engine-rust line coverage and emit badge files
+      - name: Measure repo-wide Rust line coverage and emit badge files
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p build pages-root/badges
+          mkdir -p "$GITHUB_WORKSPACE/build" "$GITHUB_WORKSPACE/pages-root/badges"
           cargo build --manifest-path tools/xtask/Cargo.toml --locked
-          # shellcheck disable=SC1090
-          source <(cargo llvm-cov show-env --sh --manifest-path engine-rust/Cargo.toml)
-          cov_target="${CARGO_TARGET_DIR:-$GITHUB_WORKSPACE/engine-rust/target}/debug"
-          export NUMERA_NATIVE_CANDIDATE="$cov_target/numera-engine"
-          export NUMERA_NATIVE_ENGINE="$cov_target/numera-engine"
-          export NUMERA_NATIVE_CLI="$cov_target/Numera-Browser-cli"
-          export NUMERA_BROWSER_RUNTIME="$cov_target/numera-browser-runtime"
-          cargo llvm-cov clean --workspace --manifest-path engine-rust/Cargo.toml
-          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci native-phase build
-          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime
-          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1800 --idle 180 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci native-phase test
-          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test surface_parity --features native-product,native-browser,test-support
-          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test parity_inventory_contract --features native-product,native-browser,test-support
-          cargo llvm-cov report --manifest-path engine-rust/Cargo.toml --json --output-path build/engine-cov.json
+          XTASK_BIN="$GITHUB_WORKSPACE/tools/xtask/target/debug/numera-xtask"
+          (
+            export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/engine-rust/target/llvm-cov-target"
+            rm -rf "$CARGO_TARGET_DIR"
+            # shellcheck disable=SC1090
+            source <(cargo llvm-cov show-env --sh --manifest-path engine-rust/Cargo.toml)
+            export NUMERA_NATIVE_CANDIDATE="$CARGO_TARGET_DIR/debug/numera-engine"
+            export NUMERA_NATIVE_ENGINE="$CARGO_TARGET_DIR/debug/numera-engine"
+            export NUMERA_NATIVE_CLI="$CARGO_TARGET_DIR/debug/Numera-Browser-cli"
+            export NUMERA_BROWSER_RUNTIME="$CARGO_TARGET_DIR/debug/numera-browser-runtime"
+            "$XTASK_BIN" ci owned --wall 900 --idle 300 -- "$XTASK_BIN" ci native-phase build
+            "$XTASK_BIN" ci owned --wall 900 --idle 300 -- cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser,test-support --bin numera-engine --bin Numera-Browser-cli --bin numera-browser-runtime
+            "$XTASK_BIN" ci owned --wall 1800 --idle 180 -- "$XTASK_BIN" ci native-phase test
+            "$XTASK_BIN" ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test surface_parity --features native-product,native-browser,test-support
+            "$XTASK_BIN" ci owned --wall 240 --idle 90 -- cargo test --manifest-path engine-rust/Cargo.toml --locked --test parity_inventory_contract --features native-product,native-browser,test-support
+            cargo llvm-cov report --manifest-path engine-rust/Cargo.toml --json --output-path "$GITHUB_WORKSPACE/build/cov-engine.json"
+          )
+          (
+            cargo llvm-cov --manifest-path tools/xtask/Cargo.toml --locked \
+              --bin numera-xtask \
+              --test dependency_update_regressions \
+              --test scrapling_workflow_regressions \
+              --test scrapling_live_acceptance_regressions \
+              --test signing_inventory_regressions \
+              --test source_ci \
+              --test source_acceptance \
+              --json --output-path "$GITHUB_WORKSPACE/build/cov-xtask.json" -- --test-threads=2
+          )
+          (
+            cargo llvm-cov --manifest-path dashboard/Cargo.toml --locked \
+              --lib \
+              --test regression \
+              --test api_contract_regressions \
+              --test release_dashboard \
+              --test ui_parity \
+              --test parity_views \
+              --json --output-path "$GITHUB_WORKSPACE/build/cov-dashboard.json" -- --test-threads=2
+          )
           python3 - <<'PY'
           import html, json, pathlib, sys
-          data = json.loads(pathlib.Path("build/engine-cov.json").read_text(encoding="utf-8"))
-          totals = data["data"][0]["totals"]["lines"]
-          pct = float(totals["percent"])
+          crates = [
+              ("engine-rust", pathlib.Path("build/cov-engine.json")),
+              ("tools/xtask", pathlib.Path("build/cov-xtask.json")),
+              ("dashboard", pathlib.Path("build/cov-dashboard.json")),
+          ]
+          total_covered = 0
+          total_count = 0
+          all_files = []
+          for name, path in crates:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              lines = data["data"][0]["totals"]["lines"]
+              cov, cnt = int(lines["covered"]), int(lines["count"])
+              total_covered += cov
+              total_count += cnt
+              print(f"Crate {name}: {lines['percent']:.2f}% ({cov}/{cnt} lines)")
+              for f in data["data"][0]["files"]:
+                  all_files.append((name, f))
+          pct = (100.0 * total_covered / total_count) if total_count else 0.0
           msg = f"{pct:.2f}%"
           ok = pct > 85.0
           color = "brightgreen" if ok else "red"
@@ -604,16 +644,13 @@ jobs:
           svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="126" height="20" role="img" aria-label="coverage: {html.escape(msg)}"><rect width="62" height="20" fill="#555"/><rect x="62" width="64" height="20" fill="{hex_color}"/><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="31" y="14">coverage</text><text x="94" y="14">{html.escape(msg)}</text></g></svg>'''
           pathlib.Path("pages-root/badges/coverage.svg").write_text(svg + "\n", encoding="utf-8")
           pathlib.Path("pages-root/index.html").write_text(f"<!doctype html><meta charset=utf-8><title>Numera Browser Coverage</title><p>coverage: {html.escape(msg)}</p><img src=badges/coverage.svg alt=coverage>", encoding="utf-8")
-          print(f"Measured Rust line coverage: {msg} ({totals['covered']}/{totals['count']} lines, threshold: >85.00%)")
+          print(f"Measured Rust line coverage: {msg} ({total_covered}/{total_count} lines, threshold: >85.00%)")
           if not ok:
-              files = sorted(
-                  data["data"][0]["files"],
-                  key=lambda f: f["summary"]["lines"]["percent"],
-              )
+              all_files.sort(key=lambda pair: pair[1]["summary"]["lines"]["percent"])
               print("Lowest-covered 15 files:")
-              for f in files[:15]:
+              for name, f in all_files[:15]:
                   ln = f["summary"]["lines"]
-                  print(f"  {ln['percent']:6.2f}% ({ln['covered']}/{ln['count']}) {f['filename']}")
+                  print(f"  [{name}] {ln['percent']:6.2f}% ({ln['covered']}/{ln['count']}) {f['filename']}")
               print("::error::Line coverage is <= 85.00%", file=sys.stderr)
               sys.exit(1)
           PY
