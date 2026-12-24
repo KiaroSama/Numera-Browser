@@ -10,11 +10,27 @@ const PARENT_RECEIPT: &str = "NUMERA_BROWSER_PARENT_UNITS";
 const PARENT_SCOPE: &str = "NUMERA_BROWSER_PARENT_SCOPE";
 
 pub(super) fn prepare(options: &mut Value, default_executable: &str) -> io::Result<()> {
-    let Some(receipt) = std::env::var_os(RECEIPT) else {
+    prepare_with(
+        options,
+        default_executable,
+        std::env::var_os(RECEIPT),
+        std::env::var_os(unit_report::ENV),
+        std::env::var(unit_report::SCOPE_ENV),
+    )
+}
+
+fn prepare_with(
+    options: &mut Value,
+    default_executable: &str,
+    receipt: Option<std::ffi::OsString>,
+    inherited: Option<std::ffi::OsString>,
+    scope: Result<String, std::env::VarError>,
+) -> io::Result<()> {
+    let Some(receipt) = receipt else {
         return Ok(());
     };
     let receipt = unit_report::validate(Path::new(&receipt))?;
-    let inherited = std::env::var_os(unit_report::ENV)
+    let inherited = inherited
         .map(|path| unit_report::validate(Path::new(&path)))
         .transpose()?
         .filter(|parent| {
@@ -102,7 +118,7 @@ pub(super) fn prepare(options: &mut Value, default_executable: &str) -> io::Resu
                 "Browser capture receipt is outside its managed owner",
             ));
         }
-        let scope = match std::env::var(unit_report::SCOPE_ENV) {
+        let scope = match scope {
             Ok(scope) => Some(scope),
             Err(std::env::VarError::NotPresent) => None,
             Err(_) => return Err(io::Error::other("Browser capture scope is invalid")),
@@ -121,13 +137,28 @@ pub(super) fn prepare(options: &mut Value, default_executable: &str) -> io::Resu
 /// The vendor has created this process in its own group. No browser code runs
 /// until the group has a durable receipt, guarded by the original worker's birth.
 pub(crate) fn enter() -> Option<std::process::ExitCode> {
-    let executable = std::env::var_os(EXECUTABLE)?;
+    enter_with(
+        std::env::var_os(EXECUTABLE),
+        std::env::var_os(RECEIPT),
+        std::env::var(OWNER),
+        std::env::var_os(PARENT_RECEIPT),
+        std::env::var_os(PARENT_SCOPE),
+    )
+}
+
+fn enter_with(
+    executable: Option<std::ffi::OsString>,
+    receipt: Option<std::ffi::OsString>,
+    owner: Result<String, std::env::VarError>,
+    parent_receipt: Option<std::ffi::OsString>,
+    parent_scope: Option<std::ffi::OsString>,
+) -> Option<std::process::ExitCode> {
+    let executable = executable?;
     let result = (|| -> io::Result<()> {
         use std::os::unix::process::CommandExt;
-        let receipt = std::env::var_os(RECEIPT)
-            .ok_or_else(|| io::Error::other("Browser ownership receipt is missing"))?;
-        let owner =
-            std::env::var(OWNER).map_err(|_| io::Error::other("Browser exec owner is missing"))?;
+        let receipt =
+            receipt.ok_or_else(|| io::Error::other("Browser ownership receipt is missing"))?;
+        let owner = owner.map_err(|_| io::Error::other("Browser exec owner is missing"))?;
         let fields = owner.split(':').collect::<Vec<_>>();
         let invalid_owner = || io::Error::other("Browser exec owner is invalid");
         if fields.len() != 3 {
@@ -159,10 +190,7 @@ pub(crate) fn enter() -> Option<std::process::ExitCode> {
         // A cross-root capture can outlive deletion of a command's temporary
         // data. Publish the same flat identity there, independently guarded,
         // before exec so its owner never depends on that temporary receipt.
-        match (
-            std::env::var_os(PARENT_RECEIPT),
-            std::env::var_os(PARENT_SCOPE),
-        ) {
+        match (parent_receipt, parent_scope) {
             (Some(parent), Some(scope)) => {
                 let scope: Option<String> = serde_json::from_str(
                     scope
@@ -206,11 +234,23 @@ pub(crate) fn enter() -> Option<std::process::ExitCode> {
 pub mod test_seams {
     use super::*;
 
-    pub fn prepare(options: &mut Value, default_executable: &str) -> io::Result<()> {
-        super::prepare(options, default_executable)
+    pub fn prepare_with(
+        options: &mut Value,
+        default_executable: &str,
+        receipt: Option<std::ffi::OsString>,
+        inherited: Option<std::ffi::OsString>,
+        scope: Result<String, std::env::VarError>,
+    ) -> io::Result<()> {
+        super::prepare_with(options, default_executable, receipt, inherited, scope)
     }
 
-    pub fn enter() -> Option<std::process::ExitCode> {
-        super::enter()
+    pub fn enter_with(
+        executable: Option<std::ffi::OsString>,
+        receipt: Option<std::ffi::OsString>,
+        owner: Result<String, std::env::VarError>,
+        parent_receipt: Option<std::ffi::OsString>,
+        parent_scope: Option<std::ffi::OsString>,
+    ) -> Option<std::process::ExitCode> {
+        super::enter_with(executable, receipt, owner, parent_receipt, parent_scope)
     }
 }

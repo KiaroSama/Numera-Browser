@@ -130,12 +130,8 @@ impl Driver for Native {
         })
     }
 }
-pub fn main() -> ExitCode {
-    let logs = std::env::var_os("NUMERA_SMOKE_LOG_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("numera-container-logs"));
-    let expected = std::env::var("NUMERA_CONTAINER_PLAYWRIGHT_VERSION").unwrap_or_default();
-    if !container_smoke::exact_version(&expected) {
+pub(crate) fn main_with(logs: PathBuf, expected: &str) -> ExitCode {
+    if !container_smoke::exact_version(expected) {
         eprintln!("Image must declare an exact Playwright release");
         return ExitCode::FAILURE;
     }
@@ -145,7 +141,7 @@ pub fn main() -> ExitCode {
         .build();
     let code = match (runtime, Native::new()) {
         (Ok(runtime), Ok(mut native)) => {
-            runtime.block_on(container_smoke::logged(&mut native, &expected, root, &logs))
+            runtime.block_on(container_smoke::logged(&mut native, expected, root, &logs))
         }
         _ => {
             eprintln!("Container browser smoke requires an exact provisioned SDK manifest");
@@ -153,6 +149,14 @@ pub fn main() -> ExitCode {
         }
     };
     ExitCode::from(code as u8)
+}
+
+pub fn main() -> ExitCode {
+    let logs = std::env::var_os("NUMERA_SMOKE_LOG_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| std::env::temp_dir().join("numera-container-logs"));
+    let expected = std::env::var("NUMERA_CONTAINER_PLAYWRIGHT_VERSION").unwrap_or_default();
+    main_with(logs, &expected)
 }
 
 #[cfg(feature = "test-support")]
@@ -176,5 +180,9 @@ pub mod test_seams {
 
     pub fn report_failure_sample(phase: Phase, stderr: Option<&[u8]>) {
         super::report_failure(phase, &super::invalid(), stderr);
+    }
+
+    pub fn main_with(logs: PathBuf, expected: &str) -> ExitCode {
+        super::main_with(logs, expected)
     }
 }

@@ -17,55 +17,18 @@ use numera_core::{
 use serde_json::{Map, Value, json};
 use std::{
     collections::BTreeMap,
-    ffi::OsString,
     fs,
     future::Future,
     io::{self, Read, Write},
     net::TcpListener,
     path::Path,
     pin::Pin,
-    sync::{Arc, Mutex},
+    sync::{Arc, atomic::AtomicBool},
     thread,
 };
 use tower::ServiceExt;
 
 use super::common;
-
-static ENV_LOCK: Mutex<()> = Mutex::new(());
-
-#[cfg(feature = "native-browser")]
-struct EnvGuard {
-    saved: Vec<(&'static str, Option<OsString>)>,
-}
-
-#[cfg(feature = "native-browser")]
-impl EnvGuard {
-    #[allow(unsafe_code)]
-    fn set(pairs: &[(&'static str, Option<&OsString>)]) -> Self {
-        let mut saved = Vec::with_capacity(pairs.len());
-        for (key, value) in pairs {
-            saved.push((*key, std::env::var_os(key)));
-            match value {
-                Some(v) => unsafe { std::env::set_var(key, v) },
-                None => unsafe { std::env::remove_var(key) },
-            }
-        }
-        Self { saved }
-    }
-}
-
-#[cfg(feature = "native-browser")]
-impl Drop for EnvGuard {
-    #[allow(unsafe_code)]
-    fn drop(&mut self) {
-        for (key, prev) in self.saved.drain(..).rev() {
-            match prev {
-                Some(v) => unsafe { std::env::set_var(key, v) },
-                None => unsafe { std::env::remove_var(key) },
-            }
-        }
-    }
-}
 
 struct MockSmokeDriver {
     version: String,
@@ -274,23 +237,13 @@ fn sdk_container_smoke_and_main_contracts() -> Result<(), Box<dyn std::error::Er
         assert!(rt.block_on(native.perform(err_phase)).is_err());
     }
 
-    let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let log_dir = OsString::from(tmp.path().join("logs"));
-    let ver = OsString::from("1.52.0");
-    {
-        let _guard = EnvGuard::set(&[
-            ("NUMERA_SMOKE_LOG_DIR", Some(&log_dir)),
-            ("NUMERA_CONTAINER_PLAYWRIGHT_VERSION", None),
-        ]);
-        assert_ne!(sdk_smoke::main(), std::process::ExitCode::SUCCESS);
-    }
-    {
-        let _guard = EnvGuard::set(&[
-            ("NUMERA_SMOKE_LOG_DIR", Some(&log_dir)),
-            ("NUMERA_CONTAINER_PLAYWRIGHT_VERSION", Some(&ver)),
-        ]);
-        let _ = sdk_smoke::main();
-    }
+    let logs = tmp.path().join("logs");
+    assert_ne!(
+        sdk_smoke::test_seams::main_with(logs.clone(), ""),
+        std::process::ExitCode::SUCCESS
+    );
+    let _ = sdk_smoke::test_seams::main_with(logs, "1.52.0");
+
     tmp.cleanup()?;
     Ok(())
 }
@@ -299,123 +252,131 @@ fn sdk_container_smoke_and_main_contracts() -> Result<(), Box<dyn std::error::Er
 #[test]
 fn sdk_owned_exec_posix_contracts() -> Result<(), Box<dyn std::error::Error>> {
     use numera_core::browser::sdk::owned_exec_seams as oe;
+    use std::env::VarError;
+    use std::ffi::OsString;
+
     let tmp = common::TempDirectory::new("owned-exec-contract")?;
     let jobs_dir = tmp.path().join("root-a").join("jobs");
     let parent_jobs = tmp.path().join("root-b").join("jobs");
-    let bad_parent_dir = tmp.path().join("root-b").join("other");
+    let sessions_dir = tmp.path().join("root-b").join("sessions");
     fs::create_dir_all(&jobs_dir)?;
     fs::create_dir_all(&parent_jobs)?;
-    fs::create_dir_all(&bad_parent_dir)?;
+    fs::create_dir_all(&sessions_dir)?;
     let receipt = jobs_dir.join("job_1.units");
     let parent_receipt = parent_jobs.join("parent_1.units");
-    let bad_parent = bad_parent_dir.join("bad_1.units");
+    let sessions_parent = sessions_dir.join("sess_1.units");
     let exe = tmp.path().join("browser-bin");
     fs::write(&receipt, b"{}")?;
     fs::write(&parent_receipt, b"{}")?;
-    fs::write(&bad_parent, b"{}")?;
+    fs::write(&sessions_parent, b"{}")?;
     fs::write(&exe, b"#!/bin/sh\n")?;
 
-    let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    {
-        let _g = EnvGuard::set(&[
-            ("NUMERA_BROWSER_UNITS", None),
-            ("NUMERA_BROWSER_EXECUTABLE", None),
-            ("NUMERA_BROWSER_EXEC_OWNER", None),
-            ("NUMERA_HELPER_UNITS", None),
-            ("NUMERA_HELPER_SCOPE", None),
-            ("NUMERA_PASSWORD", None),
-        ]);
-        let mut opts = json!({});
-        oe::prepare(&mut opts, "/missing")?;
-        assert!(oe::enter().is_none());
-    }
+    let mut opts = json!({});
+    oe::prepare_with(&mut opts, "/missing", None, None, Err(VarError::NotPresent))?;
+    assert!(oe::enter_with(None, None, Err(VarError::NotPresent), None, None).is_none());
 
     let r_os = OsString::from(&receipt);
     let p_os = OsString::from(&parent_receipt);
-    let bp_os = OsString::from(&bad_parent);
-    let secret = OsString::from("should-not-leak");
-    let scope = OsString::from("scope-1");
-    let exe_os = OsString::from(&exe);
-    let bad_owner = OsString::from("bad");
-    let bad_owner_num = OsString::from("1:2:bad");
-    let valid_owner = OsString::from(format!("{}:1:1", std::process::id()));
-    let bad_parent_jobs = tmp.path().join("root-b").join("sessions");
-    fs::create_dir_all(&bad_parent_jobs)?;
-    let sessions_parent = bad_parent_jobs.join("sess_1.units");
-    fs::write(&sessions_parent, b"{}")?;
     let sp_os = OsString::from(&sessions_parent);
+    let exe_os = OsString::from(&exe);
 
-    {
-        let _g = EnvGuard::set(&[
-            ("NUMERA_BROWSER_UNITS", Some(&r_os)),
-            ("NUMERA_PASSWORD", Some(&secret)),
-            ("NUMERA_HELPER_UNITS", None),
-            ("NUMERA_HELPER_SCOPE", None),
-        ]);
-        let mut opts = json!({"channel": "chrome"});
-        assert!(oe::prepare(&mut opts, exe.to_str().unwrap_or("")).is_err());
+    let mut opts = json!({"channel": "chrome"});
+    assert!(
+        oe::prepare_with(
+            &mut opts,
+            exe.to_str().unwrap_or(""),
+            Some(r_os.clone()),
+            None,
+            Err(VarError::NotPresent),
+        )
+        .is_err()
+    );
 
-        let mut opts = json!({"headless": true, "channel": null});
-        assert!(oe::prepare(&mut opts, exe.to_str().unwrap_or("")).is_err());
+    let mut opts = json!({"headless": true, "channel": null});
+    assert!(
+        oe::prepare_with(
+            &mut opts,
+            exe.to_str().unwrap_or(""),
+            Some(r_os.clone()),
+            None,
+            Err(VarError::NotPresent),
+        )
+        .is_err()
+    );
 
-        let mut opts = json!({"executablePath": tmp.path().join("absent").to_string_lossy()});
-        assert_eq!(
-            oe::prepare(&mut opts, "").map_err(|e| e.kind()),
-            Err(io::ErrorKind::NotFound)
-        );
+    let mut opts = json!({"executablePath": tmp.path().join("absent").to_string_lossy()});
+    assert_eq!(
+        oe::prepare_with(
+            &mut opts,
+            "",
+            Some(r_os.clone()),
+            None,
+            Err(VarError::NotPresent),
+        )
+        .map_err(|e| e.kind()),
+        Err(io::ErrorKind::NotFound)
+    );
 
-        let mut opts = json!({"executablePath": exe.to_string_lossy()});
-        oe::prepare(&mut opts, "")?;
-        let envs = opts["env"].as_array().ok_or("missing env")?;
-        assert!(!envs.iter().any(|e| e["name"] == "NUMERA_PASSWORD"));
-        assert!(envs.iter().any(|e| e["name"] == "PW_LANG_NAME"));
-        assert!(
-            envs.iter()
-                .any(|e| e["name"] == "NUMERA_BROWSER_EXEC_OWNER")
-        );
-    }
+    let mut opts = json!({
+        "executablePath": exe.to_string_lossy(),
+        "env": [{"name": "NUMERA_PASSWORD", "value": "leak"}],
+    });
+    oe::prepare_with(
+        &mut opts,
+        "",
+        Some(r_os.clone()),
+        Some(p_os.clone()),
+        Ok("scope-1".into()),
+    )?;
+    let envs = opts["env"].as_array().ok_or("missing env")?;
+    assert!(!envs.iter().any(|e| e["name"] == "NUMERA_PASSWORD"));
+    assert!(
+        envs.iter()
+            .any(|e| e["name"] == "NUMERA_BROWSER_EXEC_OWNER")
+    );
+    assert!(
+        envs.iter()
+            .any(|e| e["name"] == "NUMERA_BROWSER_PARENT_UNITS")
+    );
+    assert!(
+        envs.iter()
+            .any(|e| e["name"] == "NUMERA_BROWSER_PARENT_SCOPE")
+    );
 
-    {
-        let _g = EnvGuard::set(&[
-            ("NUMERA_BROWSER_UNITS", Some(&r_os)),
-            ("NUMERA_HELPER_UNITS", Some(&p_os)),
-            ("NUMERA_HELPER_SCOPE", Some(&scope)),
-        ]);
-        let mut opts = json!({"executablePath": exe.to_string_lossy()});
-        oe::prepare(&mut opts, "")?;
-        let envs = opts["env"].as_array().ok_or("missing env")?;
-        assert!(
-            envs.iter()
-                .any(|e| e["name"] == "NUMERA_BROWSER_PARENT_UNITS")
-        );
-        assert!(
-            envs.iter()
-                .any(|e| e["name"] == "NUMERA_BROWSER_PARENT_SCOPE")
-        );
-    }
+    let mut opts = json!({"executablePath": exe.to_string_lossy()});
+    oe::prepare_with(
+        &mut opts,
+        "",
+        Some(r_os.clone()),
+        None,
+        Err(VarError::NotPresent),
+    )?;
+    let envs = opts["env"].as_array().ok_or("missing env")?;
+    assert!(envs.iter().any(|e| e["name"] == "PW_LANG_NAME"));
 
-    {
-        let _g = EnvGuard::set(&[
-            ("NUMERA_BROWSER_UNITS", Some(&r_os)),
-            ("NUMERA_HELPER_UNITS", Some(&sp_os)),
-        ]);
-        let mut opts = json!({"executablePath": exe.to_string_lossy()});
-        assert!(oe::prepare(&mut opts, "").is_err());
-    }
-    let _ = bp_os;
+    let mut opts = json!({"executablePath": exe.to_string_lossy()});
+    assert!(
+        oe::prepare_with(
+            &mut opts,
+            "",
+            Some(r_os.clone()),
+            Some(sp_os),
+            Err(VarError::NotPresent),
+        )
+        .is_err()
+    );
 
+    let valid_owner = format!("{}:1:1", std::process::id());
     for (units, owner) in [
-        (None, None),
-        (Some(&r_os), Some(&bad_owner)),
-        (Some(&r_os), Some(&bad_owner_num)),
-        (Some(&r_os), Some(&valid_owner)),
+        (None, Err(VarError::NotPresent)),
+        (Some(r_os.clone()), Ok("bad".into())),
+        (Some(r_os.clone()), Ok("1:2:bad".into())),
+        (Some(r_os), Ok(valid_owner)),
     ] {
-        let _g = EnvGuard::set(&[
-            ("NUMERA_BROWSER_EXECUTABLE", Some(&exe_os)),
-            ("NUMERA_BROWSER_UNITS", units),
-            ("NUMERA_BROWSER_EXEC_OWNER", owner),
-        ]);
-        assert_eq!(oe::enter(), Some(std::process::ExitCode::FAILURE));
+        assert_eq!(
+            oe::enter_with(Some(exe_os.clone()), units, owner, None, None),
+            Some(std::process::ExitCode::FAILURE)
+        );
     }
 
     tmp.cleanup()?;
@@ -622,54 +583,32 @@ fn acquisition_routes_full_contracts() -> Result<(), Box<dyn std::error::Error>>
 
 #[test]
 fn native_password_and_human_presentation_contracts() -> Result<(), Box<dyn std::error::Error>> {
-    use std::sync::atomic::AtomicBool;
     let cancel = Arc::new(AtomicBool::new(false));
+    let cancelled = Arc::new(AtomicBool::new(true));
     let as_map = |v: Value| v.as_object().cloned().unwrap_or_default();
 
-    assert!(native_password::prepare(&as_map(json!({"command": "list"})), cancel.clone()).is_ok());
-    assert!(
-        native_password::prepare(
-            &as_map(json!({"command": "vault", "vault_command": "enable", "json": true})),
-            cancel.clone(),
-        )
-        .is_ok()
-    );
-    assert!(
-        native_password::prepare(
-            &as_map(json!({"command": "vault", "vault_command": "change", "detach": true})),
-            cancel.clone(),
-        )
-        .is_ok()
-    );
-    assert!(
-        native_password::prepare(
-            &as_map(json!({"command": "vault", "vault_command": "enable", "password": "pw"})),
-            cancel.clone(),
-        )
-        .is_ok()
-    );
-    assert!(
-        native_password::prepare(
-            &as_map(json!({"command": "vault", "vault_command": "change", "password": "pw", "new_password": "nw"})),
-            cancel.clone(),
-        )
-        .is_ok()
-    );
-    assert!(
-        native_password::prepare(
-            &as_map(json!({"command": "vault", "vault_command": "resume", "password": "pw", "new_password": "nw"})),
-            cancel.clone(),
-        )
-        .is_ok()
-    );
-    // Pre-cancelled token exercises read/abort cleanly without blocking on a live console.
-    let _ = native_password::prepare(
-        &as_map(json!({"command": "vault", "vault_command": "resume", "password": "pw"})),
-        Arc::new(AtomicBool::new(true)),
-    );
+    for req in [
+        json!({"command": "list"}),
+        json!({"command": "vault", "vault_command": "enable", "json": true}),
+        json!({"command": "vault", "vault_command": "change", "detach": true}),
+        json!({"command": "vault", "vault_command": "enable", "password": "pw"}),
+        json!({"command": "vault", "vault_command": "change", "password": "pw", "new_password": "nw"}),
+        json!({"command": "vault", "vault_command": "resume", "password": "pw", "new_password": "nw"}),
+    ] {
+        assert!(native_password::prepare(&as_map(req), cancel.clone()).is_ok());
+    }
+    for prompt_req in [
+        json!({"command": "vault", "vault_command": "enable"}),
+        json!({"command": "vault", "vault_command": "change", "password": "pw"}),
+        json!({"command": "vault", "vault_command": "resume", "password": "pw"}),
+    ] {
+        let _ = native_password::prepare(&as_map(prompt_req), cancelled.clone());
+    }
 
     let tmp = common::TempDirectory::new("human-presentation-contract")?;
     let root = tmp.path();
+    let export_json = root.join("human-export.json");
+    let backup_zip = root.join("human-backup.zip");
     let repo = ProfileRepo::new(root.to_path_buf(), None);
     let sessions = Registry::new(root.to_path_buf(), "test-host".into(), None)?;
     let mut installed = BTreeMap::new();
@@ -722,6 +661,16 @@ fn native_password_and_human_presentation_contracts() -> Result<(), Box<dyn std:
         json!({"command": "list"}),
         json!({"command": "show", "ref": pid}),
         json!({"command": "stop", "ref": pid}),
+        json!({"command": "edit", "ref": pid, "notes": "human-note", "tags": ["t1"]}),
+        json!({"command": "regen", "ref": pid}),
+        json!({"command": "check", "ref": pid}),
+        json!({"command": "default-engine", "name": "playwright"}),
+        json!({"command": "bulk-create", "count": 1, "prefix": "HB", "os": ["windows"]}),
+        json!({"command": "export", "ref": pid, "file": export_json.to_string_lossy()}),
+        json!({"command": "import", "file": export_json.to_string_lossy()}),
+        json!({"command": "backup", "ref": pid, "file": backup_zip.to_string_lossy()}),
+        json!({"command": "restore", "file": backup_zip.to_string_lossy(), "new_id": true}),
+        json!({"command": "apply", "ref": [pid], "notes": "applied", "yes": true}),
         json!({"command": "capabilities"}),
         json!({"command": "support"}),
         json!({"command": "scrapling", "scrapling_command": "status"}),
@@ -745,6 +694,9 @@ fn native_password_and_human_presentation_contracts() -> Result<(), Box<dyn std:
     }
 
     let _ = run(json!({"command": "delete", "ref": [pid], "trash": true, "yes": true}));
+    let _ = run(json!({"command": "trash", "trash_command": "restore", "ref": pid}));
+    let _ = run(json!({"command": "delete", "ref": [pid], "trash": true, "yes": true}));
+    let _ = run(json!({"command": "trash", "trash_command": "empty", "yes": true}));
     let c2 = run(json!({"command": "create", "name": "DeletePerm", "os": "Windows"}))?;
     let p2 = c2.payload["id"].as_str().unwrap_or("DeletePerm").to_owned();
     let _ = run(json!({"command": "delete", "ref": [p2], "yes": true}));
