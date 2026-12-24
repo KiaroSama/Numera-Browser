@@ -156,7 +156,7 @@ rustls-native-certs = "=0.8.5"
 hickory-resolver = { version = "0.26.3", default-features = false, features = ["system-config", "tokio"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["preserve_order", "arbitrary_precision", "float_roundtrip"] }
-quick-xml = "=0.42.0"
+quick-xml = "=0.43.0"
 sha2 = "0.11.3"
 subtle = "2.6.1"
 getrandom = "0.4.4"
