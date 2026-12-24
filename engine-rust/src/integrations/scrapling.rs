@@ -647,3 +647,21 @@ mod isolated_http_tests {
         Ok(())
     }
 }
+
+#[cfg(feature = "test-support")]
+#[doc(hidden)]
+pub mod test_seams {
+    use super::*;
+    pub fn isolated_destination(address: std::net::IpAddr) -> bool {
+        super::isolated_destination(address)
+    }
+    pub fn isolated_addresses(addresses: &[std::net::SocketAddr]) -> io::Result<()> {
+        super::isolated_addresses(addresses)
+    }
+    pub fn isolated_fetch_failure(timed_out: bool) -> io::Error {
+        super::isolated_fetch_failure(timed_out)
+    }
+    pub fn python_command(executable: &Path) -> Command {
+        super::python(executable)
+    }
+}

@@ -13,7 +13,13 @@ use serde_json::{Value, json};
 use std::{collections::BTreeMap, fs, time::Duration};
 use tower::ServiceExt;
 
+#[path = "parity_inventory/acquisition_and_scrapling.rs"]
+mod acquisition_and_scrapling;
+#[path = "parity_inventory/cli_workflows_and_jobs.rs"]
+mod cli_workflows_and_jobs;
 mod common;
+#[path = "parity_inventory/domain_cli_and_camoufox.rs"]
+mod domain_cli_and_camoufox;
 #[path = "parity_inventory/runtime_contracts.rs"]
 mod runtime_contracts;
 

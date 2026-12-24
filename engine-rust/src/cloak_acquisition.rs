@@ -371,3 +371,32 @@ mod vendor;
 use archive::unpack;
 pub use archive::verified_manifest;
 pub use vendor::NativeVendor;
+
+#[cfg(feature = "test-support")]
+#[doc(hidden)]
+pub mod test_seams {
+    use super::*;
+    pub fn archive_name(metadata: &Metadata) -> String {
+        vendor::archive_name(metadata)
+    }
+    pub fn unpack(archive: &Path, root: &Path, cancelled: &AtomicBool) -> io::Result<()> {
+        archive::unpack(archive, root, cancelled)
+    }
+    pub fn flatten(root: &Path) -> io::Result<()> {
+        archive::flatten(root)
+    }
+    pub async fn download(
+        request: reqwest::RequestBuilder,
+        path: &Path,
+        expected: &str,
+        cancelled: &AtomicBool,
+    ) -> io::Result<()> {
+        archive::download(request, path, expected, cancelled).await
+    }
+    pub async fn controlled<T>(
+        future: impl std::future::Future<Output = io::Result<T>>,
+        cancelled: &AtomicBool,
+    ) -> io::Result<T> {
+        vendor::controlled(future, cancelled).await
+    }
+}

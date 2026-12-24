@@ -126,3 +126,11 @@ pub fn apply_with(
         |runtime, cancelled| parser_check(&runtime.python, cancelled),
     )
 }
+
+pub fn prerequisite_failure(error: &io::Error) -> Option<&'static str> {
+    super::install::prerequisite_failure(error)
+}
+
+pub fn fetch(url: &str, limit: usize) -> io::Result<Vec<u8>> {
+    super::install::fetch(url, limit)
+}
