@@ -225,3 +225,18 @@ pub(super) async fn resolve_exit_ip(options: &Map<String, Value>) -> io::Result<
     }
     Ok(None)
 }
+
+#[cfg(feature = "test-support")]
+pub mod test_seams {
+    use super::*;
+
+    pub fn proxy_config(
+        proxy: Option<&Value>,
+    ) -> io::Result<(Option<Value>, Vec<String>, Option<String>)> {
+        super::proxy_config(proxy)
+    }
+
+    pub async fn resolve_exit_ip(options: &Map<String, Value>) -> io::Result<Option<String>> {
+        super::resolve_exit_ip(options).await
+    }
+}

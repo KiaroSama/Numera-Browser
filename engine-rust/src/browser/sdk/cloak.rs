@@ -5,6 +5,8 @@
 //! resources, validates a license over HTTP, or reads/writes an implicit home.
 #[path = "cloak_proxy.rs"]
 mod cloak_proxy;
+#[cfg(feature = "test-support")]
+pub use cloak_proxy::test_seams as proxy_test_seams;
 use cloak_proxy::{proxy_config, resolve_exit_ip};
 use serde_json::{Map, Value};
 use std::{

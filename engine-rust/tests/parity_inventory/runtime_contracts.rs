@@ -397,3 +397,282 @@ fn cli_application_crud_and_engine_binary_contracts() -> Result<(), Box<dyn std:
     tmp.cleanup()?;
     Ok(())
 }
+
+#[cfg(feature = "native-browser")]
+#[test]
+fn cloak_proxy_config_and_exit_ip_contracts() -> Result<(), Box<dyn std::error::Error>> {
+    use numera_core::browser::sdk::cloak::proxy_test_seams as px;
+
+    assert_eq!(px::proxy_config(None)?, (None, vec![], None));
+    assert_eq!(px::proxy_config(Some(&Value::Null))?, (None, vec![], None));
+    assert!(px::proxy_config(Some(&json!(123))).is_err());
+
+    let (val, args, url) = px::proxy_config(Some(&json!("127.0.0.1:8080")))?;
+    assert!(val.is_some());
+    assert!(args.is_empty());
+    assert_eq!(url.as_deref(), Some("http://127.0.0.1:8080"));
+
+    let (val, args, url) = px::proxy_config(Some(&json!("http://proxy.example:8080")))?;
+    assert!(val.is_some());
+    assert!(args.is_empty());
+    assert_eq!(url.as_deref(), Some("http://proxy.example:8080"));
+
+    let (val, args, url) = px::proxy_config(Some(&json!(
+        "http://user%20a:p%3Ass@Proxy.Example:8080/path?q=1#frag"
+    )))?;
+    assert!(val.is_none());
+    assert_eq!(args.len(), 1);
+    assert!(
+        url.as_deref()
+            .is_some_and(|u| u.starts_with("http://user%20a:p%3Ass@proxy.example:8080/path"))
+    );
+
+    let (_, _, url) = px::proxy_config(Some(&json!("http://alice@proxy.example:8080")))?;
+    assert_eq!(url.as_deref(), Some("http://alice@proxy.example:8080"));
+
+    let (_, _, url) = px::proxy_config(Some(&json!("http://u:p@[::1]:8080")))?;
+    assert_eq!(url.as_deref(), Some("http://u:p@[::1]:8080"));
+
+    let (val, args, url) = px::proxy_config(Some(&json!("socks5://user:pass@Proxy.Example:1080")))?;
+    assert!(val.is_none());
+    assert_eq!(args.len(), 1);
+    assert_eq!(
+        url.as_deref(),
+        Some("socks5://user:pass@proxy.example:1080")
+    );
+
+    let (val, args, url) = px::proxy_config(Some(&json!("socks5h://proxy.example:1080")))?;
+    assert!(val.is_none());
+    assert_eq!(args.len(), 1);
+    assert_eq!(url.as_deref(), Some("socks5h://proxy.example:1080"));
+
+    let (_, _, url) = px::proxy_config(Some(&json!("http://[::1")))?;
+    assert_eq!(url.as_deref(), Some("http://[::1"));
+
+    let (val, args, url) = px::proxy_config(Some(&json!({
+        "server": "http://proxy.example:8080/p?x=1;a=2",
+        "username": "u%1",
+        "password": "p@2",
+        "bypass": "localhost",
+    })))?;
+    assert!(val.is_none());
+    assert_eq!(args.len(), 2);
+    assert!(url.as_deref().is_some_and(|u| u.contains("u%251:p%402@")));
+
+    let (_, _, url) = px::proxy_config(Some(&json!({
+        "server": "http://proxy.example:8080",
+        "username": "u",
+        "password": "",
+    })))?;
+    assert_eq!(url.as_deref(), Some("http://u@proxy.example:8080"));
+
+    let (val, args, url) = px::proxy_config(Some(&json!({"server": "socks5://127.0.0.1:1080"})))?;
+    assert!(val.is_none());
+    assert_eq!(args.len(), 1);
+    assert_eq!(url.as_deref(), Some("socks5://127.0.0.1:1080"));
+
+    let (val, args, _) = px::proxy_config(Some(&json!({"server": "proxy.example:8080"})))?;
+    assert!(val.is_some());
+    assert!(args.is_empty());
+
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    let map = |v: Value| v.as_object().cloned().unwrap_or_default();
+    assert_eq!(
+        rt.block_on(px::resolve_exit_ip(&map(
+            json!({"resolved_exit_ip": "203.0.113.10"})
+        )))?,
+        Some("203.0.113.10".into())
+    );
+    assert!(
+        rt.block_on(px::resolve_exit_ip(&map(
+            json!({"resolved_exit_ip": "not-an-ip"})
+        )))
+        .is_err()
+    );
+    assert_eq!(rt.block_on(px::resolve_exit_ip(&map(json!({}))))?, None);
+    assert_eq!(
+        rt.block_on(px::resolve_exit_ip(&map(json!({
+            "geoip": true,
+            "timezone": "UTC",
+            "locale": "en-US",
+        }))))?,
+        None
+    );
+    assert_eq!(
+        rt.block_on(px::resolve_exit_ip(&map(json!({
+            "geoip": true,
+            "timezone_id": "UTC",
+            "args": ["--lang=en-US"],
+        }))))?,
+        None
+    );
+    Ok(())
+}
+
+#[test]
+fn automation_commands_workflow_profiles_and_update_contracts()
+-> Result<(), Box<dyn std::error::Error>> {
+    use numera_core::{
+        cli::application::Application, ownership::registry::Registry, storage::repo::ProfileRepo,
+    };
+    use std::collections::BTreeMap;
+
+    let tmp = common::TempDirectory::new("auto-cmd-contracts")?;
+    let root = tmp.path();
+    let repo = ProfileRepo::new(root.to_path_buf(), None);
+    let sessions = Registry::new(root.to_path_buf(), "auto-host".into(), None)?;
+    let mut installed = BTreeMap::new();
+    installed.insert("playwright".into(), true);
+    let app = Application {
+        root,
+        home: root,
+        repo: &repo,
+        installed: &installed,
+        host: "auto-host",
+        password: None,
+        environment_token: false,
+        sessions: &sessions,
+        browser: None,
+    };
+
+    let run = |v: Value| {
+        let args = v.as_object().cloned().unwrap_or_default();
+        let mut out = Output::new(Vec::new(), Vec::new(), true, false);
+        app.execute_with_output(
+            &args,
+            1_700_000_000.0,
+            |_| Ok(true),
+            || false,
+            || Ok(String::new()),
+            &mut out,
+        )
+    };
+
+    let created = run(json!({"command": "create", "name": "AutoProf", "os": "Windows"}))?;
+    assert_eq!(created.exit, 0);
+    let pid = created.payload["id"]
+        .as_str()
+        .or_else(|| created.payload["profile"]["id"].as_str())
+        .ok_or("create missing profile id")?
+        .to_owned();
+
+    assert_eq!(
+        run(json!({"command": "engines", "engines_command": "status"}))?.exit,
+        0
+    );
+    assert_eq!(run(json!({"command": "capabilities"}))?.exit, 0);
+    let _ = run(json!({"command": "pages", "profile_id": pid}));
+    let _ = run(json!({"command": "page", "profile": pid, "page_command": "bogus"}));
+
+    assert_eq!(
+        run(json!({"command": "workflow", "workflow_command": "list"}))?.exit,
+        0
+    );
+    assert_eq!(
+        run(json!({"command": "workflow", "workflow_command": "runs"}))?.exit,
+        0
+    );
+    let _ = run(json!({
+        "command": "workflow",
+        "workflow_command": "save",
+        "workflow": "not-json",
+    }));
+    let _ = run(json!({
+        "command": "workflow",
+        "workflow_command": "save",
+        "workflow": "x".repeat(129 * 1024),
+    }));
+    let saved = run(json!({
+        "command": "workflow",
+        "workflow_command": "save",
+        "workflow": json!({
+            "id": "qa_auto_1",
+            "name": "QA Auto",
+            "kind": "qa",
+            "steps": [{"action": "snapshot"}],
+        }).to_string(),
+    }));
+    if let Ok(out) = saved
+        && out.exit == 0
+    {
+        let _ =
+            run(json!({"command": "workflow", "workflow_command": "delete", "id": "qa_auto_1"}));
+    }
+    for req in [
+        json!({"command": "workflow", "workflow_command": "results", "run_id": "missing-run"}),
+        json!({"command": "workflow", "workflow_command": "export", "run_id": "missing-run", "format": "json"}),
+        json!({"command": "workflow", "workflow_command": "cancel", "run_id": "missing-run"}),
+        json!({"command": "workflow", "workflow_command": "run", "id": "missing-wf", "profile_ids": [pid]}),
+        json!({"command": "workflow", "workflow_command": "run", "id": "missing-wf", "profile_ids": [pid], "page_bindings": {pid.clone(): "pg_1"}}),
+        json!({"command": "workflow", "workflow_command": "bogus"}),
+        json!({"command": "fleet", "fleet_command": "bogus"}),
+        json!({"command": "fleet", "fleet_command": "navigate", "profile_ids": [123]}),
+        json!({"command": "profile", "id": pid}),
+        json!({"command": "profiles", "profiles_command": "bogus"}),
+        json!({"command": "update", "update_command": "apply"}),
+        json!({"command": "update", "update_command": "bogus"}),
+    ] {
+        let _ = run(req);
+    }
+
+    assert_eq!(
+        run(json!({"command": "profiles", "profiles_command": "capabilities", "id": pid}))?.exit,
+        0
+    );
+    assert_eq!(
+        run(json!({"command": "profiles", "profiles_command": "identity", "identity_command": "show", "id": pid}))?.exit,
+        0
+    );
+    assert_eq!(
+        run(json!({"command": "profiles", "profiles_command": "identity", "identity_command": "regenerate", "id": pid}))?.exit,
+        1
+    );
+    let cam = run(
+        json!({"command": "create", "name": "CamProf", "engine": "camoufox", "os": "Windows"}),
+    )?;
+    let cid = cam.payload["id"]
+        .as_str()
+        .or_else(|| cam.payload["profile"]["id"].as_str())
+        .ok_or("create camoufox missing profile id")?
+        .to_owned();
+    assert_eq!(
+        run(json!({"command": "profiles", "profiles_command": "identity", "identity_command": "show", "id": cid}))?.exit,
+        0
+    );
+    assert_eq!(
+        run(json!({"command": "profiles", "profiles_command": "identity", "identity_command": "regenerate", "id": cid}))?.exit,
+        0
+    );
+
+    assert_eq!(
+        run(json!({"command": "update", "update_command": "config"}))?.exit,
+        0
+    );
+    assert_eq!(
+        run(json!({
+            "command": "update",
+            "update_command": "config",
+            "app_auto_update": "false",
+            "browser_core_auto_update": "false",
+            "clean_old_versions_on_update": "false",
+        }))?
+        .exit,
+        0
+    );
+    assert_eq!(
+        run(json!({
+            "command": "update",
+            "update_command": "config",
+            "app_auto_update": "true",
+            "browser_core_auto_update": "true",
+            "clean_old_versions_on_update": "true",
+        }))?
+        .exit,
+        0
+    );
+
+    tmp.cleanup()?;
+    Ok(())
+}
