@@ -2186,6 +2186,7 @@
         "summary": "Get embedded local device and preset catalog counts",
         "operationId": "native_catalog_summary",
         "x-cli-command": "catalog",
+        "x-mcp-tool": "catalog",
         "security": [
           {
             "NativeApiBearer": []
@@ -2196,7 +2197,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Catalog summary and section counts"
+            "description": "Catalog summary and section counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/NativeError401"
@@ -2209,6 +2217,7 @@
         "summary": "Get one section of the embedded local device catalog",
         "operationId": "native_catalog_section",
         "x-cli-command": "catalog",
+        "x-mcp-tool": "catalog",
         "security": [
           {
             "NativeApiBearer": []
@@ -2229,7 +2238,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Requested catalog section payload"
+            "description": "Requested catalog section payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/NativeError401"
@@ -2245,6 +2261,7 @@
         "summary": "List all 17 Scrapling v0.5.4 tools and runtime availability",
         "operationId": "native_scrapling_tools_list",
         "x-cli-command": "scrapling tools",
+        "x-mcp-tool": "scrapling_tools",
         "security": [
           {
             "NativeApiBearer": []
@@ -2255,7 +2272,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Exact 17 Scrapling tools catalog"
+            "description": "Exact 17 Scrapling tools catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/NativeError401"
@@ -2268,6 +2292,7 @@
         "summary": "Run one authorized Scrapling tool fail-closed",
         "operationId": "native_scrapling_tool_run",
         "x-cli-command": "scrapling run",
+        "x-mcp-tool": "scrapling_run",
         "security": [
           {
             "NativeApiBearer": []
@@ -2288,7 +2313,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Tool result"
+            "description": "Tool result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid arguments"

@@ -183,5 +183,8 @@ pub(crate) fn http_tool(tool: &str) -> bool {
             | "search"
             | "cache_status"
             | "cache_clean"
+            | "catalog"
+            | "scrapling_tools"
+            | "scrapling_run"
     )
 }

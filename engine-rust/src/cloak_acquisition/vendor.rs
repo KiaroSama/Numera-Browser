@@ -606,6 +606,13 @@ mod tests {
             fs::create_dir_all(parent)?;
         }
         fs::write(&meta.binary, b"stub-binary")?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut perms = fs::metadata(&meta.binary)?.permissions();
+            perms.set_mode(0o755);
+            fs::set_permissions(&meta.binary, perms)?;
+        }
         assert_eq!(vendor.ensure_binary(&meta, &cancelled)?, meta.binary);
 
         let _ = client(Duration::from_secs(5))?;

@@ -637,5 +637,33 @@ pub(super) fn capabilities() -> Vec<Capability> {
             commands: &["cache_clean"],
             transport: false,
         },
+        Capability {
+            name: "catalogSummary",
+            method: "GET",
+            path: "/api/catalog",
+            commands: &["catalog"],
+            transport: false,
+        },
+        Capability {
+            name: "catalogSection",
+            method: "GET",
+            path: "/api/catalog/{section}",
+            commands: &["catalog"],
+            transport: false,
+        },
+        Capability {
+            name: "scraplingTools",
+            method: "GET",
+            path: "/api/scrapling/tools",
+            commands: &["scrapling_tools"],
+            transport: false,
+        },
+        Capability {
+            name: "scraplingToolRun",
+            method: "POST",
+            path: "/api/scrapling/tools/{name}",
+            commands: &["scrapling_run"],
+            transport: false,
+        },
     ]
 }

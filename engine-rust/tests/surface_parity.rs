@@ -202,7 +202,7 @@ fn v038_api_entries_match_the_cli_and_mcp_catalog() -> Result<(), Box<dyn std::e
             inspected += 1;
         }
     }
-    assert_eq!(inspected, 28);
+    assert_eq!(inspected, 32);
     Ok(())
 }
 
