@@ -29,6 +29,8 @@ struct Runtime {
     last_poll: f64,
     update_next: f64,
     last_focus: String,
+    last_markup: String,
+    last_theme: String,
     disposed: bool,
 }
 impl Drop for Runtime {

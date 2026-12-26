@@ -1,6 +1,6 @@
 [package]
 name = "numera-desktop"
-version = "0.60.0"
+version = "0.70.0"
 edition = "2021"
 rust-version = "1.100.1"
 description = "Numera Browser desktop shell"
@@ -42,7 +42,9 @@ flate2 = "1.1.11"
 windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Graphics_Dwm",
+    "Win32_System_DataExchange",
     "Win32_System_JobObjects",
+    "Win32_System_Memory",
     "Win32_System_Registry",
     "Win32_System_Threading", # gates the limit structs
     "Win32_Security",         # gates CreateJobObjectW (SECURITY_ATTRIBUTES)

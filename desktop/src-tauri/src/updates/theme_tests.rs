@@ -220,3 +220,122 @@ fn open_external_enforces_origin_token_and_github_allowlist() -> io::Result<()> 
     assert_eq!(*opened.lock().expect("opener state"), [allowed]);
     Ok(())
 }
+
+#[test]
+fn window_and_clipboard_routes_enforce_origin_token_and_validation() -> io::Result<()> {
+    let fixture = Scratch::new();
+    let service = Service::new(fixture.0.clone(), 1, "fixture".into(), Arc::new(|| {}))?;
+    let actions = Arc::new(Mutex::new(Vec::<String>::new()));
+    let copied = Arc::new(Mutex::new(Vec::<String>::new()));
+    let act_rec = Arc::clone(&actions);
+    let clip_rec = Arc::clone(&copied);
+    let bridge = bridge::Bridge::start_with_desktop_handlers(
+        service,
+        1,
+        bridge::Bridge::listen()?,
+        bridge::DesktopHandlers {
+            theme: None,
+            external: None,
+            window: Some(Arc::new(move |action| {
+                act_rec
+                    .lock()
+                    .expect("window state")
+                    .push(action.to_owned());
+                Ok(action == "toggle-maximize")
+            })),
+            clipboard: Some(Arc::new(move |text| {
+                clip_rec.lock().expect("clip state").push(text.to_owned());
+                Ok(())
+            })),
+        },
+    )?;
+    let injection = bridge.injection();
+    let (_, config) = injection.split_once("{value:").expect("bridge injection");
+    let config: serde_json::Value = serde_json::from_str(
+        config
+            .split_once(",configurable:")
+            .expect("bridge config")
+            .0,
+    )?;
+    let endpoint = config["endpoint"].as_str().expect("bridge endpoint");
+    let token = config["token"].as_str().expect("bridge token");
+
+    assert_eq!(
+        post_route(endpoint, "/window", bridge.origin(), None, "{}")?.0,
+        403
+    );
+    assert_eq!(
+        post_route(
+            endpoint,
+            "/window",
+            bridge.origin(),
+            Some(token),
+            r#"{"action":"explode"}"#
+        )?
+        .0,
+        400
+    );
+    assert_eq!(
+        post_route(
+            endpoint,
+            "/window",
+            bridge.origin(),
+            Some(token),
+            r#"{"action":"toggle-maximize"}"#
+        )?,
+        (
+            200,
+            json!({"ok": true, "action": "toggle-maximize", "maximized": true})
+        )
+    );
+    assert_eq!(
+        post_route(
+            endpoint,
+            "/clipboard",
+            bridge.origin(),
+            None,
+            r#"{"text":"abc"}"#
+        )?
+        .0,
+        403
+    );
+    assert_eq!(
+        post_route(
+            endpoint,
+            "/clipboard",
+            bridge.origin(),
+            Some(token),
+            r#"{"text":""}"#
+        )?
+        .0,
+        400
+    );
+    let too_big = "a".repeat(8193);
+    assert_eq!(
+        post_route(
+            endpoint,
+            "/clipboard",
+            bridge.origin(),
+            Some(token),
+            &json!({"text": too_big}).to_string()
+        )?
+        .0,
+        400
+    );
+    assert_eq!(
+        post_route(
+            endpoint,
+            "/clipboard",
+            bridge.origin(),
+            Some(token),
+            r#"{"text":"bc1qmth5m03pu5hujw5xw5jmywam3jj3sqwqupesdt"}"#
+        )?,
+        (200, json!({"ok": true}))
+    );
+    assert_eq!(*actions.lock().expect("window state"), ["toggle-maximize"]);
+    assert_eq!(
+        *copied.lock().expect("clip state"),
+        ["bc1qmth5m03pu5hujw5xw5jmywam3jj3sqwqupesdt"]
+    );
+    Ok(())
+}

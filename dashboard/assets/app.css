@@ -4,41 +4,46 @@
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 140ms; --dur: 170ms; --dur-slow: 200ms;
-  --bg-rail: #0d0f14;
-  --bg-0: #11141b;
-  --bg-1: #171b24;
-  --bg-2: #1e2330;
-  --bg-3: #242a38;
-  --bg-hover: #1e2330;
-  --bd-1: #262c3a;
-  --bd-2: #343c4e;
-  --bd-3: #465068;
-  --tx-1: #f1f3f8;
-  --tx-2: #a9b1c3;
-  --tx-3: #8b94a8;
-  --tx-4: #8b94a8;
-  --bg: #11141b;
-  --bg2: #171b24;
-  --surface: #171b24;
-  --surface2: #1e2330;
-  --line: #5c667d;
-  --lineSoft: #262c3a;
-  --text: #f1f3f8;
-  --muted: #a9b1c3;
-  --dim: #8b94a8;
-  --violet: #8b7cff;
-  --violetDeep: #6d5ce8;
-  --violetDim: rgba(139, 124, 255, 0.14);
-  --lilac: #b7adff;
-  --mint: #34d399;
-  --mintDim: rgba(52, 211, 153, 0.14);
+  --bg-rail: #191a24;
+  --bg-0: #1e1f2b;
+  --bg-1: #232433;
+  --bg-2: #2c2d3d;
+  --bg-3: #333548;
+  --bg-hover: #2c2d3d;
+  --bd-1: #323446;
+  --bd-2: #3d4056;
+  --bd-3: #4e526b;
+  --tx-1: #f1f2f6;
+  --tx-2: #b4b7c9;
+  --tx-3: #9499b3;
+  --tx-4: #9499b3;
+  --bg: #1e1f2b;
+  --bg2: #232433;
+  --surface: #232433;
+  --surface2: #2c2d3d;
+  --line: #4e526b;
+  --lineSoft: #323446;
+  --text: #f1f2f6;
+  --muted: #b4b7c9;
+  --dim: #9499b3;
+  --violet: #00c49a;
+  --violetDeep: #008065;
+  --violetDim: rgba(0, 196, 154, 0.14);
+  --lilac: #34d399;
+  --mint: #00c49a;
+  --mintDim: rgba(0, 196, 154, 0.14);
   --amber: #f5b942;
   --amberDim: rgba(245, 185, 66, 0.14);
-  --red: #ff6b7a;
-  --redDim: rgba(255, 107, 122, 0.14);
-  --grey: #8b94a8;
-  --radius-sm: 6px; --radius: 8px; --radius-lg: 12px;
-  --focus-ring: #b7adff;
+  --red: #ff7070;
+  --redDim: rgba(255, 112, 112, 0.14);
+  --grey: #9499b3;
+  --radius-sm: 4px; --radius: 6px; --radius-lg: 8px;
+  --focus-ring: #00c49a;
+  --gl-titlebar: #191a23;
+  --gl-drawer: #2c2d3d;
+  --gl-cta: #008065;
+  --gl-cta-hover: #006e56;
+  --gl-cta-active: #005e49;
 
   /* Semantic layer */
   --surface-page: var(--bg);
@@ -58,40 +63,45 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-rail: #eceef3;
-  --bg-0: #f4f5f9;
+  --bg-rail: #fafafa;
+  --bg-0: #ffffff;
   --bg-1: #ffffff;
-  --bg-2: #f0f2f7;
-  --bg-3: #e5e8f0;
-  --bg-hover: #f0f2f7;
-  --bd-1: #dfe3ec;
-  --bd-2: #c9d0dd;
-  --bd-3: #adb6c8;
-  --tx-1: #141720;
-  --tx-2: #4a5165;
-  --tx-3: #5d657a;
-  --tx-4: #5d657a;
-  --bg: #f4f5f9;
+  --bg-2: #f6f6f6;
+  --bg-3: #eceef2;
+  --bg-hover: #f3f4f6;
+  --bd-1: #e5e7eb;
+  --bd-2: #d1d5db;
+  --bd-3: #b6bcc8;
+  --tx-1: #181a24;
+  --tx-2: #4b5063;
+  --tx-3: #5c6278;
+  --tx-4: #5c6278;
+  --bg: #ffffff;
   --bg2: #ffffff;
   --surface: #ffffff;
-  --surface2: #f0f2f7;
-  --line: #7b8499;
-  --lineSoft: #dfe3ec;
-  --text: #141720;
-  --muted: #4a5165;
-  --dim: #5d657a;
-  --violet: #5b4be0;
-  --violetDeep: #5b4be0;
-  --violetDim: rgba(91, 75, 224, 0.11);
-  --lilac: #5b4be0;
-  --mint: #0b7a53;
-  --mintDim: rgba(11, 122, 83, 0.11);
+  --surface2: #f6f6f6;
+  --line: #9ca3af;
+  --lineSoft: #e5e7eb;
+  --text: #181a24;
+  --muted: #4b5063;
+  --dim: #5c6278;
+  --violet: #007a60;
+  --violetDeep: #006650;
+  --violetDim: rgba(0, 122, 96, 0.11);
+  --lilac: #007a60;
+  --mint: #007a60;
+  --mintDim: rgba(0, 122, 96, 0.11);
   --amber: #7a5200;
   --amberDim: rgba(122, 82, 0, 0.11);
-  --red: #b41f2c;
-  --redDim: rgba(180, 31, 44, 0.1);
-  --grey: #5d657a;
-  --focus-ring: #5b4be0;
+  --red: #c62828;
+  --redDim: rgba(198, 40, 40, 0.1);
+  --grey: #5c6278;
+  --focus-ring: #007a60;
+  --gl-titlebar: #f9f9fa;
+  --gl-drawer: #f6f6f6;
+  --gl-cta: #007a60;
+  --gl-cta-hover: #006650;
+  --gl-cta-active: #005442;
 
   /* Semantic layer */
   --surface-page: var(--bg);
@@ -661,6 +671,7 @@ html[data-theme-sweep]::view-transition-group(*) { animation: ps-theme-sweep-hol
 html[data-theme-sweep]::view-transition-old(root),
 html[data-theme-sweep]::view-transition-new(root),
 html[data-theme-sweep]::view-transition-new(numera-theme-sweep) { animation: none; mix-blend-mode: normal; opacity: 1; }
+html[data-theme-sweep]::view-transition-new(root) { z-index: 0; }
 html[data-theme-sweep]::view-transition-old(root) { z-index: 1; }
 html[data-theme-sweep="ltr"]::view-transition-old(root) { clip-path: inset(0 0 0 var(--theme-sweep-cut, 0%)); }
 html[data-theme-sweep="rtl"]::view-transition-old(root) { clip-path: inset(0 var(--theme-sweep-cut, 0%) 0 0); }

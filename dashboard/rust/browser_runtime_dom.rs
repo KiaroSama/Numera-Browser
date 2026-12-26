@@ -41,6 +41,8 @@ pub fn start() -> Result<(), JsValue> {
         last_poll: js_sys::Date::now(),
         update_next: f64::INFINITY,
         last_focus: String::new(),
+        last_markup: String::new(),
+        last_theme: String::new(),
         disposed: false,
     }));
     RUNTIME.with(|global| *global.borrow_mut() = Some(r));
@@ -61,6 +63,36 @@ pub fn start() -> Result<(), JsValue> {
     let root = document()
         .get_element_by_id("root")
         .ok_or_else(|| JsValue::from_str("Missing root"))?;
+    listen(root.clone().into(), "mousedown", move |ev| {
+        let Some(me) = ev.dyn_ref::<web_sys::MouseEvent>() else {
+            return;
+        };
+        if me.button() != 0 {
+            return;
+        }
+        let Some(target) = ev.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
+            return;
+        };
+        if target
+            .closest("button, a, input, select, textarea, kbd")
+            .ok()
+            .flatten()
+            .is_some()
+        {
+            return;
+        }
+        if target
+            .closest("[data-window-drag]")
+            .ok()
+            .flatten()
+            .is_some()
+        {
+            ev.prevent_default();
+            spawn_local(async move {
+                let _ = post_bridge_json("/window", json!({"action": "start-dragging"})).await;
+            });
+        }
+    });
     listen(root.clone().into(), "click", move |ev| {
         let Some(target) = ev
             .target()
@@ -95,12 +127,14 @@ pub fn start() -> Result<(), JsValue> {
             runtime().borrow_mut().last_focus = prev;
         }
         spawn_local(async move {
-            if let Err(err) = handle(&act, &id).await
+            let outcome = handle(&act, &id).await;
+            let theme_ok = act == "theme" && outcome.is_ok();
+            if let Err(err) = outcome
                 && alive()
             {
                 change(|a| a.say(err.message, true));
             }
-            if alive() {
+            if alive() && !theme_ok {
                 draw();
             }
         });
@@ -431,18 +465,24 @@ pub fn draw() {
                     )
                 })
         });
-    let (markup, theme, commands, approval, audit_open) = {
+    let (markup, theme, commands, approval, audit_open, unchanged) = {
         let r = runtime();
         let r = r.borrow();
         let a = &r.state;
+        let markup = render::app(a);
+        let unchanged = markup == r.last_markup && a.theme == r.last_theme;
         (
-            render::app(a),
+            markup,
             a.theme.clone(),
             a.modal == "commands",
             !a.update_approval.is_null(),
             !a.audit_target.is_empty(),
+            unchanged,
         )
     };
+    if unchanged {
+        return;
+    }
     const SCROLL_SELECTORS: [&str; 10] = [
         ".ps-drawer-body",
         ".ps-modal",
@@ -485,6 +525,12 @@ pub fn draw() {
         let _ = html.set_attribute("data-theme", &theme);
     }
     root.set_inner_html(&markup);
+    {
+        let r = runtime();
+        let mut r = r.borrow_mut();
+        r.last_markup = markup;
+        r.last_theme = theme;
+    }
     let mark_steady = |sel: &str| {
         if let Ok(nodes) = root.query_selector_all(sel) {
             for i in 0..nodes.length() {

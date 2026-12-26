@@ -2,7 +2,7 @@
   <img src="docs/brand/Logo.png" width="240" alt="Numera Browser logo" />
 </p>
 
-# Numera Browser
+<h1 align="center">Numera Browser</h1>
 
 <div align="center">
 
@@ -25,7 +25,7 @@
 
 </div>
 
-Numera Browser is a local browser profile manager written in pure Rust (`1.100.1`). Version 0.60.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard, launching maximized with DWM-synced dark/light titlebar) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall Numera Browser.exe`, and all Windows executables carry Authenticode signatures.
+Numera Browser is a local browser profile manager written in pure Rust (`1.100.1`). Version 0.70.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard rebuilt in the GoLogin Saturn dark/light layout with a frameless custom `32px` titlebar, thin-stroke outline icons, collapsible icon rail, in-page 8-tab profile builder with docked `Profile Summary`, right-hand Quick Profile Settings drawer, and synchronized ViewTransition theme sweep) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall Numera Browser.exe`, and all Windows executables carry Authenticode signatures.
 
 ## Key features
 
@@ -36,7 +36,7 @@ Numera Browser is a local browser profile manager written in pure Rust (`1.100.1
 | Batch work and migration | Create, edit, launch or stop multiple profiles in the dashboard, jump anywhere with the `Ctrl+K` Command Palette, and import GoLogin, AdsPower and Multilogin JSON exports. Import and export cookies in JSON or Netscape format. |
 | Credential storage | Optional encrypted vault protects stored secrets such as proxy passwords. Cookie exports and profile backups still need private storage. |
 | Browser drivers | Playwright, Patchright, Camoufox and Cloak have separate registrations in the Rust `DriverRegistry`. See [roadmap](docs/roadmap.md) for the honest `numera_core_v2` boundary. |
-| Desktop, updates and caches | Native Windows titlebar follows dark/light theme with WCAG 2.2 AA contrast. Signed portable updates automatically remove the previous generation and stale staging while preserving user data, and **Settings > Storage & stale caches** lets you measure and clear leftover caches on demand. |
+| Desktop, updates and caches | Frameless custom `32px` titlebar with sidebar collapse toggle, draggable breadcrumb, `Ctrl+K`, dark/light theme sweep, and native minimize/maximize/close controls. Native OS clipboard fallback (`POST /clipboard`) handles unfocused copy actions. Signed portable updates automatically remove the previous generation and stale staging while preserving user data, and **Settings > Storage & stale caches** lets you measure and clear leftover caches on demand. |
 | Extraction and workflows | Scrapling `0.5.4` exposes all 17 tools (`make_request`, `browser_fetch_once`, session, state, interaction, and network inspection) across CLI, HTTP (+ OpenAPI), MCP, and the `Engines > Scrapling` dashboard panel with explicit origin authorization and `SCRAPLING_INTERNAL_REQUESTS=0`. |
 
 ## Install
@@ -61,17 +61,17 @@ On Windows, the signed MSI is the primary installer. For example, in PowerShell 
 run this after verifying the matching download:
 
 ```powershell
-$msi = Get-Item -LiteralPath '.\numera-browser-0.60.0-windows-x64.msi'
+$msi = Get-Item -LiteralPath '.\numera-browser-0.70.0-windows-x64.msi'
 msiexec.exe /i $msi.FullName
 ```
 
 On Linux, use the package manager for the DEB, or make the AppImage executable:
 
 ```bash
-sudo apt install ./numera-browser-0.60.0-linux-x64.deb
+sudo apt install ./numera-browser-0.70.0-linux-x64.deb
 # Or, for AppImage:
-chmod +x ./numera-browser-0.60.0-linux-x64.AppImage
-./numera-browser-0.60.0-linux-x64.AppImage
+chmod +x ./numera-browser-0.70.0-linux-x64.AppImage
+./numera-browser-0.70.0-linux-x64.AppImage
 ```
 
 For a portable ZIP, extract the whole `Numera Browser` directory and leave the

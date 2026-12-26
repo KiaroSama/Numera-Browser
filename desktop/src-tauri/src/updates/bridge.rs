@@ -13,8 +13,19 @@ use std::{
 
 pub type ThemeHandler = Arc<dyn Fn(&str) + Send + Sync>;
 pub type ExternalHandler = Arc<dyn Fn(&str) -> io::Result<()> + Send + Sync>;
+pub type WindowHandler = Arc<dyn Fn(&str) -> io::Result<bool> + Send + Sync>;
+pub type ClipboardHandler = Arc<dyn Fn(&str) -> io::Result<()> + Send + Sync>;
+
+#[derive(Default, Clone)]
+pub struct DesktopHandlers {
+    pub theme: Option<ThemeHandler>,
+    pub external: Option<ExternalHandler>,
+    pub window: Option<WindowHandler>,
+    pub clipboard: Option<ClipboardHandler>,
+}
 
 const ALLOWED_EXTERNAL_PREFIX: &str = "https://github.com/KiaroSama/Numera-Browser";
+const MAX_CLIPBOARD_BYTES: usize = 8192;
 
 /// Strictly allow only the official Numera Browser GitHub repository URL and its subpaths.
 pub fn is_allowed_external_url(url: &str) -> bool {
@@ -76,6 +87,25 @@ impl Bridge {
         theme_handler: Option<ThemeHandler>,
         external_handler: Option<ExternalHandler>,
     ) -> io::Result<Self> {
+        Self::start_with_desktop_handlers(
+            service,
+            engine_port,
+            listener,
+            DesktopHandlers {
+                theme: theme_handler,
+                external: external_handler,
+                window: None,
+                clipboard: None,
+            },
+        )
+    }
+
+    pub fn start_with_desktop_handlers(
+        service: Arc<Service>,
+        engine_port: u16,
+        listener: TcpListener,
+        handlers: DesktopHandlers,
+    ) -> io::Result<Self> {
         let endpoint = format!("http://127.0.0.1:{}", listener.local_addr()?.port());
         let origin = format!("http://127.0.0.1:{engine_port}");
         let token = files::nonce()?;
@@ -95,8 +125,7 @@ impl Bridge {
                             &expected_origin,
                             &expected_token,
                             &service,
-                            theme_handler.as_ref(),
-                            external_handler.as_ref(),
+                            &handlers,
                         );
                     }
                     Ok(_) => {}
@@ -163,8 +192,7 @@ fn answer(
     origin: &str,
     token: &str,
     service: &Arc<Service>,
-    theme_handler: Option<&ThemeHandler>,
-    external_handler: Option<&ExternalHandler>,
+    handlers: &DesktopHandlers,
 ) -> io::Result<()> {
     stream.set_nonblocking(false)?;
     stream.set_read_timeout(Some(Duration::from_secs(2)))?;
@@ -237,7 +265,10 @@ fn answer(
         if method == "OPTIONS" {
             return response(stream, 204, Some(origin), &json!({}));
         }
-        let authorized = if matches!(route.as_str(), "/theme" | "/open-external") {
+        let authorized = if matches!(
+            route.as_str(),
+            "/theme" | "/open-external" | "/window" | "/clipboard"
+        ) {
             seen.get("x-numera-update-token")
                 .is_some_and(|value| equal(value, token))
         } else {
@@ -259,7 +290,8 @@ fn answer(
         .transpose()
         .map_err(io::Error::other)?
         .unwrap_or(0);
-    if size > 4096 || seen.contains_key("transfer-encoding") {
+    let max_body = if route == "/clipboard" { 16384 } else { 4096 };
+    if size > max_body || seen.contains_key("transfer-encoding") {
         return Err(io::Error::other("Updater request body exceeds its limit"));
     }
     while bytes.len() < header_end + size {
@@ -292,7 +324,7 @@ fn answer(
                 &json!({"error":"Theme must be dark or light"}),
             );
         };
-        let Some(handler) = theme_handler else {
+        let Some(handler) = handlers.theme.as_ref() else {
             return response(
                 stream,
                 503,
@@ -325,7 +357,7 @@ fn answer(
                 &json!({"error":"URL must point to the official Numera Browser GitHub repository"}),
             );
         };
-        let Some(handler) = external_handler else {
+        let Some(handler) = handlers.external.as_ref() else {
             return response(
                 stream,
                 503,
@@ -342,6 +374,96 @@ fn answer(
                     500,
                     Some(origin),
                     &json!({"error":"Could not open external URL"}),
+                )
+            }
+        };
+    }
+    if route == "/window" {
+        if method != "POST" {
+            return response(
+                stream,
+                405,
+                Some(origin),
+                &json!({"error":"Use POST for window actions"}),
+            );
+        }
+        let payload: Value =
+            serde_json::from_slice(&bytes[header_end..header_end + size]).unwrap_or(Value::Null);
+        let Some(action @ ("minimize" | "toggle-maximize" | "close" | "start-dragging")) =
+            payload["action"].as_str()
+        else {
+            return response(
+                stream,
+                400,
+                Some(origin),
+                &json!({"error":"Invalid window action"}),
+            );
+        };
+        let Some(handler) = handlers.window.as_ref() else {
+            return response(
+                stream,
+                503,
+                Some(origin),
+                &json!({"error":"Native window control is unavailable"}),
+            );
+        };
+        return match handler(action) {
+            Ok(maximized) => response(
+                stream,
+                200,
+                Some(origin),
+                &json!({"ok":true,"action":action,"maximized":maximized}),
+            ),
+            Err(error) => {
+                eprintln!("window action {action} failed: {error}");
+                response(
+                    stream,
+                    500,
+                    Some(origin),
+                    &json!({"error":"Could not apply window action"}),
+                )
+            }
+        };
+    }
+    if route == "/clipboard" {
+        if method != "POST" {
+            return response(
+                stream,
+                405,
+                Some(origin),
+                &json!({"error":"Use POST to write to clipboard"}),
+            );
+        }
+        let payload: Value =
+            serde_json::from_slice(&bytes[header_end..header_end + size]).unwrap_or(Value::Null);
+        let Some(text) = payload["text"]
+            .as_str()
+            .filter(|value| !value.is_empty() && value.len() <= MAX_CLIPBOARD_BYTES)
+        else {
+            return response(
+                stream,
+                400,
+                Some(origin),
+                &json!({"error":"Clipboard text must be 1 to 8192 UTF-8 bytes"}),
+            );
+        };
+        let Some(handler) = handlers.clipboard.as_ref() else {
+            return response(
+                stream,
+                503,
+                Some(origin),
+                &json!({"error":"Native clipboard bridge is unavailable"}),
+            );
+        };
+        return match handler(text) {
+            Ok(()) => response(stream, 200, Some(origin), &json!({"ok":true})),
+            Err(error) => {
+                eprintln!("native clipboard write failed: {error}");
+                response(
+                    stream,
+                    500,
+                    Some(origin),
+                    &json!({"error":"Could not write to clipboard"}),
                 )
             }
         };

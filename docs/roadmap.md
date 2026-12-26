@@ -31,6 +31,14 @@ B14 remains open by design. `Numera Core Browser` is a separate greenfield repos
 - `GET /api/providers/numera-core-v2` reports the real local state (`missing`, `incompatible`, or `installed`).
 - Selecting `numera_core_v2` never falls back to a legacy browser backend.
 
+## v0.70.0 Deliverables
+
+- **GoLogin Saturn UI rebuild**: dark (`#191a23`/`#191a24`/`#1e1f2b`/`#2c2d3d`/`#008065`) and light (`#f9f9fa`/`#fafafa`/`#ffffff`/`#f6f6f6`/`#007a60`) palettes meeting WCAG 2.2 AA (`>= 4.5:1`), thin-stroke outline icons, collapsible `56px` icon rail, `API & MCP` shortcut, green `Add profile` split button, and `Run`/`Stop` row actions while preserving random `ferrav` avatars and custom `Logo.svg`.
+- **Frameless custom titlebar & native clipboard bridge**: `decorations: false` with a `32px` `.gl-titlebar` backed by authenticated `POST /window` (`minimize`, `toggle-maximize`, `close`, `start-dragging`), plus `POST /clipboard` fallback (Win32 `CF_UNICODETEXT` / Linux `wl-copy`, `xclip`, `xsel`).
+- **In-page 8-tab profile builder & quick drawer**: `New / Edit Browser Profile` opens in-page with `Overview`, `Proxy`, `Timezone`, `Extensions`, `Bookmarks`, `Geolocation`, `Cookies`, and `Advanced` tabs alongside the docked `Profile Summary`; inline `Settings ›` opens the right-hand Quick Profile Settings drawer.
+- **Synchronized theme sweep & idle render optimization**: moves theme/DOM updates inside `document.startViewTransition`'s callback, pre-sizes the WebGL overlay canvas before transition start, skips redundant `set_inner_html` on idle polls, and pre-allocates render strings.
+- **Developer host cleanup**: stale `/usr/local/bin/cloakbrowser` symlink removed on the developer WSL host.
+
 ## v0.60.0 Deliverables
 
 - **Complete local catalogs & GoLogin local parity**: `engine-rust/src/catalog/` embeds `10` WebGL vendors / `555` renderers, `251` IANA timezones, `563` BCP-47 languages (`Accept-Language` formatting), `214` fonts, `148` countries, `53` Chrome/Orbita versions, `46` desktop and `24` Android resolutions, `11` CPU threads, `7` RAM sizes, `6` OS presets (including Mac ARM), `23` default bookmarks, `8` geolocation accuracy steps (`10–100 m`), and `18` table columns, mirrored on HTTP `/api/catalog[/{section}]` and `Numera-Browser-cli catalog`.

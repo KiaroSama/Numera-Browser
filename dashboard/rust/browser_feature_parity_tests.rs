@@ -171,7 +171,7 @@ async fn camoufox_editor_refuses_android_and_regenerates_stored_identity_on_conf
     let h = mount(e, false).await;
     open().await;
     until(|| visible().contains("No persisted identity reported")).await;
-    click("[data-action=tab][data-id=fingerprint]").await;
+    click("[data-action=tab][data-id=advanced]").await;
     assert!(!exists("[data-id='editor|os|Android']"));
     assert!(edit("editor", "os", "Android").is_err());
     click("[data-action=identity-regenerate]").await;

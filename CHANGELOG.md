@@ -2,6 +2,16 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.70.0] - 2026-12-27
+
+- Rebuild the Rust/WASM dashboard in the GoLogin Saturn dark (`#191a23` / `#191a24` / `#1e1f2b` / `#2c2d3d` / `#008065`) and light (`#f9f9fa` / `#fafafa` / `#ffffff` / `#f6f6f6` / `#007a60`) layout with WCAG 2.2 AA contrast (`>= 4.5:1`), thin-stroke outline icons, a collapsible `56px` icon rail, an `API & MCP` sidebar shortcut, and a green `Add profile` split button.
+- Switch the desktop shell to frameless custom chrome (`decorations: false`, `32px` `.gl-titlebar`) with sidebar toggle, draggable breadcrumb, `Ctrl+K`, theme toggle, and authenticated `POST /window` (`minimize`, `toggle-maximize`, `close`, `start-dragging`).
+- Replace the profile editor modal with an in-page **New / Edit Browser Profile** workspace across 8 tabs (`Overview`, `Proxy`, `Timezone`, `Extensions`, `Bookmarks`, `Geolocation`, `Cookies`, `Advanced`) paired with the docked right-hand `Profile Summary` and coherence strip; add a right-hand **Quick Profile Settings** drawer opened from each row's inline `Settings ›` button.
+- Fix the directional ViewTransition theme sweep so `app.theme`, native frame sync, and DOM redraw run inside `document.startViewTransition`'s callback, skip the trailing `draw()` on `act == "theme"`, and pre-size the WebGL canvas before the transition starts.
+- Add authenticated native OS clipboard copy (`POST /clipboard`, Win32 UTF-16LE `CF_UNICODETEXT` on Windows; `wl-copy`/`xclip`/`xsel` on Linux) with automatic dashboard fallback when WebView2 rejects `navigator.clipboard.writeText`.
+- Skip unchanged `root.set_inner_html` updates during idle refreshes and pre-allocate hot render buffers.
+- Center `<h1 align="center">Numera Browser</h1>` beneath the logo in `README.md` and update compatible Cargo lockfile dependencies while preserving `oxc_*` and `wasm-bindgen = "=0.2.129"` pins.
+
 ## [0.60.0] - 2026-12-26
 
 - Embed complete offline device and preset catalogs under `engine-rust/src/catalog/` (`10` WebGL vendors / `555` renderers, `251` IANA timezones, `563` BCP-47 languages with `Accept-Language` formatting, `214` fonts, `148` countries, `53` Chrome/Orbita versions, `46` desktop resolutions, `24` Android resolutions, `11` CPU thread options, `7` RAM options, `6` OS presets including Mac ARM, `23` default bookmarks, `8` geolocation accuracy steps from `10` to `100 m`, and `18` table columns), exposed via `GET /api/catalog[/{section}]` and `Numera-Browser-cli catalog`.

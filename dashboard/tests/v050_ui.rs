@@ -50,60 +50,70 @@ fn storage_caches_card_shows_measured_size_and_clean_button() {
 }
 
 #[test]
-fn precision_command_center_tokens_meet_wcag_aa_contrast() {
+fn gologin_saturn_tokens_meet_wcag_aa_contrast() {
     let app_css = include_str!("../assets/app.css");
     let v050_css = include_str!("../assets/v050.css");
     let splash = include_str!("../../desktop/ui/index.html");
     for token in [
-        "--bg-rail: #0d0f14",
-        "--bg-0: #11141b",
-        "--bg-1: #171b24",
-        "--bg-2: #1e2330",
-        "--bd-1: #262c3a",
-        "--tx-1: #f1f3f8",
-        "--tx-2: #a9b1c3",
-        "--tx-3: #8b94a8",
-        "--violet: #8b7cff",
-        "--violetDeep: #6d5ce8",
-        "--mint: #34d399",
+        "--bg-rail: #191a24",
+        "--bg-0: #1e1f2b",
+        "--bg-1: #232433",
+        "--bg-2: #2c2d3d",
+        "--bd-1: #323446",
+        "--tx-1: #f1f2f6",
+        "--tx-2: #b4b7c9",
+        "--tx-3: #9499b3",
+        "--violet: #00c49a",
+        "--violetDeep: #008065",
+        "--mint: #00c49a",
         "--amber: #f5b942",
-        "--red: #ff6b7a",
-        "--bg-rail: #eceef3",
-        "--bg-0: #f4f5f9",
+        "--red: #ff7070",
+        "--gl-titlebar: #191a23",
+        "--gl-drawer: #2c2d3d",
+        "--gl-cta: #008065",
+        "--bg-rail: #fafafa",
+        "--bg-0: #ffffff",
         "--bg-1: #ffffff",
-        "--tx-1: #141720",
-        "--tx-2: #4a5165",
-        "--violet: #5b4be0",
-        "--mint: #0b7a53",
+        "--tx-1: #181a24",
+        "--tx-2: #4b5063",
+        "--tx-3: #5c6278",
+        "--violet: #007a60",
+        "--mint: #007a60",
         "--amber: #7a5200",
-        "--red: #b41f2c",
+        "--red: #c62828",
+        "--gl-titlebar: #f9f9fa",
+        "--gl-drawer: #f6f6f6",
+        "--gl-cta: #007a60",
     ] {
         assert!(app_css.contains(token), "Missing token: {token}");
     }
     assert!(v050_css.contains("@media (prefers-reduced-motion: reduce)"));
     assert!(v050_css.contains("tabular-nums"));
-    assert!(splash.contains("#11141b") && splash.contains("#0d0f14"));
+    assert!(splash.contains("#1e1f2b") && splash.contains("#191a23"));
 
-    // Verify >= 4.5:1 WCAG 2.2 AA contrast on dark and light panels
+    // Verify >= 4.5:1 WCAG 2.2 AA contrast on dark and light GoLogin Saturn panels
     for (fg, bg) in [
-        ("#f1f3f8", "#171b24"),
-        ("#a9b1c3", "#171b24"),
-        ("#8b94a8", "#171b24"),
-        ("#34d399", "#171b24"),
-        ("#f5b942", "#171b24"),
-        ("#ff6b7a", "#171b24"),
-        ("#8b7cff", "#171b24"),
-        ("#141720", "#ffffff"),
-        ("#4a5165", "#ffffff"),
-        ("#5d657a", "#ffffff"),
-        ("#5b4be0", "#ffffff"),
-        ("#0b7a53", "#ffffff"),
+        ("#f1f2f6", "#1e1f2b"),
+        ("#f1f2f6", "#232433"),
+        ("#f1f2f6", "#2c2d3d"),
+        ("#b4b7c9", "#1e1f2b"),
+        ("#b4b7c9", "#232433"),
+        ("#b4b7c9", "#2c2d3d"),
+        ("#9499b3", "#1e1f2b"),
+        ("#9499b3", "#232433"),
+        ("#00c49a", "#1e1f2b"),
+        ("#00c49a", "#232433"),
+        ("#f5b942", "#232433"),
+        ("#ff7070", "#232433"),
+        ("#ffffff", "#008065"),
+        ("#181a24", "#ffffff"),
+        ("#4b5063", "#ffffff"),
+        ("#5c6278", "#ffffff"),
+        ("#007a60", "#ffffff"),
+        ("#007a60", "#f6f6f6"),
         ("#7a5200", "#ffffff"),
-        ("#b41f2c", "#ffffff"),
-        ("#b41f2c", "#f4f5f9"),
-        ("#7a5200", "#f0f2f7"),
-        ("#ffffff", "#6d5ce8"),
-        ("#ffffff", "#5b4be0"),
+        ("#c62828", "#ffffff"),
+        ("#ffffff", "#007a60"),
     ] {
         let ratio = contrast(fg, bg);
         assert!(ratio >= 4.5, "Low contrast {ratio:.2}:1 for {fg} on {bg}");
@@ -130,7 +140,7 @@ fn landmarks_skip_link_and_single_h1_per_view() {
         };
         let html = render::app(&a);
         assert!(html.contains(r##"class="ps-skip-link" href="#main-content""##));
-        assert!(html.contains(r#"<header class="ps-stats""#));
+        assert!(html.contains(r#"<header class="gl-titlebar""#));
         assert!(html.contains(r#"<nav class="ps-nav" aria-label="Primary navigation">"#));
         assert!(html.contains(r#"<main id="main-content" tabindex="-1">"#));
         assert!(html.contains(&format!(r#"data-id="{view_id}" aria-current="page""#)));

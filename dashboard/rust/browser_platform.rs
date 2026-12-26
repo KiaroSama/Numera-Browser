@@ -1,19 +1,67 @@
 use super::*;
 
+pub(super) async fn post_bridge_json(path: &str, payload: Value) -> Result<Value, ApiError> {
+    let Some(bridge) = snapshot().update_bridge else {
+        return Err(fail("Desktop bridge is unavailable."));
+    };
+    let deadline = Deadline::new(5000)?;
+    let headers = web_sys::Headers::new().map_err(network)?;
+    headers
+        .set("Content-Type", "application/json")
+        .map_err(network)?;
+    headers
+        .set("X-Numera-Update-Token", &bridge.token)
+        .map_err(network)?;
+    let init = RequestInit::new();
+    init.set_method("POST");
+    init.set_headers(&headers);
+    init.set_body(&JsValue::from_str(&payload.to_string()));
+    init.set_signal(Some(&deadline.controller.signal()));
+    init.set_redirect(web_sys::RequestRedirect::Error);
+    init.set_credentials(web_sys::RequestCredentials::Omit);
+    let resp = JsFuture::from(
+        window().fetch_with_str_and_init(&format!("{}{path}", bridge.endpoint), &init),
+    )
+    .await
+    .and_then(|v| v.dyn_into::<Response>())
+    .map_err(network)?;
+    if !resp.ok() {
+        return Err(fail(format!(
+            "Desktop bridge request {path} failed (HTTP {}).",
+            resp.status()
+        )));
+    }
+    let body = JsFuture::from(resp.text().map_err(network)?)
+        .await
+        .map_err(network)?
+        .as_string()
+        .unwrap_or_default();
+    serde_json::from_str(&body).map_err(|_| fail("Invalid desktop bridge response."))
+}
+
 pub(super) async fn copy(text: &str) -> Result<(), ApiError> {
     copy_with_message(text, "Copied.").await
 }
 pub(super) async fn copy_with_message(text: &str, message: &str) -> Result<(), ApiError> {
-    let unavailable = |_| fail("Clipboard unavailable. Select the text and copy it manually.");
-    let clipboard = Reflect::get(
-        window().navigator().as_ref(),
-        &JsValue::from_str("clipboard"),
-    )
-    .map_err(unavailable)?;
-    let pending = call(&clipboard, "writeText", &[JsValue::from_str(text)])
-        .and_then(JsValue::dyn_into::<js_sys::Promise>)
-        .map_err(unavailable)?;
-    JsFuture::from(pending).await.map_err(unavailable)?;
+    let browser_ok = async {
+        let clipboard = Reflect::get(
+            window().navigator().as_ref(),
+            &JsValue::from_str("clipboard"),
+        )
+        .ok()?;
+        let pending = call(&clipboard, "writeText", &[JsValue::from_str(text)])
+            .and_then(JsValue::dyn_into::<js_sys::Promise>)
+            .ok()?;
+        JsFuture::from(pending).await.ok()?;
+        Some(())
+    }
+    .await
+    .is_some();
+    if !browser_ok {
+        post_bridge_json("/clipboard", json!({"text": text}))
+            .await
+            .map_err(|_| fail("Clipboard unavailable. Select the text and copy it manually."))?;
+    }
     change(|a| a.say(message, false));
     Ok(())
 }

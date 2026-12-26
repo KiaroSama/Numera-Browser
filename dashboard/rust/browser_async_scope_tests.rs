@@ -2,7 +2,7 @@ use super::*;
 
 async fn hold_alignment(h: &Harness) {
     open().await;
-    click("[data-action=tab][data-id=fingerprint]").await;
+    click("[data-action=tab][data-id=advanced]").await;
     h.engine.borrow_mut().hold = "/api/profiles/alpha/align".into();
     click("[data-action=probe][data-id=align]").await;
     until(|| !h.engine.borrow().pending.is_empty()).await;
@@ -68,7 +68,7 @@ async fn delayed_alignment_does_not_change_a_reopened_editor_for_the_same_profil
 async fn alignment_rebases_remote_changes_without_discarding_unsaved_notes() {
     let h = mount(Engine::default(), false).await;
     hold_alignment(&h).await;
-    click("[data-action=tab][data-id=general]").await;
+    click("[data-action=tab][data-id=overview]").await;
     input("#editor-notes", "My independent note");
 
     finish_alignment(&h).await;

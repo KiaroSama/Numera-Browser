@@ -31,7 +31,7 @@ async fn profile_save_obeys_server_default_and_retains_unknown_fields() {
 async fn timezone_auto_manual_and_unknown_zone_work_in_chromium() {
     let _h = mount(Engine::default(), false).await;
     open().await;
-    click("[data-action=tab][data-id=fingerprint]").await;
+    click("[data-action=tab][data-id=timezone]").await;
     click("[data-action=timezone-auto]").await;
     assert!(node("#editor-timezone").has_attribute("disabled"));
     click("[data-action=timezone-manual]").await;

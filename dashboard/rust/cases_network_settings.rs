@@ -156,7 +156,7 @@ mod timezone_auto_or_searchable {
     async fn field() -> Harness {
         let h = mount(Engine::default(), false).await;
         open().await;
-        click("[data-action=tab][data-id=fingerprint]").await;
+        click("[data-action=tab][data-id=timezone]").await;
         h
     }
     case!(locale_defaults_all_offered, {
@@ -236,7 +236,7 @@ mod timezone_auto_or_searchable {
         e.profiles[0]["ipBased"] = json!(["timezone"]);
         let h = mount(e, false).await;
         open().await;
-        click("[data-action=tab][data-id=fingerprint]").await;
+        click("[data-action=tab][data-id=timezone]").await;
         assert!(node("[data-action=timezone-auto]").has_attribute("disabled"));
         assert!(!node("#editor-timezone").has_attribute("disabled"));
         drop(h);
@@ -244,7 +244,7 @@ mod timezone_auto_or_searchable {
         e.profiles[0]["ipBased"] = json!(["timezone"]);
         let _h = mount(e, false).await;
         open().await;
-        click("[data-action=tab][data-id=fingerprint]").await;
+        click("[data-action=tab][data-id=timezone]").await;
         assert!(node("#editor-timezone").has_attribute("disabled"));
     });
     case!(unknown_timezone_is_flagged, {

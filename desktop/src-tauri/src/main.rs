@@ -127,20 +127,27 @@ fn main() {
                         Arc::new(move || application.exit(0)),
                     )?;
                     let theme_app = handle.clone();
-                    let bridge = Bridge::start_with_handlers(
+                    let window_app = handle.clone();
+                    let bridge = Bridge::start_with_desktop_handlers(
                         service,
                         port,
                         update_listener,
-                        Some(Arc::new(move |requested| {
-                            let requested = requested.to_owned();
-                            let app = theme_app.clone();
-                            let _ = theme_app.run_on_main_thread(move || {
-                                if let Some(window) = app.get_webview_window("main") {
-                                    apply_native_theme(&window, &requested);
-                                }
-                            });
-                        })),
-                        Some(Arc::new(open_external_url)),
+                        updates::bridge::DesktopHandlers {
+                            theme: Some(Arc::new(move |requested| {
+                                let requested = requested.to_owned();
+                                let app = theme_app.clone();
+                                let _ = theme_app.run_on_main_thread(move || {
+                                    if let Some(window) = app.get_webview_window("main") {
+                                        apply_native_theme(&window, &requested);
+                                    }
+                                });
+                            })),
+                            external: Some(Arc::new(open_external_url)),
+                            window: Some(Arc::new(move |action| {
+                                handle_window_action(&window_app, action)
+                            })),
+                            clipboard: Some(Arc::new(write_os_clipboard)),
+                        },
                     )?;
                     app.manage(DesktopUpdates(Mutex::new(Some(bridge))));
                     std::thread::spawn(move || match lifecycle::wait_healthy(&handle, port) {
@@ -386,5 +393,138 @@ fn open_external_url(url: &str) -> std::io::Result<()> {
     {
         std::process::Command::new("xdg-open").arg(url).spawn()?;
         Ok(())
+    }
+}
+
+fn handle_window_action(app: &tauri::AppHandle, action: &str) -> std::io::Result<bool> {
+    let action = action.to_owned();
+    let app_clone = app.clone();
+    let (tx, rx) = std::sync::mpsc::sync_channel::<std::io::Result<bool>>(1);
+    app.run_on_main_thread(move || {
+        let outcome = (|| -> std::io::Result<bool> {
+            let window = app_clone.get_webview_window("main").ok_or_else(|| {
+                std::io::Error::new(std::io::ErrorKind::NotFound, "Main window missing")
+            })?;
+            match action.as_str() {
+                "minimize" => {
+                    window.minimize().map_err(std::io::Error::other)?;
+                    Ok(window.is_maximized().unwrap_or(false))
+                }
+                "toggle-maximize" => {
+                    let maximized = window.is_maximized().unwrap_or(false);
+                    if maximized {
+                        window.unmaximize().map_err(std::io::Error::other)?;
+                        Ok(false)
+                    } else {
+                        window.maximize().map_err(std::io::Error::other)?;
+                        Ok(true)
+                    }
+                }
+                "close" => {
+                    window.close().map_err(std::io::Error::other)?;
+                    Ok(false)
+                }
+                "start-dragging" => {
+                    window.start_dragging().map_err(std::io::Error::other)?;
+                    Ok(window.is_maximized().unwrap_or(false))
+                }
+                _ => Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "Unknown window action",
+                )),
+            }
+        })();
+        let _ = tx.send(outcome);
+    })
+    .map_err(std::io::Error::other)?;
+    rx.recv_timeout(std::time::Duration::from_secs(2))
+        .map_err(|_| std::io::Error::new(std::io::ErrorKind::TimedOut, "Window action timed out"))?
+}
+
+fn write_os_clipboard(text: &str) -> std::io::Result<()> {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::{
+            Foundation::GlobalFree,
+            System::{
+                DataExchange::{CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData},
+                Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE},
+            },
+        };
+        const CF_UNICODETEXT: u32 = 13;
+        let utf16: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
+        let byte_len = utf16
+            .len()
+            .checked_mul(std::mem::size_of::<u16>())
+            .ok_or_else(|| {
+                std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "Clipboard buffer overflow",
+                )
+            })?;
+        // SAFETY: OpenClipboard/CloseClipboard are paired; handle ownership transfers to the OS
+        // only when SetClipboardData succeeds, otherwise GlobalFree releases the allocation.
+        unsafe {
+            if OpenClipboard(std::ptr::null_mut()) == 0 {
+                return Err(std::io::Error::last_os_error());
+            }
+            if EmptyClipboard() == 0 {
+                let err = std::io::Error::last_os_error();
+                CloseClipboard();
+                return Err(err);
+            }
+            let handle = GlobalAlloc(GMEM_MOVEABLE, byte_len);
+            if handle.is_null() {
+                let err = std::io::Error::last_os_error();
+                CloseClipboard();
+                return Err(err);
+            }
+            let locked = GlobalLock(handle).cast::<u16>();
+            if locked.is_null() {
+                let err = std::io::Error::last_os_error();
+                GlobalFree(handle);
+                CloseClipboard();
+                return Err(err);
+            }
+            std::ptr::copy_nonoverlapping(utf16.as_ptr(), locked, utf16.len());
+            GlobalUnlock(handle);
+            if SetClipboardData(CF_UNICODETEXT, handle).is_null() {
+                let err = std::io::Error::last_os_error();
+                GlobalFree(handle);
+                CloseClipboard();
+                return Err(err);
+            }
+            CloseClipboard();
+        }
+        Ok(())
+    }
+    #[cfg(not(windows))]
+    {
+        use std::io::Write;
+        use std::process::{Command, Stdio};
+        for (cmd, args) in [
+            ("wl-copy", &[][..]),
+            ("xclip", &["-selection", "clipboard"][..]),
+            ("xsel", &["--clipboard", "--input"][..]),
+        ] {
+            if let Ok(mut child) = Command::new(cmd)
+                .args(args)
+                .stdin(Stdio::piped())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+            {
+                if let Some(mut stdin) = child.stdin.take() {
+                    let _ = stdin.write_all(text.as_bytes());
+                }
+                if child.wait().is_ok_and(|status| status.success()) {
+                    return Ok(());
+                }
+            }
+        }
+        Err(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "No clipboard helper (wl-copy, xclip, xsel) succeeded",
+        ))
     }
 }

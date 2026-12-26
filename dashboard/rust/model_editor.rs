@@ -12,12 +12,25 @@ pub struct Editor {
     pub capabilities: Option<Result<Value, String>>,
     pub identity: Option<Result<Value, String>>,
 }
+pub fn normalize_tab(tab: &str) -> &str {
+    match tab {
+        "general" | "overview" | "" => "overview",
+        "fingerprint" | "advanced" => "advanced",
+        "proxy" => "proxy",
+        "timezone" => "timezone",
+        "extensions" => "extensions",
+        "bookmarks" => "bookmarks",
+        "geolocation" => "geolocation",
+        "cookies" => "cookies",
+        other => other,
+    }
+}
 impl Editor {
     pub fn new(p: Value) -> Self {
         Self {
             base: p.clone(),
             draft: p,
-            tab: "general".into(),
+            tab: "overview".into(),
             ..Self::default()
         }
     }

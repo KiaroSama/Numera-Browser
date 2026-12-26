@@ -147,7 +147,7 @@ mod field_names_each_control {
     case!(buttons_group_has_context, {
         let _h = mount(Engine::default(), false).await;
         open().await;
-        click("[data-action=tab][data-id=fingerprint]").await;
+        click("[data-action=tab][data-id=overview]").await;
         assert_eq!(count("[role=group][aria-label='Operating system']"), 1);
         assert!(
             texts("[role=group][aria-label='Operating system'] button").contains(&"Windows".into())
@@ -173,7 +173,7 @@ mod fingerprint_coherence {
     case!(macos_rewrites_whole_device, {
         let h = mount(Engine::default(), false).await;
         open().await;
-        click("[data-action=tab][data-id=fingerprint]").await;
+        click("[data-action=tab][data-id=overview]").await;
         click("[data-id='editor|os|macOS']").await;
         click("[data-action=save]").await;
         let p = &h.engine.borrow().profiles[0];
@@ -189,7 +189,7 @@ mod fingerprint_coherence {
     case!(android_rewrites_mobile_and_memory, {
         let h = mount(Engine::default(), false).await;
         open().await;
-        click("[data-action=tab][data-id=fingerprint]").await;
+        click("[data-action=tab][data-id=overview]").await;
         click("[data-id='editor|os|Android']").await;
         click("[data-action=save]").await;
         let p = &h.engine.borrow().profiles[0];
@@ -206,7 +206,7 @@ mod fingerprint_coherence {
         e.profiles[0]["proxy"] = Value::Null;
         let h = mount(e, false).await;
         open().await;
-        click("[data-action=tab][data-id=fingerprint]").await;
+        click("[data-action=tab][data-id=timezone]").await;
         assert_eq!(value("#editor-timezone"), "America/New_York");
         input("#editor-locale", "de-DE");
         assert_eq!(value("#editor-timezone"), "Europe/Berlin");

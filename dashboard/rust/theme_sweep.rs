@@ -83,7 +83,7 @@ fn start(window: &Window, document: &Document, from_dark: bool, commit: &Commit)
     if document.hidden() || reduced_motion(window) {
         return false;
     }
-    let Some((start, root, canvas, gl)) = setup(document, from_dark) else {
+    let Some((start, root, canvas, gl)) = setup(window, document, from_dark) else {
         return false;
     };
     let pending = commit.clone();
@@ -128,14 +128,25 @@ fn start(window: &Window, document: &Document, from_dark: bool, commit: &Commit)
 }
 
 fn setup(
+    window: &Window,
     document: &Document,
     from_dark: bool,
 ) -> Option<(Function, HtmlElement, HtmlCanvasElement, Gl)> {
     let start = member(document.as_ref(), "startViewTransition")?;
     let root: HtmlElement = document.document_element()?.dyn_into().ok()?;
     let canvas: HtmlCanvasElement = document.create_element("canvas").ok()?.dyn_into().ok()?;
-    canvas.set_width(0);
-    canvas.set_height(0);
+    let width = root.client_width().max(1);
+    let height = root.client_height().max(1);
+    let scale = window
+        .device_pixel_ratio()
+        .clamp(1.0, 2.0)
+        .min(1920.0 / f64::from(width.max(height)));
+    let size = (
+        (f64::from(width) * scale).round().max(1.0) as u32,
+        (f64::from(height) * scale).round().max(1.0) as u32,
+    );
+    canvas.set_width(size.0);
+    canvas.set_height(size.1);
     canvas.set_class_name("ps-theme-sweep");
     canvas.set_attribute("aria-hidden", "true").ok()?;
     let gl: Gl = canvas.get_context("webgl").ok()??.dyn_into().ok()?;
@@ -161,6 +172,14 @@ fn setup(
     let position = u32::try_from(gl.get_attrib_location(&program, "position")).ok()?;
     gl.enable_vertex_attrib_array(position);
     gl.vertex_attrib_pointer_with_i32(position, 2, Gl::FLOAT, false, 0, 0);
+    gl.viewport(0, 0, size.0 as i32, size.1 as i32);
+    gl.uniform2f(
+        gl.get_uniform_location(&program, "resolution").as_ref(),
+        size.0 as f32,
+        size.1 as f32,
+    );
+    gl.uniform1f(gl.get_uniform_location(&program, "progress").as_ref(), 0.0);
+    gl.uniform1f(gl.get_uniform_location(&program, "seconds").as_ref(), 0.0);
     gl.uniform1f(
         gl.get_uniform_location(&program, "direction").as_ref(),
         if from_dark { -1.0 } else { 1.0 },
@@ -169,12 +188,15 @@ fn setup(
         gl.get_uniform_location(&program, "brightness").as_ref(),
         if from_dark { 0.85 } else { 1.0 },
     );
+    gl.draw_arrays(Gl::TRIANGLE_STRIP, 0, 4);
+    let _ = root.style().set_property(CUT_PROPERTY, "0%");
     document.body()?.append_child(&canvas).ok()?;
     if root
         .set_attribute(ATTRIBUTE, if from_dark { "rtl" } else { "ltr" })
         .is_err()
     {
         canvas.remove();
+        let _ = root.style().remove_property(CUT_PROPERTY);
         return None;
     }
     Some((start, root, canvas, gl))

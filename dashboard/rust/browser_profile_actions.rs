@@ -9,6 +9,22 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 a.view_error = None;
                 a.modal.clear();
                 a.audit_target.clear();
+                a.drawer_profile.clear();
+                a.add_menu_open = false;
+                a.rename.clear();
+            });
+            draw();
+            load_visible_view(false).await;
+        }
+        "nav-api" => {
+            release_icons();
+            change(|a| {
+                a.view = "settings".into();
+                a.view_error = None;
+                a.modal.clear();
+                a.audit_target.clear();
+                a.drawer_profile.clear();
+                a.add_menu_open = false;
                 a.rename.clear();
             });
             draw();
@@ -121,21 +137,44 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             theme_sweep::stop(true);
             let from_dark = snapshot().theme != "light";
             let next = if from_dark { "light" } else { "dark" };
-            change(|app| app.theme = next.into());
             if let Ok(Some(storage)) = window().local_storage() {
                 let _ = storage.set_item("ps-theme", next);
             }
-            sync_native_theme();
             theme_sweep::play(&window(), &document(), from_dark, move || {
+                change(|app| app.theme = next.into());
+                sync_native_theme();
                 draw();
             });
         }
+        "toggle-sidebar" => change(|a| {
+            a.sidebar_collapsed = !a.sidebar_collapsed;
+        }),
+        "drawer" => change(|a| {
+            if a.drawer_profile == id {
+                a.drawer_profile.clear();
+            } else {
+                a.drawer_profile = id.into();
+            }
+        }),
+        "close-drawer" => change(|a| a.drawer_profile.clear()),
+        "add-menu" => change(|a| a.add_menu_open = !a.add_menu_open),
+        "window-min" => {
+            let _ = post_bridge_json("/window", json!({"action": "minimize"})).await;
+        }
+        "window-max" => {
+            let _ = post_bridge_json("/window", json!({"action": "toggle-maximize"})).await;
+        }
+        "window-close" => {
+            let _ = post_bridge_json("/window", json!({"action": "close"})).await;
+        }
         "new" => {
+            change(|a| a.add_menu_open = false);
             let mut p = new_profile(&a.folder, a.default_engine());
             p["id"] = json!(local_id());
             open_editor(p).await;
         }
         "edit" => {
+            change(|a| a.drawer_profile.clear());
             if let Some(p) = a.profiles.iter().find(|p| s(p, "id") == id) {
                 open_editor(p.clone()).await;
             }
@@ -150,7 +189,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             if let Some(ed) = a.editor.as_mut()
                 && ed.editable()
             {
-                ed.tab = id.into();
+                ed.tab = normalize_tab(id).into();
             }
         }),
         "resolve-mine" | "resolve-latest" => change(|a| {
@@ -358,6 +397,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             change(|a| a.say(msg, false));
         }
         "import-profiles" => {
+            change(|a| a.add_menu_open = false);
             if !a.live() {
                 change(|a| {
                     a.say(
@@ -370,6 +410,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             }
         }
         "bulk" => change(|a| {
+            a.add_menu_open = false;
             a.modal = "bulk".into();
             a.batch = Batch::default();
             a.batch.engine = a.default_engine().into();

@@ -17,62 +17,71 @@ pub fn icon(name: &str) -> String {
 }
 fn icon_at(name: &str, size: u8) -> String {
     let path = match name {
-        "profiles" => "M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5",
-        "health" => "M2 12h4l3-9 6 18 3-9h4",
-        "engines" => "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+        "profiles" => {
+            "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6ZM4 10h16M9 4v16"
+        }
+        "health" => "M3 12h4l2.5-7 5 14 2.5-7H21",
+        "engines" => "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
         "extensions" => {
-            "M19 13h-2a2 2 0 1 1 0-4h2V5h-6V3a2 2 0 1 0-4 0v2H5v4H3a2 2 0 1 0 0 4h2v6h4v2a2 2 0 1 0 4 0v-2h6z"
+            "M19 13h-2a2 2 0 1 1 0-4h2V6a1 1 0 0 0-1-1h-3V4a2 2 0 1 0-4 0v1H7a1 1 0 0 0-1 1v3H5a2 2 0 1 0 0 4h1v4a1 1 0 0 0 1 1h3v-1a2 2 0 1 1 4 0v1h4a1 1 0 0 0 1-1v-4z"
         }
-        "folders" => "M3 7V3h6l2 2h10v14H3V7Z",
-        "folder-tree" => "M3 3v14a2 2 0 0 0 2 2h4M3 7h6m0-3h4l2 2h6v6H9zm0 11h4l2 2h6v5H9z",
-        "boxes" => {
-            "m12 3 4 2.3v4.5L12 12l-4-2.2V5.3zm0 9 4.1-2.3 4 2.3v4.5l-4 2.3-4.1-2.3zm0 0-4.1-2.3-4 2.3v4.5l4 2.3 4.1-2.3zM8 5.3l4 2.2 4-2.2M12 7.5V12m-8 0 4 2.2 4-2.2m-4 2.2v4.5m4-6.7 4 2.2 4-2.2m-4 2.2v4.5"
+        "folders" => "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z",
+        "folder-tree" => {
+            "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
         }
-        "server" => {
-            "M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm0 11h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zM7 6.5h.01M7 17.5h.01"
-        }
-        "automation" => "m13 2-9 12h7l-1 8 10-12h-7l1-8Z",
-        "workflows" => "M3 3h6v6H3zM15 15h6v6h-6zM6 9v9h9",
+        "boxes" => "m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9M12 12 4 7.5",
+        "server" => "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01",
+        "automation" => "m13 2-8 11h6l-1 9 8-11h-6l1-9Z",
+        "workflows" => "M4 4h5v5H4zM15 15h5v5h-5zM6.5 9v8.5H15M9 6.5h6a2.5 2.5 0 0 1 2.5 2.5V15",
         "partial" => "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16m-4 8h8",
-        "clock" => "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16v5l3 3",
+        "clock" => "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16v5l3 2.5",
         "question" | "help" => {
             "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18m-2.5 6a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.7m0 3h.01"
         }
         "settings" => {
-            "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1 1-3Z"
+            "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm7.4 4a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19.5a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H4.5a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H11a1.65 1.65 0 0 0 1-1.51V4.5a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V11c.26.6.77 1.02 1.51 1h.09a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
         }
         "plus" => "M12 5v14M5 12h14",
         "x" => "m6 6 12 12M6 18 18 6",
-        "edit" => "m15 5 4 4M4 20l4-1L20 7a3 3 0 0 0-4-4L4 15v5Z",
-        "clone" => "M9 9h12v12H9zM5 15H3V3h12v2",
-        "delete" => "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7",
-        "run" => "m7 4 14 8-14 8V4Z",
-        "stop" => "M5 5h14v14H5z",
+        "edit" => "m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15v5Z",
+        "clone" => "M9 9h11v11H9zM5 15H4V4h11v1",
+        "delete" => "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
+        "run" => "m8 5 11 7-11 7V5Z",
+        "stop" => "M6 6h12v12H6z",
         "check" => "m5 12 4 4L19 6",
-        "shield" => "M12 3 3 6v6c0 5 9 9 9 9s9-4 9-9V6l-9-3Zm-5 9 3 3 7-7",
-        "search" => "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 6 6",
+        "shield" => "M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Zm-3.5 9 2.5 2.5 5-5",
+        "search" => "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4.5 4.5",
         "command" => "M8 5a3 3 0 1 0-3 3h14a3 3 0 1 0-3-3v14a3 3 0 1 0 3-3H5a3 3 0 1 0 3 3z",
-        "download" => "M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6",
-        "filter" => "M3 4h18l-7 8v8l-4-2v-6L3 4Z",
+        "download" => "M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 19h16",
+        "filter" => "M4 5h16l-6.5 7.5V19l-3-1.5v-5L4 5Z",
         "theme" => {
-            "M12 3v2m0 14v2M3 12h2m14 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"
+            "M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M5.6 18.4l1.4-1.4m10-10 1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"
         }
-        "moon" => "M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z",
+        "moon" => "M20.5 13.5A8.5 8.5 0 0 1 10.5 3.5 8.5 8.5 0 1 0 20.5 13.5Z",
         "wifi" => {
-            "M2 8.8a16 16 0 0 1 20 0M5 12.8a11 11 0 0 1 14 0m-11 4a6.5 6.5 0 0 1 8 0M12 20h.01"
+            "M3 9a15 15 0 0 1 18 0M6 12.8a10.5 10.5 0 0 1 12 0m-9 3.6a5.5 5.5 0 0 1 6 0M12 20h.01"
         }
         "wifi-off" => {
             "m3 3 18 18M2 9a16 16 0 0 1 2-1.4m4-1.7A16 16 0 0 1 22 9M5 13a11 11 0 0 1 3.1-1.6m8-.4A11 11 0 0 1 19 13M8 17a6 6 0 0 1 6.5-1M12 20h.01"
         }
-        "refresh" => "M20 7a8 8 0 1 0 0 10M20 3v5h-5",
-        "key" => "M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm4 9 9 9m-4-4 3-3",
+        "refresh" => "M20 8a8 8 0 1 0 0 8M20 3v5h-5",
+        "key" => "M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm4 9 8 8m-3-3 3-3",
         "proxies" => {
-            "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2 12h20M12 2c-5 6-5 14 0 20 5-6 5-14 0-20Z"
+            "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c-4 5-4 13 0 18 4-5 4-13 0-18Z"
         }
-        _ => "M3 5h18v14H3zM7 9h10M7 13h6",
+        "panel-left" => {
+            "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM9 5v14"
+        }
+        "arrow-left" => "M19 12H5m6-6-6 6 6 6",
+        "chevron-down" => "m6 9 6 6 6-6",
+        "chevron-right" => "m9 6 6 6-6 6",
+        "win-min" => "M6 12h12",
+        "win-max" => "M6 6h12v12H6z",
+        "win-close" => "m7 7 10 10M7 17 17 7",
+        _ => "M4 6h16v12H4zM8 10h8M8 14h5",
     };
     format!(
-        r#"<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>"#
+        r#"<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>"#
     )
 }
 pub fn button(action: &str, id: &str, label: &str, class: &str, disabled: bool) -> String {
@@ -311,23 +320,68 @@ pub fn app(a: &App) -> String {
     }
     let editor_error = a.editor.as_ref().is_some_and(|ed| !ed.draft.is_object());
     let inert = if editor_error { " inert" } else { "" };
-    let mut o = format!(
-        r##"<div class="ps-root"><a class="ps-skip-link" href="#main-content">Skip to main content</a><div class="ps-shell"{inert}><aside class="ps-side"><div class="ps-brand"><div class="ps-logo"><img src="/logo-512.png" alt="" width="36" height="36"></div><div><div class="ps-brand-name">Numera</div><div class="ps-brand-sub">Browser</div></div></div><nav class="ps-nav" aria-label="Primary navigation">"##,
+    let page_title = if a.editor.as_ref().is_some_and(|ed| ed.draft["_new"] == true) {
+        "All profiles › New Browser Profile"
+    } else if a.editor.is_some() {
+        "All profiles › Edit Browser Profile"
+    } else {
+        match a.view.as_str() {
+            "profiles" => "All profiles",
+            "proxies" => "Proxies",
+            "extensions" => "Extensions",
+            "engines" => "Engines & Scrapling",
+            "automation" => "Automation",
+            "workflows" => "Workflows",
+            "folders" => "Folders",
+            "health" => "Health",
+            "settings" => "Settings",
+            "help" => "Help & Donate",
+            _ => "Workspace",
+        }
+    };
+    let collapsed_cls = if a.sidebar_collapsed {
+        " gl-collapsed"
+    } else {
+        ""
+    };
+    let mut o = String::with_capacity(12288);
+    let _ = write!(
+        o,
+        r##"<div class="ps-root"><a class="ps-skip-link" href="#main-content">Skip to main content</a><header class="gl-titlebar" data-window-drag="true" aria-label="Window title bar"><div class="gl-tb-left"><button type="button" class="gl-tb-btn" data-action="toggle-sidebar" aria-label="Toggle sidebar" title="Toggle sidebar">{}</button><img src="/logo-512.png" alt="" width="16" height="16" class="gl-tb-logo"></div><div class="gl-tb-center" data-window-drag="true"><span>Numera Browser</span><span class="gl-tb-sep" aria-hidden="true">›</span><span class="gl-tb-page">{page_title}</span></div><div class="gl-tb-right"><button type="button" class="gl-tb-cmd" data-action="commands" aria-label="Command palette (Ctrl+K)" title="Command palette (Ctrl+K)">{}<kbd class="ps-kbd">Ctrl K</kbd></button><button type="button" class="gl-tb-btn" data-action="theme" aria-label="Switch theme" title="Switch theme">{}</button><button type="button" class="gl-tb-win" data-action="window-min" aria-label="Minimize window" title="Minimize">{}</button><button type="button" class="gl-tb-win" data-action="window-max" aria-label="Maximize or restore window" title="Maximize / Restore">{}</button><button type="button" class="gl-tb-win close" data-action="window-close" aria-label="Close window" title="Close">{}</button></div></header><div class="ps-shell{collapsed_cls}"{inert}><aside class="ps-side"><div class="ps-brand"><div class="ps-logo"><img src="/logo-512.png" alt="" width="28" height="28"></div><div class="ps-brand-text"><div class="ps-brand-name">Numera</div><div class="ps-brand-sub">Browser</div></div></div><nav class="ps-nav" aria-label="Primary navigation">"##,
+        icon_at("panel-left", 15),
+        icon_at("search", 13),
+        icon_at(if a.theme == "light" { "moon" } else { "theme" }, 14),
+        icon_at("win-min", 13),
+        icon_at("win-max", 11),
+        icon_at("win-close", 13),
     );
-    for (key, label) in VIEWS {
+    const PRIMARY_NAV: [(&str, &str); 6] = [
+        ("profiles", "All profiles"),
+        ("proxies", "Proxies"),
+        ("extensions", "Extensions"),
+        ("engines", "Engines & Scrapling"),
+        ("automation", "Automation"),
+        ("workflows", "Workflows"),
+    ];
+    for (key, label) in PRIMARY_NAV {
         let active = a.view == key;
         let _ = write!(
             o,
-            r#"<button type="button" class="ps-navitem{}" data-action="nav" data-id="{key}"{}>{}<span>{label}</span></button>"#,
+            r#"<button type="button" class="ps-navitem{}" title="{label}" data-action="nav" data-id="{key}"{}>{}<span class="gl-nav-label">{label}</span></button>"#,
             if active { " active" } else { "" },
             if active {
                 r#" aria-current="page""#
             } else {
                 ""
             },
-            icon(if key == "folders" { "folder-tree" } else { key })
+            icon_at(key, 16)
         );
     }
+    let _ = write!(
+        o,
+        r#"<button type="button" class="ps-navlink gl-api-nav" title="API &amp; MCP" data-action="nav-api">{}<span class="gl-nav-label">API &amp; MCP</span></button>"#,
+        icon_at("key", 16)
+    );
     o.push_str(r#"</nav><nav class="ps-folders" aria-label="Folders"><div class="ps-folders-h"><span style="flex:1">Folders</span>"#);
     o.push_str(&button(
         "nav",
@@ -345,20 +399,42 @@ pub fn app(a: &App) -> String {
         };
         let _ = write!(
             o,
-            r#"<button class="ps-folder{}" data-action="folder" data-id="{}">{}<span style="flex:1;text-align:left">{}</span><span class="ps-count">{count}</span></button>"#,
+            r#"<button class="ps-folder{}" data-action="folder" data-id="{}" title="{}">{}<span class="gl-nav-label" style="flex:1;text-align:left">{}</span><span class="ps-count">{count}</span></button>"#,
             if a.folder == f && a.view == "profiles" {
                 " active"
             } else {
                 ""
             },
             escape(&f),
+            escape(&f),
             icon_at("folder-tree", 13),
             escape(&f)
         );
     }
+    o.push_str(r#"</nav><nav class="gl-side-util" aria-label="Utilities">"#);
+    const UTIL_NAV: [(&str, &str); 4] = [
+        ("folders", "Folders"),
+        ("health", "Health"),
+        ("settings", "Settings"),
+        ("help", "Help & Donate"),
+    ];
+    for (key, label) in UTIL_NAV {
+        let active = a.view == key;
+        let _ = write!(
+            o,
+            r#"<button type="button" class="ps-navitem{}" title="{label}" data-action="nav" data-id="{key}"{}>{}<span class="gl-nav-label">{label}</span></button>"#,
+            if active { " active" } else { "" },
+            if active {
+                r#" aria-current="page""#
+            } else {
+                ""
+            },
+            icon_at(key, 16)
+        );
+    }
     let _ = write!(
         o,
-        r#"</nav><div class="ps-side-foot {}"><span class="ps-foot-dot" aria-hidden="true"></span><span>{}</span><span class="ps-foot-ver">{}</span></div></aside><div class="ps-main"><header class="ps-stats" aria-label="Workspace summary and actions">"#,
+        r#"</nav><div class="ps-side-foot {}"><span class="ps-foot-dot" aria-hidden="true"></span><span class="gl-nav-label">{}</span><span class="ps-foot-ver gl-nav-label">{}</span></div></aside><div class="ps-main"><main id="main-content" tabindex="-1">"#,
         a.mode,
         if a.live() {
             "Engine online"
@@ -373,78 +449,6 @@ pub fn app(a: &App) -> String {
             format!("v{}", escape(s(&a.config, "version")))
         }
     );
-    let running = a
-        .profiles
-        .iter()
-        .filter(|p| s(p, "status") == "running")
-        .count();
-    let proxies = a
-        .profiles
-        .iter()
-        .filter_map(|p| p["proxy"]["host"].as_str())
-        .collect::<std::collections::BTreeSet<_>>()
-        .len();
-    let coherent = a
-        .profiles
-        .iter()
-        .filter(|p| coherence(p).is_empty())
-        .count();
-    for (label, value, ic, accent) in [
-        ("Profiles", a.profiles.len().to_string(), "boxes", "muted"),
-        ("Running", running.to_string(), "health", "mint"),
-        ("Proxies", proxies.to_string(), "server", "lilac"),
-        (
-            "Coherent",
-            format!("{coherent}/{}", a.profiles.len()),
-            "shield",
-            "violet",
-        ),
-    ] {
-        let _ = write!(
-            o,
-            r#"<div class="ps-stat"><span class="ps-stat-ic{}" style="color:var(--{accent})">{}</span><div><div class="ps-stat-val">{value}</div><div class="ps-stat-label">{label}</div></div></div>"#,
-            if ic == "health" && running > 0 {
-                " pulse"
-            } else {
-                ""
-            },
-            icon(ic)
-        );
-    }
-    o.push_str(r#"<div class="ps-topbar-spacer"></div><div class="ps-top-actions">"#);
-    o.push_str(&format!(
-        r#"<button type="button" class="ps-cmd-trigger" data-action="commands" aria-label="Command palette (Ctrl+K or Cmd+K)" title="Command palette (Ctrl+K / Cmd+K)">{}<span class="ps-cmd-label">Search or run…</span><kbd class="ps-kbd">Ctrl K</kbd></button>"#,
-        icon_at("search", 14)
-    ));
-    for (action, label, symbol, size, class) in [
-        ("import-profiles", "Import", "download", 14, "ps-btn ghost"),
-        ("bulk", "Bulk create", "boxes", 14, "ps-btn ghost"),
-        ("new", "New profile", "plus", 15, "ps-btn primary"),
-    ] {
-        o.push_str(&button(
-            action,
-            "",
-            &format!("{} {label}", icon_at(symbol, size)),
-            class,
-            false,
-        ));
-    }
-    o.push_str(&button(
-        "nav",
-        "help",
-        "Help",
-        "ps-btn ghost ps-help-mobile",
-        false,
-    ));
-    o.push_str(&button(
-        "theme",
-        "",
-        &icon_at(if a.theme == "light" { "moon" } else { "theme" }, 15),
-        "ps-iconbtn",
-        false,
-    ));
-    o.push_str("</div></header>");
-    o.push_str(r#"<main id="main-content" tabindex="-1">"#);
     if a.update["offer"].is_object()
         && s(&a.update["offer"], "id") != a.dismissed
         && ["available", "ready", "error"].contains(&s(&a.update, "state"))
@@ -457,13 +461,17 @@ pub fn app(a: &App) -> String {
             btn("dismiss-update", "", "Later")
         );
     }
-    o.push_str(&view(a));
+    if !editor_error && let Some(editor) = &a.editor {
+        o.push_str(&editor_view(a, editor));
+    } else {
+        o.push_str(&view(a));
+    }
     o.push_str("</main></div></div>");
     if editor_error {
         o.push_str(r#"<div class="ps-overlay center"><div class="ps-modal ps-recovery" role="dialog" aria-modal="true" aria-labelledby="editor-error-title"><h2 id="editor-error-title">This profile couldn't be opened</h2><p>The editor couldn't read the profile. Close the editor to return to your current view.</p><button type="button" id="close-editor-error" class="ps-btn ghost" data-action="close-editor">Close editor</button></div></div>"#);
     } else {
-        if let Some(editor) = &a.editor {
-            o.push_str(&editor_view(a, editor));
+        if a.editor.is_none() && !a.drawer_profile.is_empty() {
+            o.push_str(&drawer::quick_drawer(a));
         }
         if !a.audit_target.is_empty() {
             o.push_str(&audit::audit_drawer(a));
@@ -587,3 +595,6 @@ mod audit;
 
 #[path = "render_trash.rs"]
 mod trash;
+
+#[path = "render_drawer.rs"]
+mod drawer;

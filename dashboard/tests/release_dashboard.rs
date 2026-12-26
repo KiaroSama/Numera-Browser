@@ -33,7 +33,7 @@ fn saved_profile_exposes_both_cookie_formats_and_ip_check() {
     p["_new"] = json!(false);
     a.profiles = vec![p.clone()];
     let mut ed = Editor::new(p);
-    ed.tab = "advanced".into();
+    ed.tab = "cookies".into();
     let html = render::editor_view(&a, &ed);
     assert!(html.contains("Export cookies (JSON)"));
     assert!(html.contains("Export cookies (Netscape)"));

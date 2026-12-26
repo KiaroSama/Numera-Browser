@@ -1,17 +1,26 @@
 use super::*;
 use ferrav::{Avatar, ColorOptions};
 pub fn profiles(a: &App) -> String {
-    let mut o = String::new();
+    let mut o = String::with_capacity(8192);
     let is_trash = a.profile_tab == "trash";
     let _ = write!(
         o,
-        r#"<div class="ps-profiles-head"><h1 class="ps-view-title">Profiles</h1><nav class="ps-view-tabs" aria-label="Profile lists"><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="active">Active <span class="ps-view-tab-count">{}</span></button><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="trash">Trash <span class="ps-view-tab-count">{}</span></button></nav></div>"#,
+        r#"<div class="ps-profiles-head gl-profiles-head"><div class="gl-profiles-title"><h1 class="ps-view-title">{}</h1><nav class="ps-view-tabs" aria-label="Profile lists"><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="active">Active <span class="ps-view-tab-count">{}</span></button><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="trash">Trash <span class="ps-view-tab-count">{}</span></button></nav></div><div class="gl-head-actions"><div class="gl-split-btn"><button type="button" class="ps-btn primary gl-add-btn" data-action="new">{} Add profile</button><button type="button" class="ps-btn primary gl-add-caret" data-action="add-menu" aria-label="More create options" aria-expanded="{}">{}</button>{}</div></div></div>"#,
+        escape(&a.folder),
         if is_trash { "false" } else { "page" },
         if is_trash { "" } else { " active" },
         a.profiles.len(),
         if is_trash { "page" } else { "false" },
         if is_trash { " active" } else { "" },
-        a.trash.len()
+        a.trash.len(),
+        icon_at("plus", 14),
+        a.add_menu_open,
+        icon_at("chevron-down", 13),
+        if a.add_menu_open {
+            r#"<div class="gl-split-menu" role="menu"><button type="button" role="menuitem" data-action="new">New browser profile</button><button type="button" role="menuitem" data-action="bulk">Bulk create profiles</button><button type="button" role="menuitem" data-action="import-profiles">Import profiles</button></div>"#
+        } else {
+            ""
+        }
     );
     if is_trash {
         o.push_str(&trash::trash_view(a));
@@ -244,7 +253,10 @@ pub fn profiles(a: &App) -> String {
             }
             let _ = write!(
                 o,
-                r#"</div></div></div></td><td><div class="ps-env"><span class="ps-os">{}</span><span class="ps-mono{}">{}</span>{}</div></td><td><span class="ps-engine-chip">{}</span></td><td><div class="ps-proxy{}">{}</div></td><td>{}</td><td class="ps-mono dim">{}</td><td><div class="ps-actions">"#,
+                r#"</div><button type="button" class="gl-inline-settings" data-action="drawer" data-id="{}" aria-label="Quick settings for {}">Settings {}</button></div></div></td><td><div class="ps-env"><span class="ps-os">{}</span><span class="ps-mono{}">{}</span>{}</div></td><td><span class="ps-engine-chip">{}</span></td><td><div class="ps-proxy{}">{}</div></td><td>{}</td><td class="ps-mono dim">{}</td><td><div class="ps-actions">"#,
+                escape(id),
+                e(&p["name"]),
+                icon_at("chevron-right", 11),
                 e(&p["os"]),
                 if owns_identity(s(p, "engine")) {
                     " dim"
@@ -281,20 +293,19 @@ pub fn profiles(a: &App) -> String {
                 e(&p["lastActive"])
             );
             let pname = text(&p["name"]);
+            let running = s(p, "status") == "running";
+            let _ = write!(
+                o,
+                r#"<button type="button" class="gl-run-btn{}" data-action="run" data-id="{}" aria-label="{} {}" {}>{} {}</button>"#,
+                if running { " stop" } else { "" },
+                escape(id),
+                if running { "Stop" } else { "Run" },
+                escape(&pname),
+                if a.busy { "disabled" } else { "" },
+                icon_at(if running { "stop" } else { "run" }, 11),
+                if running { "Stop" } else { "Run" }
+            );
             for (act, title, ic) in [
-                (
-                    "run",
-                    if s(p, "status") == "running" {
-                        "Stop"
-                    } else {
-                        "Launch"
-                    },
-                    if s(p, "status") == "running" {
-                        "stop"
-                    } else {
-                        "run"
-                    },
-                ),
                 ("audit-profile", "Audit fingerprint", "shield"),
                 ("edit", "Edit", "edit"),
                 ("clone", "Clone", "clone"),
@@ -385,7 +396,7 @@ pub fn summary(p: &Value) -> String {
     let score = 100usize.saturating_sub(issues.len() * 22);
     let built = owns_identity(s(p, "engine"));
     let mut o = format!(
-        r#"<aside class="ps-summary"><div class="ps-summary-h"><span>Profile summary</span><span>{score}%</span></div>"#
+        r#"<aside class="ps-summary gl-profile-summary"><div class="ps-summary-h"><span>Profile summary</span><span>{score}%</span></div>"#
     );
     if built {
         o.push_str(r#"<div class="ps-summary-note">Camoufox builds its own Firefox fingerprint from a persisted seed, OS, language and proxy. Marked values are stored Manager settings that are not applied by Camoufox. The capability report explains each field's support.</div>"#);
