@@ -376,3 +376,254 @@ pub(super) fn archive_name(metadata: &Metadata) -> String {
         }
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
+
+    static TEST_SEQ: AtomicU64 = AtomicU64::new(0);
+
+    struct TestDir(PathBuf);
+    impl TestDir {
+        fn new(label: &str) -> io::Result<Self> {
+            let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/test-temp");
+            fs::create_dir_all(&base)?;
+            let dir = base.join(format!(
+                "cloak-vendor-{label}-{}-{}",
+                std::process::id(),
+                TEST_SEQ.fetch_add(1, AtomicOrdering::Relaxed)
+            ));
+            fs::create_dir_all(&dir)?;
+            Ok(Self(dir))
+        }
+    }
+    impl Drop for TestDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn platform_name() -> Option<&'static str> {
+        match (std::env::consts::OS, std::env::consts::ARCH) {
+            ("linux", "x86_64") => Some("linux-x64"),
+            ("linux", "aarch64") => Some("linux-arm64"),
+            ("macos", "x86_64") => Some("darwin-x64"),
+            ("macos", "aarch64") => Some("darwin-arm64"),
+            ("windows", "x86_64") => Some("windows-x64"),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn native_vendor_metadata_covers_env_cache_key_and_preview()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let Some(platform) = platform_name() else {
+            return Ok(());
+        };
+        let dir = TestDir::new("meta")?;
+        let at_root = NativeVendor::at_root(&dir.0);
+        let _ = at_root.nonempty("CLOAKBROWSER_CACHE_DIR");
+
+        // Missing home and no cache dir errors cleanly.
+        let no_home = NativeVendor::with_environment(BTreeMap::new(), None);
+        assert!(no_home.metadata().is_err());
+
+        // Cache dir with no pinned version populates unavailable.
+        let cache_only = NativeVendor::with_environment(
+            BTreeMap::from([(
+                "CLOAKBROWSER_CACHE_DIR".into(),
+                dir.0.to_string_lossy().into_owned(),
+            )]),
+            None,
+        );
+        let m1 = cache_only.metadata()?;
+        assert!(m1.unavailable.is_some());
+        assert_eq!(m1.version, "0.0.0.0");
+        assert!(archive_name(&m1).starts_with("cloakbrowser-"));
+
+        // Explicit version without key populates unavailable.
+        let ver_only = NativeVendor::with_environment(
+            BTreeMap::from([
+                (
+                    "CLOAKBROWSER_CACHE_DIR".into(),
+                    dir.0.to_string_lossy().into_owned(),
+                ),
+                ("CLOAKBROWSER_VERSION".into(), "146.0.7680.177".into()),
+            ]),
+            None,
+        );
+        let m2 = ver_only.metadata()?;
+        assert!(m2.requested);
+        assert!(m2.unavailable.is_some());
+
+        // license.key + cached preview version + binary override + custom mirror.
+        fs::write(dir.0.join("license.key"), "  test-license-key \n")?;
+        fs::write(
+            dir.0.join(format!("latest_pro_version_preview_{platform}")),
+            "146.0.7680.177\n",
+        )?;
+        let full = NativeVendor::with_environment(
+            BTreeMap::from([
+                (
+                    "CLOAKBROWSER_CACHE_DIR".into(),
+                    dir.0.to_string_lossy().into_owned(),
+                ),
+                ("CLOAKBROWSER_RELEASE_CHANNEL".into(), "preview".into()),
+                (
+                    "CLOAKBROWSER_BINARY_PATH".into(),
+                    dir.0.join("override.exe").to_string_lossy().into_owned(),
+                ),
+                (
+                    "CLOAKBROWSER_DOWNLOAD_URL".into(),
+                    "https://mirror.example/".into(),
+                ),
+            ]),
+            None,
+        );
+        let m3 = full.metadata()?;
+        assert_eq!(m3.version, "146.0.7680.177");
+        assert_eq!(m3.license_key.as_deref(), Some("test-license-key"));
+        assert!(m3.custom_mirror);
+        assert!(m3.binary_override.is_some());
+        assert!(m3.unavailable.is_none());
+
+        // Default stable channel cached version file.
+        fs::write(
+            dir.0.join(format!("latest_pro_version_{platform}")),
+            "146.0.7680.178\n",
+        )?;
+        let stable = NativeVendor::with_environment(
+            BTreeMap::from([(
+                "CLOAKBROWSER_CACHE_DIR".into(),
+                dir.0.to_string_lossy().into_owned(),
+            )]),
+            None,
+        );
+        assert_eq!(stable.metadata()?.version, "146.0.7680.178");
+        Ok(())
+    }
+
+    #[test]
+    fn read_license_handles_missing_hash_mismatch_fresh_stale_and_expired()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let Some(_) = platform_name() else {
+            return Ok(());
+        };
+        let dir = TestDir::new("license")?;
+        let vendor = NativeVendor::with_environment(
+            BTreeMap::from([
+                (
+                    "CLOAKBROWSER_CACHE_DIR".into(),
+                    dir.0.to_string_lossy().into_owned(),
+                ),
+                ("CLOAKBROWSER_VERSION".into(), "146.0.7680.177".into()),
+            ]),
+            None,
+        );
+        let meta = vendor.metadata()?;
+        let cache_file = meta.cache.join(".license_cache");
+        let now = timestamp()?;
+
+        assert!(read_license(&meta, "k1", false).is_none());
+        fs::write(
+            &cache_file,
+            serde_json::to_vec(&json!({
+                "key_sha256": sha(b"other"),
+                "valid": true,
+                "plan": "pro",
+                "validated_at": now
+            }))?,
+        )?;
+        assert!(read_license(&meta, "k1", false).is_none());
+
+        fs::write(
+            &cache_file,
+            serde_json::to_vec(&json!({
+                "key_sha256": sha(b"k1"),
+                "valid": true,
+                "plan": "team",
+                "expires": "2099-01-01T00:00:00Z",
+                "validated_at": now
+            }))?,
+        )?;
+        let fresh = read_license(&meta, "k1", false).ok_or("expected fresh license")?;
+        assert!(fresh.valid);
+        assert_eq!(fresh.plan, "team");
+
+        fs::write(
+            &cache_file,
+            serde_json::to_vec(&json!({
+                "key_sha256": sha(b"k1"),
+                "valid": true,
+                "plan": "solo",
+                "validated_at": now - 90_000.0
+            }))?,
+        )?;
+        assert!(read_license(&meta, "k1", false).is_none());
+        let stale = read_license(&meta, "k1", true).ok_or("expected stale license")?;
+        assert!(stale.valid);
+
+        fs::write(
+            &cache_file,
+            serde_json::to_vec(&json!({
+                "key_sha256": sha(b"k1"),
+                "valid": true,
+                "plan": "solo",
+                "expires": "2020-01-01T00:00:00Z",
+                "validated_at": now
+            }))?,
+        )?;
+        let expired = read_license(&meta, "k1", false).ok_or("expected expired record")?;
+        assert!(!expired.valid);
+        Ok(())
+    }
+
+    #[test]
+    fn vendor_offline_guards_client_and_controlled_cancel() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let Some(_) = platform_name() else {
+            return Ok(());
+        };
+        let dir = TestDir::new("guards")?;
+        let vendor = NativeVendor::with_environment(
+            BTreeMap::from([
+                (
+                    "CLOAKBROWSER_CACHE_DIR".into(),
+                    dir.0.to_string_lossy().into_owned(),
+                ),
+                ("CLOAKBROWSER_VERSION".into(), "146.0.7680.177".into()),
+            ]),
+            None,
+        );
+        let meta = vendor.metadata()?;
+        let cancelled = AtomicBool::new(false);
+        assert!(vendor.ci_current_release(&meta, &cancelled)?.is_none());
+        assert!(vendor.ensure_binary(&meta, &cancelled).is_err());
+
+        // Pre-existing binary file short-circuits ensure_binary without network.
+        if let Some(parent) = meta.binary.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(&meta.binary, b"stub-binary")?;
+        assert_eq!(vendor.ensure_binary(&meta, &cancelled)?, meta.binary);
+
+        let _ = client(Duration::from_secs(5))?;
+        let rt = runtime()?;
+        let ok = rt.block_on(controlled(async { Ok::<_, io::Error>(42) }, &cancelled))?;
+        assert_eq!(ok, 42);
+        let pre_cancel = AtomicBool::new(true);
+        let err = rt
+            .block_on(controlled(
+                async {
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                    Ok::<_, io::Error>(())
+                },
+                &pre_cancel,
+            ))
+            .err()
+            .ok_or("expected cancel error")?;
+        assert_eq!(err.kind(), io::ErrorKind::ConnectionAborted);
+        Ok(())
+    }
+}

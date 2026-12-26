@@ -375,3 +375,344 @@ fn bulk_delete_supports_trash_default_and_explicit_permanent() -> TestResult {
         Ok(())
     })
 }
+
+#[test]
+fn catalog_sections_aliases_and_error_formatting() -> TestResult {
+    for section_name in catalog::SECTION_NAMES {
+        let value = catalog::section(section_name)?;
+        assert!(!value.is_null(), "section {section_name} returned null");
+    }
+    assert!(catalog::section("")?.get("counts").is_some());
+    assert!(catalog::section("summary")?.get("counts").is_some());
+    assert!(catalog::section("resolutions")?.get("desktop").is_some());
+    assert!(catalog::counts()?.languages == 563);
+    assert!(catalog::parse_timezone("UTC").offset.is_empty());
+
+    let err = catalog::CatalogError::UnknownSection("nope".into());
+    assert!(err.to_string().contains("nope"));
+    assert!(std::error::Error::source(&err).is_none());
+    let init_err = catalog::CatalogError::InitFailed;
+    assert!(init_err.to_string().contains("initialization"));
+    assert!(std::error::Error::source(&init_err).is_none());
+    let json_err = serde_json::from_str::<Value>("{invalid")
+        .err()
+        .ok_or("expected json error")?;
+    let wrapped = catalog::CatalogError::from(json_err);
+    assert!(wrapped.to_string().contains("JSON"));
+    assert!(std::error::Error::source(&wrapped).is_some());
+    Ok(())
+}
+
+#[test]
+fn cli_application_and_v050_commands_execute_and_render() -> TestResult {
+    use numera_core::{
+        cli::{application::Application, output::Output},
+        ownership::registry::Registry,
+        storage::repo::ProfileRepo,
+    };
+    let temp = common::TempDirectory::new("v060-cli-coverage")?;
+    let root = temp.path();
+    let repo = ProfileRepo::open(root.to_path_buf(), None, None)?;
+    let sessions = Registry::new(root.to_path_buf(), "fixture-host".into(), None)?;
+    let installed = BTreeMap::new();
+    let app = Application {
+        root,
+        home: root,
+        repo: &repo,
+        installed: &installed,
+        host: "fixture-host",
+        password: None,
+        environment_token: false,
+        sessions: &sessions,
+        browser: None,
+    };
+    let now = 1_700_000_000.0;
+    let exec_human = |payload: Value| -> Result<
+        numera_core::cli::profile_commands::Outcome,
+        Box<dyn std::error::Error>,
+    > {
+        let map = payload.as_object().ok_or("object")?.clone();
+        let mut out = Output::new(Vec::new(), Vec::new(), false, false);
+        Ok(app.execute_with_output(
+            &map,
+            now,
+            |_| Ok(true),
+            || false,
+            || Ok(String::new()),
+            &mut out,
+        )?)
+    };
+
+    // Catalog summary, list section (>25 items), webgl, presets, and unknown error.
+    assert_eq!(exec_human(json!({"command": "catalog"}))?.exit, 0);
+    assert_eq!(
+        exec_human(json!({"command": "catalog", "section": "fonts"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "catalog", "section": "webgl"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "catalog", "section": "presets"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "catalog", "section": "missing"}))?.exit,
+        1
+    );
+
+    // Core workspace commands through Application::execute_with_output.
+    assert_eq!(exec_human(json!({"command": "engines"}))?.exit, 0);
+    assert_eq!(
+        exec_human(json!({"command": "engines", "engines_command": "status"}))?.exit,
+        0
+    );
+    assert_eq!(exec_human(json!({"command": "default-engine"}))?.exit, 0);
+    assert_eq!(
+        exec_human(json!({"command": "config", "config_command": "show"}))?.exit,
+        0
+    );
+    assert_eq!(exec_human(json!({"command": "list"}))?.exit, 0);
+    assert_eq!(exec_human(json!({"command": "collisions"}))?.exit, 0);
+    assert_eq!(exec_human(json!({"command": "health"}))?.exit, 0);
+    assert_eq!(
+        exec_human(json!({"command": "pool", "pool_command": "list"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "jobs", "jobs_command": "list"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "folder", "folder_command": "list"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "token", "token_command": "list"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "schedule", "schedule_command": "list"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "ext", "ext_command": "installed"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "vault", "vault_command": "status"}))?.exit,
+        0
+    );
+    assert_eq!(exec_human(json!({"command": "capabilities"}))?.exit, 0);
+    assert_eq!(exec_human(json!({"command": "support"}))?.exit, 0);
+
+    // Profile create, show, check, edit, regen, audit-fingerprint, search, and trash lifecycle.
+    let created = exec_human(json!({
+        "command": "create",
+        "name": "cli-alpha",
+        "os": "windows",
+        "locale": "en-US"
+    }))?;
+    assert_eq!(created.exit, 0);
+    let pid = created.payload["profile"]["id"]
+        .as_str()
+        .ok_or("created id")?
+        .to_owned();
+    assert_eq!(exec_human(json!({"command": "show", "ref": &pid}))?.exit, 0);
+    assert_eq!(
+        exec_human(json!({"command": "check", "ref": &pid}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "edit", "ref": &pid, "notes": "updated"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "regen", "ref": &pid}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "audit-fingerprint", "id": &pid}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "audit-fingerprint", "id": "missing-prof"}))?.exit,
+        1
+    );
+    assert_eq!(
+        exec_human(json!({"command": "search", "query": "cli-alpha"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "cache", "cache_command": "status"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "cache", "cache_command": "clean"}))?.exit,
+        0
+    );
+
+    // Trash empty list, soft-delete abort, missing, single soft-delete, list, restore, purge, empty.
+    assert_eq!(
+        exec_human(json!({"command": "trash", "trash_command": "list"}))?.exit,
+        0
+    );
+    let abort_map = json!({"command": "delete", "ref": [&pid], "trash": true, "yes": false})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    let aborted = app.execute(&abort_map, now, |_| Ok(false))?;
+    assert_eq!(aborted.payload["aborted"], true);
+    let missing_map =
+        json!({"command": "delete", "ref": ["does-not-exist"], "trash": true, "yes": true})
+            .as_object()
+            .ok_or("obj")?
+            .clone();
+    assert_eq!(app.execute(&missing_map, now, |_| Ok(true))?.exit, 1);
+    assert_eq!(
+        exec_human(json!({"command": "delete", "ref": [&pid], "trash": true, "yes": true}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "trash", "trash_command": "list"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "trash", "trash_command": "restore", "id": &pid}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "delete", "ref": [&pid], "trash": true, "yes": true}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "trash", "trash_command": "purge", "id": &pid}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "trash", "trash_command": "purge", "id": "not-in-trash"}))?
+            .exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "trash", "trash_command": "empty"}))?.exit,
+        0
+    );
+
+    // Error guards on detach, update config, and unknown command.
+    assert!(exec_human(json!({"command": "list", "detach": true})).is_err());
+    assert!(exec_human(json!({"command": "no-such-cmd"})).is_err());
+    assert_eq!(
+        exec_human(json!({"command": "update", "update_command": "config"}))?.exit,
+        0
+    );
+    assert_eq!(
+        exec_human(json!({"command": "update", "update_command": "config", "clean_old_versions_on_update": "true"}))?.exit,
+        0
+    );
+
+    let other_sessions = Registry::new(root.join("other"), "other-host".into(), None)?;
+    let mismatched = Application {
+        sessions: &other_sessions,
+        ..app
+    };
+    let list_map = json!({"command": "list"}).as_object().ok_or("obj")?.clone();
+    assert!(mismatched.execute(&list_map, now, |_| Ok(true)).is_err());
+
+    // open_store normal open and vault resume validation errors.
+    let empty_map = serde_json::Map::new();
+    let _ = numera_core::cli::application::open_store(root, &empty_map, None)?;
+    let resume_no_pw = json!({"vault_command": "resume"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert!(numera_core::cli::application::open_store(root, &resume_no_pw, None).is_err());
+    let resume_no_new = json!({"vault_command": "resume", "password": "old"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert!(numera_core::cli::application::open_store(root, &resume_no_new, None).is_err());
+
+    // execute_browser_with_output error guards.
+    let exec_browser = |payload: Value| {
+        let map = payload.as_object().cloned().unwrap_or_default();
+        let mut out = Output::new(Vec::new(), Vec::new(), false, false);
+        app.execute_browser_with_output(&map, now, || false, &mut out)
+    };
+    let mut mismatch_out = Output::new(Vec::new(), Vec::new(), false, false);
+    assert!(
+        mismatched
+            .execute_browser_with_output(&list_map, now, || false, &mut mismatch_out)
+            .is_err()
+    );
+    assert!(exec_browser(json!({"command": "tls", "detach": true})).is_err());
+    assert!(exec_browser(json!({"command": "list"})).is_err());
+    assert!(exec_browser(json!({"command": "proxy", "proxy_command": "bad"})).is_err());
+    for cmd in ["tls", "align", "warmup"] {
+        assert!(exec_browser(json!({"command": cmd})).is_err(), "{cmd}");
+    }
+
+    // execute() error guards when browser runtime is absent.
+    for payload in [
+        json!({"command": "launch", "ref": "missing"}),
+        json!({"command": "attach", "ref": "missing", "port": 0}),
+        json!({"command": "attach", "ref": "missing"}),
+        json!({"command": "warmup", "ref": "missing"}),
+        json!({"command": "schedule", "schedule_command": "run-due"}),
+        json!({"command": "tls", "ref": "missing"}),
+        json!({"command": "dns", "ref": "missing"}),
+        json!({"command": "proxy", "proxy_command": "test", "ref": "missing"}),
+        json!({"command": "trust", "ref": "missing"}),
+        json!({"command": "align", "ref": "missing"}),
+        json!({"command": "cookies", "cookies_command": "list", "ref": "missing"}),
+        json!({"command": "proxy", "proxy_command": "invalid"}),
+        json!({"command": "pool", "pool_command": "bogus"}),
+        json!({"command": "ext", "ext_command": "bogus"}),
+        json!({"command": "unknown_cmd"}),
+    ] {
+        let map = payload.as_object().ok_or("obj")?.clone();
+        assert!(
+            app.execute(&map, now, |_| Ok(true)).is_err(),
+            "expected err for {payload}"
+        );
+    }
+
+    // stop, pool (remove/archive/export), ext (default-list), and permanent delete.
+    let stop_map = json!({"command": "stop", "ref": "missing"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert_eq!(app.execute(&stop_map, now, |_| Ok(true))?.exit, 1);
+    for pool_payload in [
+        json!({"command": "pool", "pool_command": "remove", "id": ["p-none"]}),
+        json!({"command": "pool", "pool_command": "archive", "id": ["p-none"]}),
+        json!({"command": "pool", "pool_command": "export", "id": []}),
+    ] {
+        let map = pool_payload.as_object().ok_or("obj")?.clone();
+        let _ = app.execute(&map, now, |_| Ok(true))?;
+    }
+    let ext_def = json!({"command": "ext", "ext_command": "default-list"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    let _ = app.execute(&ext_def, now, |_| Ok(true));
+    let perm_created = exec_human(json!({
+        "command": "create",
+        "name": "cli-perm",
+        "os": "windows",
+        "locale": "en-US"
+    }))?;
+    let perm_id = perm_created.payload["profile"]["id"]
+        .as_str()
+        .ok_or("perm id")?
+        .to_owned();
+    let perm_del = json!({"command": "delete", "ref": [&perm_id], "yes": true})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert_eq!(app.execute(&perm_del, now, |_| Ok(true))?.exit, 0);
+
+    temp.cleanup()?;
+    Ok(())
+}

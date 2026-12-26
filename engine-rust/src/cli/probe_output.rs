@@ -209,3 +209,169 @@ pub fn render(
     }
     Ok(true)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn capture() -> (Output<Vec<u8>, Vec<u8>>, ()) {
+        (Output::new(Vec::new(), Vec::new(), false, false), ())
+    }
+
+    #[test]
+    fn start_emits_expected_messages_and_skips_unknown() -> Result<(), Box<dyn std::error::Error>> {
+        let (mut out, ()) = capture();
+        assert!(start(&mut out, "tls", &json!("alpha"), None)?);
+        assert!(start(&mut out, "dns", &json!("alpha"), None)?);
+        assert!(start(&mut out, "proxy", &json!("alpha"), None)?);
+        assert!(start(
+            &mut out,
+            "proxy",
+            &json!("alpha"),
+            Some("socks5://p:1")
+        )?);
+        assert!(start(&mut out, "trust", &json!("alpha"), None)?);
+        assert!(start(&mut out, "align", &json!("alpha"), None)?);
+        assert!(!start(&mut out, "unknown", &json!("alpha"), None)?);
+        Ok(())
+    }
+
+    #[test]
+    fn render_covers_all_operations_errors_and_json_mode() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let mut json_out = Output::new(Vec::new(), Vec::new(), true, false);
+        assert!(!render(&mut json_out, "other", "alpha", &json!({}))?);
+        assert!(render(&mut json_out, "tls", "alpha", &json!({}))?);
+
+        let (mut out, ()) = capture();
+        assert!(render(
+            &mut out,
+            "tls",
+            "alpha",
+            &json!({"error": "no profile matching 'alpha'"})
+        )?);
+        assert!(render(
+            &mut out,
+            "proxy",
+            "alpha",
+            &json!({"error": "timeout"})
+        )?);
+
+        assert!(render(
+            &mut out,
+            "tls",
+            "alpha",
+            &json!({
+                "ja3Hash": "abc",
+                "ja4": "",
+                "http2": "h2",
+                "checks": [
+                    {"name": "alpn", "ok": true},
+                    {"name": "grease", "ok": false, "detail": "mismatch"}
+                ]
+            })
+        )?);
+
+        assert!(render(
+            &mut out,
+            "dns",
+            "alpha",
+            &json!({
+                "countries": ["US", "DE"],
+                "resolvers": ["1.1.1.1", "9.9.9.9"],
+                "checks": [{"name": "leak", "ok": true}]
+            })
+        )?);
+        assert!(render(
+            &mut out,
+            "dns",
+            "alpha",
+            &json!({"checks": [{"name": "leak", "ok": false}]})
+        )?);
+
+        assert!(render(
+            &mut out,
+            "proxy",
+            "alpha",
+            &json!({
+                "ip": "203.0.113.10",
+                "city": "Berlin",
+                "country": "DE",
+                "latencyMs": 42,
+                "checks": [{"name": "reachable", "ok": true}]
+            })
+        )?);
+        assert!(render(
+            &mut out,
+            "proxy",
+            "alpha",
+            &json!({
+                "ip": "203.0.113.11",
+                "latencyMs": 120,
+                "checks": []
+            })
+        )?);
+
+        for score in [98.0, 80.0, 40.0] {
+            assert!(render(
+                &mut out,
+                "trust",
+                "alpha",
+                &json!({
+                    "score": score,
+                    "grade": "A",
+                    "passed": 9,
+                    "total": 10,
+                    "checks": [{"name": "webgl", "ok": score >= 95.0, "detail": "diff"}]
+                })
+            )?);
+        }
+
+        assert!(render(
+            &mut out,
+            "align",
+            "alpha",
+            &json!({
+                "before": {"grade": "C", "score": 60.0},
+                "after": {"grade": "A", "score": 96.0, "passed": 10, "total": 10},
+                "changed": [],
+                "checks": []
+            })
+        )?);
+        assert!(render(
+            &mut out,
+            "align",
+            "alpha",
+            &json!({
+                "before": {"grade": "B", "score": 78.0},
+                "after": {"grade": "A", "score": 95.0, "passed": 10, "total": 10},
+                "changed": ["timezone", "locale"],
+                "os": "Windows 11",
+                "checks": [{"name": "os", "ok": true}]
+            })
+        )?);
+
+        assert!(render(&mut out, "trust", "alpha", &json!({})).is_err());
+        assert!(
+            render(
+                &mut out,
+                "align",
+                "alpha",
+                &json!({"before": {}, "after": {"score": 90.0}, "checks": []})
+            )
+            .is_err()
+        );
+        assert!(
+            render(
+                &mut out,
+                "dns",
+                "alpha",
+                &json!({"countries": ["US"], "resolvers": "bad", "checks": []})
+            )
+            .is_err()
+        );
+        assert!(render(&mut out, "tls", "alpha", &json!({"checks": "bad"})).is_err());
+        Ok(())
+    }
+}

@@ -438,3 +438,319 @@ fn stdio_mcp_command_lists_all_17_scrapling_tools_without_spawning()
     }
     Ok(())
 }
+
+#[test]
+fn validate_args_covers_all_17_tools_paths_cdp_and_bounds() -> Result<(), Box<dyn std::error::Error>>
+{
+    assert!(!scrapling_tools::is_tool("nonexistent_tool"));
+    assert!(scrapling_tools::find("nonexistent_tool").is_none());
+    for (name, category, _) in EXACT_17_TOOLS {
+        assert!(scrapling_tools::is_tool(name));
+        let spec = scrapling_tools::find(name).ok_or("missing spec")?;
+        assert_eq!(spec.category.as_str(), category.as_str());
+        assert_eq!(scrapling_tools::find(name).map(|s| s.name), Some(name));
+        // Empty args fail whenever a tool has required fields.
+        let empty = scrapling_tools::validate_args(spec, &Map::new());
+        assert_eq!(empty.is_ok(), spec.required_fields.is_empty(), "{name}");
+    }
+
+    let make_req = scrapling_tools::find("make_request").ok_or("make_request")?;
+    let blank_url = json!({"url": "   "}).as_object().ok_or("obj")?.clone();
+    assert!(scrapling_tools::validate_args(make_req, &blank_url).is_err());
+    let huge = json!({"url": "https://example.org", "data": "x".repeat(9000)})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert!(scrapling_tools::validate_args(make_req, &huge).is_err());
+    let ok_req = json!({"url": "https://example.org", "retries": 2, "verify": true})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert!(scrapling_tools::validate_args(make_req, &ok_req).is_ok());
+
+    let actions_spec = scrapling_tools::find("browser_actions").ok_or("browser_actions")?;
+    for bad in [
+        json!({"session_id": "s1", "actions": []}),
+        json!({"session_id": "s1", "actions": "click"}),
+        json!({"session_id": "s".repeat(129), "actions": [{"type": "click"}]}),
+        json!({"session_id": "bad\0id", "actions": [{"type": "click"}]}),
+    ] {
+        let map = bad.as_object().ok_or("obj")?.clone();
+        assert!(scrapling_tools::validate_args(actions_spec, &map).is_err());
+    }
+    let ok_actions = json!({"session_id": "s1", "actions": [{"type": "click"}]})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert!(scrapling_tools::validate_args(actions_spec, &ok_actions).is_ok());
+
+    let save_spec = scrapling_tools::find("browser_save_state").ok_or("save")?;
+    for bad_path in [
+        "",
+        "a\0b.json",
+        "../x.json",
+        "dir/../x.json",
+        &"a".repeat(261),
+    ] {
+        let map = json!({"session_id": "s1", "path": bad_path})
+            .as_object()
+            .ok_or("obj")?
+            .clone();
+        assert!(
+            scrapling_tools::validate_args(save_spec, &map).is_err(),
+            "bad path should fail: {bad_path:?}"
+        );
+    }
+    let ok_path = json!({"session_id": "s1", "path": "state/session.json"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert!(scrapling_tools::validate_args(save_spec, &ok_path).is_ok());
+
+    let open_spec = scrapling_tools::find("browser_open").ok_or("open")?;
+    for bad_cdp in [
+        "not-a-url",
+        "http://127.0.0.1:9222/devtools/browser/abc",
+        "ws://localhost:9222/devtools/browser/abc",
+        "ws://127.0.0.1/devtools/browser/abc",
+        "ws://user:pass@127.0.0.1:9222/devtools/browser/abc",
+        "ws://127.0.0.1:9222/devtools/browser/abc?x=1",
+        "ws://127.0.0.1:9222/devtools/browser/abc#f",
+        "ws://127.0.0.1:9222/other/abc",
+        "ws://127.0.0.1:9222/devtools/browser/",
+        "ws://127.0.0.1:9222/devtools/browser/bad_id!",
+    ] {
+        let map = json!({"cdp_url": bad_cdp})
+            .as_object()
+            .ok_or("obj")?
+            .clone();
+        assert!(
+            scrapling_tools::validate_args(open_spec, &map).is_err(),
+            "bad cdp should fail: {bad_cdp}"
+        );
+    }
+    let ok_cdp = json!({"cdp_url": "ws://127.0.0.1:9222/devtools/browser/abc-123"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert!(scrapling_tools::validate_args(open_spec, &ok_cdp).is_ok());
+    Ok(())
+}
+
+#[test]
+fn dispatch_cli_http_and_mcp_cover_error_branches() -> Result<(), Box<dyn std::error::Error>> {
+    use numera_core::{
+        cli::application::Application, ownership::registry::Registry, storage::repo::ProfileRepo,
+    };
+    let temp = common::TempDirectory::new("scrapling-branches")?;
+    let root = temp.path();
+
+    // Origin syntax, credentials, fragment, and deadline clamp branches.
+    let bad_origin = scrapling_tools::dispatch(
+        root,
+        "make_request",
+        json!({"url": "https://example.org"})
+            .as_object()
+            .ok_or("obj")?
+            .clone(),
+        Some("https://example.org/path"),
+        Some(0),
+        || false,
+    )?;
+    assert_eq!(bad_origin.failure_code.as_deref(), Some("origin_denied"));
+
+    let cred_url = scrapling_tools::dispatch(
+        root,
+        "make_request",
+        json!({"url": "https://user:pass@example.org/"})
+            .as_object()
+            .ok_or("obj")?
+            .clone(),
+        Some("https://example.org"),
+        Some(999_999),
+        || false,
+    )?;
+    assert_eq!(cred_url.failure_code.as_deref(), Some("origin_denied"));
+
+    let frag_url = scrapling_tools::dispatch(
+        root,
+        "make_request",
+        json!({"url": "https://example.org/#top"})
+            .as_object()
+            .ok_or("obj")?
+            .clone(),
+        Some("https://example.org"),
+        None,
+        || false,
+    )?;
+    assert_eq!(frag_url.failure_code.as_deref(), Some("origin_denied"));
+
+    // CLI execution through Application -> automation_commands -> scrapling_command.
+    let repo = ProfileRepo::open(root.to_path_buf(), None, None)?;
+    let sessions = Registry::new(root.to_path_buf(), "fixture-host".into(), None)?;
+    let installed = std::collections::BTreeMap::new();
+    let app = Application {
+        root,
+        home: root,
+        repo: &repo,
+        installed: &installed,
+        host: "fixture-host",
+        password: None,
+        environment_token: false,
+        sessions: &sessions,
+        browser: None,
+    };
+
+    let tools_args = json!({"command": "scrapling", "scrapling_command": "tools"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    let tools_out = app.execute(&tools_args, 1_700_000_000.0, |_| Ok(true))?;
+    assert_eq!(tools_out.exit, 0);
+    assert_eq!(tools_out.payload["tool_count"], 17);
+
+    let bad_args_cli = json!({
+        "command": "scrapling",
+        "scrapling_command": "run",
+        "tool": "list_sessions",
+        "args": "not-json"
+    })
+    .as_object()
+    .ok_or("obj")?
+    .clone();
+    let bad_args_out = app.execute(&bad_args_cli, 1_700_000_000.0, |_| Ok(true))?;
+    assert_eq!(bad_args_out.exit, 1);
+
+    let run_missing_rt = json!({
+        "command": "scrapling",
+        "scrapling_command": "run",
+        "tool": "list_sessions",
+        "args": "{}"
+    })
+    .as_object()
+    .ok_or("obj")?
+    .clone();
+    let run_out = app.execute(&run_missing_rt, 1_700_000_000.0, |_| Ok(true))?;
+    assert_eq!(run_out.exit, 1);
+    assert_eq!(run_out.payload["failure_code"], "runtime_invalid");
+
+    let run_missing_tool = json!({"command": "scrapling", "scrapling_command": "run"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert_eq!(
+        app.execute(&run_missing_tool, 1_700_000_000.0, |_| Ok(true))?
+            .exit,
+        1
+    );
+
+    let unknown_sub = json!({"command": "scrapling", "scrapling_command": "bogus"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert_eq!(
+        app.execute(&unknown_sub, 1_700_000_000.0, |_| Ok(true))?
+            .exit,
+        1
+    );
+
+    let status_args = json!({"command": "scrapling", "scrapling_command": "status"})
+        .as_object()
+        .ok_or("obj")?
+        .clone();
+    assert_eq!(
+        app.execute(&status_args, 1_700_000_000.0, |_| Ok(true))?
+            .exit,
+        0
+    );
+
+    let upd_cfg = json!({
+        "command": "scrapling",
+        "scrapling_command": "update",
+        "update_command": "config",
+        "auto_update": "false"
+    })
+    .as_object()
+    .ok_or("obj")?
+    .clone();
+    assert_eq!(
+        app.execute(&upd_cfg, 1_700_000_000.0, |_| Ok(true))?.exit,
+        0
+    );
+
+    // HTTP malformed JSON, non-object JSON, non-object args, and flat deadline_ms handling.
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    runtime.block_on(async {
+        let router = numera_core::http::application::router(
+            root.to_path_buf(),
+            "test-token",
+            "",
+            None,
+            "fixture-host",
+            Default::default(),
+        )
+        .await?;
+        for body in ["{bad", "[]", r#"{"args":"not-object"}"#] {
+            let res = router
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method("POST")
+                        .uri("/api/scrapling/tools/list_sessions")
+                        .header("authorization", "Bearer test-token")
+                        .header("content-type", "application/json")
+                        .body(Body::from(body))?,
+                )
+                .await?;
+            assert_eq!(res.status(), StatusCode::BAD_REQUEST, "body={body}");
+        }
+        let flat_res = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/scrapling/tools/list_sessions")
+                    .header("authorization", "Bearer test-token")
+                    .header("content-type", "application/json")
+                    .body(Body::from(r#"{"deadline_ms":5000}"#))?,
+            )
+            .await?;
+        assert_eq!(flat_res.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+        let bad_tool_args = router
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/scrapling/tools/browser_actions")
+                    .header("authorization", "Bearer test-token")
+                    .header("content-type", "application/json")
+                    .body(Body::from(r#"{"session_id":"s1","actions":[]}"#))?,
+            )
+            .await?;
+        assert_eq!(bad_tool_args.status(), StatusCode::BAD_REQUEST);
+        Ok::<_, Box<dyn std::error::Error>>(())
+    })?;
+
+    // Stdio MCP tools/call error path.
+    let call_bytes =
+        br#"{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"make_request","arguments":{"url":"https://example.org"}}}"#.to_vec();
+    let mut call_out = Vec::new();
+    mcp_command::serve(
+        root,
+        None,
+        None,
+        &mut std::io::Cursor::new(call_bytes),
+        &mut call_out,
+    )?;
+    let call_json: Value = serde_json::from_slice(&call_out)?;
+    assert_eq!(call_json["result"]["isError"], true);
+    assert!(
+        call_json["result"]["content"][0]["text"]
+            .as_str()
+            .is_some_and(|text| !text.is_empty())
+    );
+    temp.cleanup()?;
+    Ok(())
+}

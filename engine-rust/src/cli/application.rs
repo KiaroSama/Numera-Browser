@@ -330,9 +330,6 @@ impl Application<'_> {
             "audit-fingerprint" | "trash" | "search" | "cache" | "catalog" => {
                 crate::cli_v050::run(self, args, time)
             }
-            "scrapling" if matches!(text(args, "scrapling_command"), Some("tools" | "run")) => {
-                super::scrapling_commands::execute(self, args, cancelled)
-            }
             "page" | "workflow" | "fleet" | "profile" | "profiles" | "update" | "capabilities"
             | "scrapling" | "extract" | "pages" | "support" => {
                 crate::automation_commands::run(self, args, time, cancelled)

@@ -14,7 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Add `engine/Numera-Browser-cli.exe` and `Uninstall Numera Browser.exe` to Windows Authenticode signing (`release.yml` and `.github/actions/numera-authenticode/action.yml`).
 - Wire Help menu GitHub repository links through an allowlisted native `/open-external` bridge (`ShellExecuteW` / `xdg-open`) and display `"Address copied."` confirmation on all 8 donation wallet copy buttons.
 - Replace the `Roadmap | 37` badge with `Roadmap | live` and unify offline dashboard CLI hints to `Numera-Browser-cli serve`.
-- Update `browser-page-rust` `oxc_*` dependencies from `0.161.0` to `0.164.0`.
+- Keep `browser-page-rust` `oxc_*` pinned at `0.161.0` to match the verified `browser-page-build` artifact receipt (PR #177 closed; `0.164.0` deferred until regenerating with Binaryen `wasm2js`).
 
 ## [0.50.0] - 2026-12-23
 

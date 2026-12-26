@@ -240,7 +240,7 @@ pub(super) fn run(
                 }
                 (Some("extract"), _, _) | (Some("scrapling"), _, _)
                     if text("command") == Some("extract")
-                        || text("scrapling_command") == Some("extract") =>
+                        || matches!(text("scrapling_command"), Some("extract" | "run")) =>
                 {
                     match value["status"].as_str() {
                         Some("succeeded") => 0,

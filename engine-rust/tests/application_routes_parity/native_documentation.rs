@@ -51,6 +51,10 @@ const PUBLIC: &[(&str, &[&str])] = &[
     ("/api/search", &["get"]),
     ("/api/storage/caches", &["get"]),
     ("/api/storage/caches/clean", &["post"]),
+    ("/api/catalog", &["get"]),
+    ("/api/catalog/{section}", &["get"]),
+    ("/api/scrapling/tools", &["get"]),
+    ("/api/scrapling/tools/{name}", &["post"]),
 ];
 
 fn additions() -> Result<Value, serde_json::Error> {
@@ -171,7 +175,13 @@ fn served_openapi_covers_native_routes_and_requires_the_reviewed_update_offer()
             }).collect();
         assert_eq!(actual, expected, "The native public route catalog changed without review");
         for (path, methods) in PUBLIC {
-            let concrete = path.replace("{id}", "fixture").replace("{action}", "snapshot").replace("{run_id}", "fixture").replace("{job_id}", "fixture");
+            let concrete = path
+                .replace("{id}", "fixture")
+                .replace("{action}", "snapshot")
+                .replace("{run_id}", "fixture")
+                .replace("{job_id}", "fixture")
+                .replace("{section}", "fonts")
+                .replace("{name}", "make_request");
             // TRACE observes the router's actual method table without invoking
             // browser, acquisition, update or workflow mutation handlers.
             let response = tokio::time::timeout(Duration::from_secs(5), app.clone().oneshot(

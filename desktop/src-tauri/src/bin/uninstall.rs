@@ -56,6 +56,7 @@ where
     Ok(opts)
 }
 
+#[cfg(any(windows, test))]
 fn is_valid_msi_product_code(value: &str) -> bool {
     let bytes = value.as_bytes();
     if bytes.len() != 38 || bytes[0] != b'{' || bytes[37] != b'}' {
