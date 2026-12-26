@@ -574,6 +574,10 @@ mod release;
 
 #[path = "render_parity.rs"]
 mod parity;
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn scrapling_tool(name: &str) -> Option<(&'static str, &'static str)> {
+    parity::scrapling::tool_by_name(name).map(|t| (t.name, t.default_args))
+}
 
 #[path = "render_help.rs"]
 mod help;

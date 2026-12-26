@@ -3,6 +3,9 @@ use super::*;
 #[path = "render_parity_controls.rs"]
 mod controls;
 
+#[path = "render_scrapling.rs"]
+pub(crate) mod scrapling;
+
 fn action(key: &str, id: &str, label: &str, disabled: bool) -> String {
     button(key, id, label, "ps-btn ghost", disabled)
 }
@@ -34,7 +37,9 @@ pub(super) fn integrations(a: &App) -> String {
     );
     if !a.live() {
         out.push_str("<p>Connect the engine to check Scrapling availability.</p>");
+        out.push_str(&scrapling::tools_panel(a, false));
     } else {
+        let mut scrapling_active = false;
         match &a.scrapling {
             Ok(status) if status.is_null() => {
                 out.push_str(r#"<p role="status">Loading Scrapling status…</p>"#)
@@ -107,6 +112,7 @@ pub(super) fn integrations(a: &App) -> String {
                     && !repair
                     && status["available"] != false
                     && !s(status, "active_version").is_empty();
+                scrapling_active = active;
                 let latest = s(status, "latest_upstream_version");
                 let updates_allowed = enabled
                     && status["progress"] == "available"
@@ -201,6 +207,7 @@ pub(super) fn integrations(a: &App) -> String {
             ));
         }
         out.push_str(&action("scrapling-refresh", "", "Refresh status", a.busy));
+        out.push_str(&scrapling::tools_panel(a, scrapling_active));
     }
     out.push_str(r#"</section><section class="ps-set-card ps-parity"><h3 class="ps-set-h">Numera Core v2 (NCB-2)</h3>"#);
     match &a.core_v2 {

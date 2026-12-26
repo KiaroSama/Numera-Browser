@@ -2,6 +2,20 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.60.0] - 2026-12-26
+
+- Embed complete offline device and preset catalogs under `engine-rust/src/catalog/` (`10` WebGL vendors / `555` renderers, `251` IANA timezones, `563` BCP-47 languages with `Accept-Language` formatting, `214` fonts, `148` countries, `53` Chrome/Orbita versions, `46` desktop resolutions, `24` Android resolutions, `11` CPU thread options, `7` RAM options, `6` OS presets including Mac ARM, `23` default bookmarks, `8` geolocation accuracy steps from `10` to `100 m`, and `18` table columns), exposed via `GET /api/catalog[/{section}]` and `Numera-Browser-cli catalog`.
+- Expose all 17 `D4Vinci/Scrapling v0.5.4` tools across the worker, engine, `Numera-Browser-cli scrapling tools|run`, HTTP `/api/scrapling/tools[/{name}]`, stdio/HTTP MCP, and a categorized `Engines > Scrapling` dashboard panel while enforcing origin authorization and SSRF refusal.
+- Fix modal/drawer jumping during edits by preserving scroll positions across DOM refreshes and suppressing entrance animations on already-open overlays (`.ps-steady`).
+- Default bulk profile delete (`POST /api/profiles/delete`) to recoverable Trash soft-delete (`permanent: false` by default; `permanent: true` remains supported).
+- Launch the desktop window maximized (`"maximized": true`) and sync the Windows native titlebar reliably across Dark/Light switches via `DwmSetWindowAttribute` (`20`/`19`) and `SetWindowPos(SWP_FRAMECHANGED)`.
+- Replace brand, desktop, dashboard, and Windows executable icons from the updated `Logo.svg` (`docs/brand/*`, `desktop/src-tauri/icons/*`, `dashboard/public/*`).
+- Bundle pure-Rust `Uninstall Numera Browser.exe` (with embedded logo icon) in the Windows MSI-only installer with custom WiX `ARPPRODUCTICON`, Start Menu uninstall shortcut, and running-process cleanup (`KillAppBeforeUninstall`).
+- Add `engine/Numera-Browser-cli.exe` and `Uninstall Numera Browser.exe` to Windows Authenticode signing (`release.yml` and `.github/actions/numera-authenticode/action.yml`).
+- Wire Help menu GitHub repository links through an allowlisted native `/open-external` bridge (`ShellExecuteW` / `xdg-open`) and display `"Address copied."` confirmation on all 8 donation wallet copy buttons.
+- Replace the `Roadmap | 37` badge with `Roadmap | live` and unify offline dashboard CLI hints to `Numera-Browser-cli serve`.
+- Update `browser-page-rust` `oxc_*` dependencies from `0.161.0` to `0.164.0`.
+
 ## [0.50.0] - 2026-12-23
 
 - Add the dedicated `Numera-Browser-cli` executable (Windows `Numera-Browser-cli.exe`, Linux `Numera-Browser-cli`) for headless servers and AI agent MCP clients alongside the desktop `Numera Browser` shell (Windows MSI-only installer with standard Add/Remove Programs uninstall).

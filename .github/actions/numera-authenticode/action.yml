@@ -30,7 +30,13 @@ runs:
         New-Item -ItemType Directory -Path $tmp | Out-Null
         $store = 'Cert:\CurrentUser\My'
         $files = switch ($env:SIGNING_KIND) {
-          portable { @('release-input/Numera Browser/Numera Browser.exe', 'release-input/Numera Browser/engine/numera-engine.exe', 'release-input/Numera Browser/engine/numera-browser-runtime.exe') }
+          portable { @(
+            'release-input/Numera Browser/Numera Browser.exe',
+            'release-input/Numera Browser/engine/numera-engine.exe',
+            'release-input/Numera Browser/engine/Numera-Browser-cli.exe',
+            'release-input/Numera Browser/engine/numera-browser-runtime.exe',
+            'release-input/Numera Browser/Uninstall Numera Browser.exe'
+          ) }
           installer { (Get-ChildItem -LiteralPath dist -Filter '*.msi' -File).FullName }
           default { throw 'Unknown signing stage' }
         }

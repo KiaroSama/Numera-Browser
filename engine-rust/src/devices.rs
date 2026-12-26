@@ -1,6 +1,13 @@
 use serde_json::Value;
 use std::sync::OnceLock;
 
+pub use crate::catalog::{
+    CatalogCounts, CatalogError, FullCatalog, LanguageEntry, OsPreset, PresetCatalog,
+    TimezoneEntry, counts as catalog_counts, format_accept_language, full_catalog,
+    parse_language_code, parse_timezone, section as catalog_section, summary as catalog_summary,
+    webgl_renderers_for,
+};
+
 static CATALOG: OnceLock<Value> = OnceLock::new();
 
 pub(crate) fn catalog() -> Result<&'static Value, serde_json::Error> {

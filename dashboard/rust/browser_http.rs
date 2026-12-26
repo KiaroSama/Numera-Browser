@@ -309,7 +309,12 @@ pub(super) fn sync_native_theme() {
                 };
                 (bridge, r.state.theme.clone())
             };
-            let _ = post_native_theme(&bridge, &theme).await;
+            if let Err(err) = post_native_theme(&bridge, &theme).await {
+                web_sys::console::error_1(&JsValue::from_str(&format!(
+                    "Native theme sync failed: {}",
+                    err.message
+                )));
+            }
             let r = runtime.borrow();
             if r.state.theme == theme && r.state.update_bridge.as_ref() == Some(&bridge) {
                 break;
@@ -335,12 +340,81 @@ async fn post_native_theme(bridge: &updates::Bridge, theme: &str) -> Result<(), 
     init.set_signal(Some(&deadline.controller.signal()));
     init.set_redirect(web_sys::RequestRedirect::Error);
     init.set_credentials(web_sys::RequestCredentials::Omit);
-    let _ = JsFuture::from(
+    let response = JsFuture::from(
         window().fetch_with_str_and_init(&format!("{}/theme", bridge.endpoint), &init),
     )
     .await
+    .map_err(network)?
+    .dyn_into::<Response>()
     .map_err(network)?;
+    if !response.ok() {
+        return Err(fail(format!(
+            "Desktop theme endpoint returned HTTP {}.",
+            response.status()
+        )));
+    }
     Ok(())
+}
+
+fn allowed_external_url(url: &str) -> bool {
+    const PREFIX: &str = "https://github.com/KiaroSama/Numera-Browser";
+    url.strip_prefix(PREFIX)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '#', '?']))
+}
+
+pub(super) async fn post_open_external(url: &str) -> Result<(), ApiError> {
+    if !allowed_external_url(url) {
+        return Err(fail(
+            "Only Numera Browser GitHub links can open externally.",
+        ));
+    }
+    let Some(bridge) = snapshot().update_bridge else {
+        window()
+            .open_with_url_and_target(url, "_blank")
+            .map_err(network)?;
+        return Ok(());
+    };
+    let deadline = Deadline::new(10_000)?;
+    let headers = web_sys::Headers::new().map_err(network)?;
+    headers
+        .set("Content-Type", "application/json")
+        .map_err(network)?;
+    headers
+        .set("X-Numera-Update-Token", &bridge.token)
+        .map_err(network)?;
+    let init = RequestInit::new();
+    init.set_method("POST");
+    init.set_headers(&headers);
+    init.set_body(&JsValue::from_str(&json!({"url": url}).to_string()));
+    init.set_signal(Some(&deadline.controller.signal()));
+    init.set_redirect(web_sys::RequestRedirect::Error);
+    init.set_credentials(web_sys::RequestCredentials::Omit);
+    match JsFuture::from(
+        window().fetch_with_str_and_init(&format!("{}/open-external", bridge.endpoint), &init),
+    )
+    .await
+    .and_then(|v| v.dyn_into::<Response>())
+    {
+        Ok(resp) if resp.ok() => Ok(()),
+        Ok(resp) => {
+            let msg = format!(
+                "Could not open link via desktop bridge (HTTP {}).",
+                resp.status()
+            );
+            web_sys::console::error_1(&JsValue::from_str(&msg));
+            Err(fail(msg))
+        }
+        Err(err) => {
+            let msg = network(err).message;
+            web_sys::console::error_1(&JsValue::from_str(&format!(
+                "Desktop open-external unavailable ({msg}); falling back to browser."
+            )));
+            window()
+                .open_with_url_and_target(url, "_blank")
+                .map_err(network)?;
+            Ok(())
+        }
+    }
 }
 
 pub(super) async fn run_update(action: &str, id: &str) -> Result<(), ApiError> {

@@ -2180,6 +2180,133 @@
           }
         }
       }
+    },
+    "/api/catalog": {
+      "get": {
+        "summary": "Get embedded local device and preset catalog counts",
+        "operationId": "native_catalog_summary",
+        "x-cli-command": "catalog",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalog summary and section counts"
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          }
+        }
+      }
+    },
+    "/api/catalog/{section}": {
+      "get": {
+        "summary": "Get one section of the embedded local device catalog",
+        "operationId": "native_catalog_section",
+        "x-cli-command": "catalog",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "section",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Requested catalog section payload"
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "404": {
+            "description": "Unknown catalog section"
+          }
+        }
+      }
+    },
+    "/api/scrapling/tools": {
+      "get": {
+        "summary": "List all 17 Scrapling v0.5.4 tools and runtime availability",
+        "operationId": "native_scrapling_tools_list",
+        "x-cli-command": "scrapling tools",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact 17 Scrapling tools catalog"
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          }
+        }
+      }
+    },
+    "/api/scrapling/tools/{name}": {
+      "post": {
+        "summary": "Run one authorized Scrapling tool fail-closed",
+        "operationId": "native_scrapling_tool_run",
+        "x-cli-command": "scrapling run",
+        "security": [
+          {
+            "NativeApiBearer": []
+          },
+          {
+            "NativeApiHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tool result"
+          },
+          "400": {
+            "description": "Invalid arguments"
+          },
+          "401": {
+            "$ref": "#/components/responses/NativeError401"
+          },
+          "403": {
+            "description": "Origin denied or policy refused"
+          },
+          "404": {
+            "description": "Unknown Scrapling tool"
+          },
+          "503": {
+            "description": "Scrapling runtime or fetcher unavailable"
+          }
+        }
+      }
     }
   },
   "components": {

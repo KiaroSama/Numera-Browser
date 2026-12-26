@@ -36,6 +36,36 @@ pub(crate) fn handle_http(
 ) -> io::Result<Option<Value>> {
     let mut execute = execute;
     let mut result = handle_tools(message, |name, arguments| {
+        if let Some(spec) = crate::integrations::scrapling_tools::find(name) {
+            if arguments.get("detach").is_some_and(truth) {
+                return input_error("HTTP MCP runs tools inline".into());
+            }
+            if let Err(error) = crate::integrations::scrapling_tools::validate_args(spec, arguments)
+            {
+                return input_error(error.to_string());
+            }
+            let serialized = Value::Object(arguments.clone()).to_string();
+            let argv = vec![
+                "scrapling".into(),
+                "run".into(),
+                name.into(),
+                "--args".into(),
+                serialized,
+                "--json".into(),
+            ];
+            return match execute(argv) {
+                Ok(outcome) => {
+                    let failed =
+                        outcome.exit != 0 || outcome.payload.get("ok") == Some(&Value::Bool(false));
+                    let mut value = tool_result(outcome)?;
+                    if failed {
+                        value["isError"] = Value::Bool(true);
+                    }
+                    Ok(value)
+                }
+                Err(error) => input_error(error.to_string()),
+            };
+        }
         if !http_tool(name) {
             return error_result(format!("no such tool '{name}'"));
         }
@@ -82,6 +112,7 @@ pub(crate) fn handle_http(
             .and_then(|result| result["result"]["tools"].as_array_mut())
     {
         tools.retain(|tool| tool["name"].as_str().is_some_and(http_tool));
+        tools.extend(crate::integrations::scrapling_tools::mcp_tools());
         for tool in tools {
             let cookies = tool["name"] == "cookies_export";
             if let Some(properties) = tool["inputSchema"]["properties"].as_object_mut() {

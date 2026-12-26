@@ -384,7 +384,7 @@ pub fn additional(root: &Path, case: &Case) -> Result<Vec<(String, Replacement)>
         )?;
         let current = fs::read(root.join("engine-rust/src/mcp_command.rs"))?;
         if super::sha(&current)
-            != "ba72427ae86da7c8b19eaaa8525e4812e765439bf9b1b7ceeaea52fb1fc8620c"
+            != "f48c5c35cc5f9ae6b5152dc1398b60071a8c27016dd7108186e123b6a15f0507"
         {
             return fail("Current finite child-command preparation changed");
         }

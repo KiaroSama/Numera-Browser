@@ -255,6 +255,243 @@ def extract(request):
     return result
 
 
+TOOL_CATEGORIES = {
+    'make_request': 'one_shot',
+    'browser_fetch_once': 'one_shot',
+    'browser_open': 'session',
+    'open_request_session': 'session',
+    'close_session': 'session',
+    'list_sessions': 'session',
+    'browser_save_state': 'state',
+    'browser_load_state': 'state',
+    'browser_fetch': 'interaction',
+    'session_make_request': 'interaction',
+    'browser_screenshot': 'interaction',
+    'browser_observe': 'interaction',
+    'browser_extract': 'interaction',
+    'browser_actions': 'interaction',
+    'browser_evaluate': 'interaction',
+    'browser_network_requests': 'network',
+    'browser_network_request': 'network',
+}
+
+SESSION_REQUIRED_TOOLS = {
+    'close_session',
+    'browser_save_state',
+    'browser_load_state',
+    'browser_fetch',
+    'session_make_request',
+    'browser_screenshot',
+    'browser_observe',
+    'browser_extract',
+    'browser_actions',
+    'browser_evaluate',
+    'browser_network_requests',
+    'browser_network_request',
+}
+
+SESSION_OPEN_TOOLS = {'browser_open', 'open_request_session'}
+ORIGIN_REQUIRED_TOOLS = {
+    'make_request',
+    'browser_fetch_once',
+    'browser_fetch',
+    'session_make_request',
+}
+MAX_TOOL_RESULT_BYTES = 32768
+
+
+def _tool_response(tool, ok, status, result=None, failure_code=None, error=None):
+    payload = {
+        'schema_version': 1,
+        'tool': tool,
+        'category': TOOL_CATEGORIES.get(tool, 'one_shot'),
+        'ok': bool(ok),
+        'status': status,
+        'runtime_version': version('scrapling'),
+        'result': result,
+    }
+    if failure_code is not None:
+        payload['failure_code'] = failure_code
+    if error is not None:
+        payload['error'] = error
+    return payload
+
+
+def _bounded_text(value, limit=MAX_TOOL_RESULT_BYTES):
+    encoded = (value or '').encode('utf-8')
+    if len(encoded) <= limit:
+        return value or '', False
+    return encoded[:limit].decode('utf-8', errors='ignore'), True
+
+
+def dispatch_tool(request):
+    if request.get('schema_version') != 1:
+        raise ValueError('Unsupported schema version')
+    tool = request.get('tool') or ''
+    if tool not in TOOL_CATEGORIES:
+        return _tool_response(
+            tool,
+            False,
+            'failed',
+            failure_code='tool_not_found',
+            error='Unknown Scrapling tool',
+        )
+    args = request.get('args')
+    if not isinstance(args, dict):
+        return _tool_response(
+            tool,
+            False,
+            'failed',
+            failure_code='invalid_arguments',
+            error='Tool arguments must be an object',
+        )
+    if tool in ORIGIN_REQUIRED_TOOLS:
+        origin = request.get('origin')
+        url = args.get('url')
+        if not origin or not isinstance(url, str):
+            return _tool_response(
+                tool,
+                False,
+                'failed',
+                failure_code='origin_denied',
+                error='Explicit authorized origin and target URL are required',
+            )
+        parsed_origin = urlsplit(origin)
+        parsed_url = urlsplit(url)
+        if (
+            parsed_url.scheme not in ('http', 'https')
+            or parsed_url.scheme != parsed_origin.scheme
+            or parsed_url.netloc != parsed_origin.netloc
+            or parsed_url.username
+            or parsed_url.password
+            or parsed_url.fragment
+        ):
+            return _tool_response(
+                tool,
+                False,
+                'failed',
+                failure_code='origin_denied',
+                error='Target URL does not match authorized origin',
+            )
+    if tool == 'list_sessions':
+        return _tool_response(tool, True, 'succeeded', result={'sessions': []})
+    if tool in SESSION_REQUIRED_TOOLS:
+        return _tool_response(
+            tool,
+            False,
+            'failed',
+            failure_code='session_missing',
+            error='No active Scrapling session matches the requested session_id',
+        )
+    if tool in SESSION_OPEN_TOOLS:
+        return _tool_response(
+            tool,
+            False,
+            'unavailable',
+            failure_code='session_unsupported',
+            error='Persistent Scrapling sessions require a live Scrapling-Server daemon',
+        )
+    timeout_ms = min(max(int(request.get('deadline_ms') or 15000), 1), 30000)
+    timeout_s = max(timeout_ms / 1000.0, 0.1)
+    try:
+        from scrapling.fetchers import Fetcher, StealthyFetcher
+    except ImportError:
+        return _tool_response(
+            tool,
+            False,
+            'unavailable',
+            failure_code='fetchers_missing',
+            error='Scrapling fetchers/browser runtime is not installed',
+        )
+    if tool == 'make_request':
+        method = str(args.get('method') or 'GET').upper()
+        if method not in ('GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD'):
+            return _tool_response(
+                tool,
+                False,
+                'failed',
+                failure_code='invalid_arguments',
+                error='Unsupported HTTP method',
+            )
+        fetcher_fn = getattr(Fetcher, method.lower(), None)
+        if fetcher_fn is None:
+            return _tool_response(
+                tool,
+                False,
+                'unavailable',
+                failure_code='fetchers_missing',
+                error='Requested Fetcher method is unavailable in this runtime',
+            )
+        try:
+            response = fetcher_fn(
+                args['url'],
+                timeout=min(float(args.get('timeout') or timeout_s), timeout_s),
+                follow_redirects=False,
+                headers=args.get('headers'),
+                params=args.get('params'),
+                verify=bool(args.get('verify', True)),
+                stealthy_headers=bool(args.get('stealthy_headers', True)),
+            )
+            body, truncated = _bounded_text(getattr(response, 'html_content', '') or '')
+            return _tool_response(
+                tool,
+                True,
+                'succeeded',
+                result={
+                    'status_code': getattr(response, 'status', None),
+                    'url': getattr(response, 'url', args['url']),
+                    'body': body,
+                    'truncated': truncated,
+                },
+            )
+        except Exception as error:
+            LOG.warning('Scrapling make_request failed with %s', type(error).__name__)
+            return _tool_response(
+                tool,
+                False,
+                'failed',
+                failure_code='http_fetch_failed',
+                error=f'HTTP request failed ({type(error).__name__})',
+            )
+    if tool == 'browser_fetch_once':
+        try:
+            response = StealthyFetcher.fetch(
+                args['url'],
+                headless=bool(args.get('headless', True)),
+                timeout=min(int(args.get('timeout') or timeout_ms), timeout_ms),
+                network_idle=bool(args.get('network_idle', False)),
+                disable_resources=bool(args.get('disable_resources', False)),
+            )
+            body, truncated = _bounded_text(getattr(response, 'html_content', '') or '')
+            return _tool_response(
+                tool,
+                True,
+                'succeeded',
+                result={
+                    'status_code': getattr(response, 'status', None),
+                    'url': getattr(response, 'url', args['url']),
+                    'body': body,
+                    'truncated': truncated,
+                },
+            )
+        except Exception as error:
+            LOG.warning('Scrapling browser_fetch_once failed with %s', type(error).__name__)
+            return _tool_response(
+                tool,
+                False,
+                'unavailable',
+                failure_code='fetchers_missing',
+                error=f'Stealth browser fetch failed ({type(error).__name__})',
+            )
+    return _tool_response(
+        tool,
+        False,
+        'unavailable',
+        failure_code='fetchers_missing',
+        error='Tool execution unavailable in isolated worker',
+    )
+
+
 if __name__ == '__main__':
     logging.Formatter.converter = time.gmtime
     logging.basicConfig(level=logging.INFO, format='%(asctime)s UTC %(levelname)s %(message)s')
@@ -262,7 +499,7 @@ if __name__ == '__main__':
         LOG.info('Starting bounded extraction worker')
         with open(sys.argv[1], encoding='utf-8') as source:
             request = json.load(source)
-        result = extract(request)
+        result = dispatch_tool(request) if request.get('dispatch') == 'tool' else extract(request)
         print(json.dumps(result, ensure_ascii=True, separators=(',', ':')))
         LOG.info('Finished bounded extraction worker with status %s', result['status'])
     except Exception as error:

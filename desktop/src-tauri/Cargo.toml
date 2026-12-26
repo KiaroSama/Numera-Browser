@@ -1,15 +1,20 @@
 [package]
 name = "numera-desktop"
-version = "0.50.0"
+version = "0.60.0"
 edition = "2021"
 rust-version = "1.100.1"
 description = "Numera Browser desktop shell"
 license-file = "../../LICENSE"
 publish = false
+default-run = "numera"
 
 [[bin]]
 name = "numera"
 path = "src/main.rs"
+
+[[bin]]
+name = "numera-uninstaller"
+path = "src/bin/uninstall.rs"
 
 [features]
 default = []
@@ -36,12 +41,16 @@ flate2 = "1.1.11"
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
+    "Win32_Graphics_Dwm",
     "Win32_System_JobObjects",
+    "Win32_System_Registry",
     "Win32_System_Threading", # gates the limit structs
     "Win32_Security",         # gates CreateJobObjectW (SECURITY_ATTRIBUTES)
     "Win32_Storage_FileSystem",
     "Win32_Security_Authorization",
     "Win32_System_Pipes",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
 ] }
 
 # Linux only: PR_SET_PDEATHSIG, so a force-killed shell takes the engine with

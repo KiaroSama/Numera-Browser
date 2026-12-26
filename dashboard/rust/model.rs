@@ -20,6 +20,24 @@ pub const ENGINES: [(&str, &str); 4] = [
     ("playwright", "Playwright"),
 ];
 pub const OS: [&str; 4] = ["Windows", "macOS", "Linux", "Android"];
+pub const OS_PRESETS: [(&str, &str, &str); 6] = [
+    ("win10", "Windows 10", "Windows"),
+    ("win11", "Windows 11", "Windows"),
+    ("mac-intel", "Mac Intel", "macOS"),
+    ("mac-arm", "Mac ARM (M1–M4)", "macOS"),
+    ("linux", "Linux", "Linux"),
+    ("android", "Android", "Android"),
+];
+pub const PROXY_FORMATS: [&str; 8] = [
+    "host:port",
+    "host:port:user:pass",
+    "user:pass@host:port",
+    "http://host:port",
+    "http://user:pass@host:port",
+    "https://user:pass@host:port",
+    "socks5://host:port",
+    "socks5://user:pass@host:port",
+];
 pub const LOCALES: [(&str, &str); 10] = [
     ("en-US", "America/New_York"),
     ("en-GB", "Europe/London"),
@@ -222,6 +240,75 @@ pub fn change_os(p: &mut Value, os: &str) {
     p["memory"] = json!(ram(os)[1]);
     p["webglRenderer"] = json!(gpus(os)[0]);
     p["webglVendor"] = json!(vendor(gpus(os)[0]));
+}
+pub fn accept_language(locale: &str) -> String {
+    let tag = if locale.is_empty() { "en-US" } else { locale };
+    let lang = tag.split(['-', '_']).next().unwrap_or("en");
+    if lang.eq_ignore_ascii_case("en") {
+        if tag.eq_ignore_ascii_case("en-US") {
+            "en-US,en;q=0.9".into()
+        } else {
+            format!("{tag},en;q=0.9")
+        }
+    } else {
+        format!("{tag},{lang};q=0.9,en-US;q=0.8,en;q=0.7")
+    }
+}
+pub fn font_hints(os: &str) -> &'static [&'static str] {
+    match os {
+        "macOS" => &[
+            "SF Pro Text",
+            "Helvetica Neue",
+            "Menlo",
+            "Avenir Next",
+            "PingFang SC",
+        ],
+        "Linux" => &[
+            "DejaVu Sans",
+            "Liberation Sans",
+            "Noto Sans",
+            "Ubuntu",
+            "Cantarell",
+        ],
+        "Android" => &["Roboto", "Noto Sans", "Droid Sans", "Droid Serif"],
+        _ => &[
+            "Segoe UI",
+            "Calibri",
+            "Consolas",
+            "Arial",
+            "Times New Roman",
+        ],
+    }
+}
+pub fn apply_os_preset(p: &mut Value, preset: &str) {
+    let Some((_, _, base_os)) = OS_PRESETS.iter().find(|(id, _, _)| *id == preset) else {
+        return;
+    };
+    change_os(p, base_os);
+    p["osPreset"] = json!(preset);
+    match preset {
+        "win11" => {
+            p["userAgent"] = json!(ua("Windows", "134.0.0.0"));
+            p["screen"] = json!("2560x1440");
+        }
+        "win10" => {
+            p["userAgent"] = json!(ua("Windows", "128.0.0.0"));
+            p["screen"] = json!("1920x1080");
+        }
+        "mac-arm" => {
+            p["webglRenderer"] = json!("ANGLE (Apple M3, OpenGL 4.1)");
+            p["webglVendor"] = json!("Google Inc. (Apple)");
+            p["screen"] = json!("1728x1117");
+            p["cores"] = json!(10);
+            p["memory"] = json!(16);
+        }
+        "mac-intel" => {
+            p["webglRenderer"] = json!("ANGLE (Intel Iris Plus Graphics, OpenGL 4.1)");
+            p["webglVendor"] = json!("Google Inc. (Intel)");
+            p["screen"] = json!("1440x900");
+        }
+        _ => {}
+    }
 }
 pub fn change_locale(p: &mut Value, locale: &str) {
     p["locale"] = json!(locale);

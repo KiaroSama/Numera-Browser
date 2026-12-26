@@ -3,6 +3,7 @@ mod automation_commands;
 pub mod benchmark_http;
 pub mod browser;
 pub mod bulk;
+pub mod catalog;
 pub mod cli;
 #[path = "cli/v050_commands.rs"]
 pub mod cli_v050;

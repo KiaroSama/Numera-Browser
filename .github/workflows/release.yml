@@ -114,6 +114,25 @@ jobs:
       - name: Install reviewed WiX bundler front end
         if: runner.os == 'Windows'
         uses: ./.github/actions/native-packaging-tools
+      - name: Build and verify the Windows uninstaller executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          TARGET_TRIPLE: ${{ matrix.triple }}
+          PLATFORM: ${{ matrix.platform }}
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
+          CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $dest = 'release-input/Numera Browser/Uninstall Numera Browser.exe'
+          if (!(Test-Path -LiteralPath $dest -PathType Leaf)) {
+            $uninstTarget = Join-Path $env:RUNNER_TEMP 'numera-uninstaller-build'
+            cargo build --manifest-path desktop/src-tauri/Cargo.toml --locked --release --bin numera-uninstaller --target $env:TARGET_TRIPLE --target-dir $uninstTarget
+            Copy-Item -LiteralPath "$uninstTarget/$env:TARGET_TRIPLE/release/numera-uninstaller.exe" -Destination $dest
+          }
+          cargo run --manifest-path tools/xtask/Cargo.toml --locked -- verify-binary --executable $dest --target $env:PLATFORM
+          & $dest --build-info | jq -e --arg sha "$env:GITHUB_SHA" --arg version "$env:RELEASE_VERSION" '.source_sha == $sha and .version == $version and .product == "Numera Browser"'
       - name: Authenticode-sign the portable executables
         if: runner.os == 'Windows'
         uses: ./.github/actions/numera-authenticode
@@ -139,7 +158,11 @@ jobs:
           Copy-Item -LiteralPath "$stage/Numera Browser.exe" -Destination "$release/Numera Browser.exe"
           $env:CARGO_TARGET_DIR = $target
           $config = Join-Path $env:RUNNER_TEMP 'signed-tauri.json'
-          @{bundle = @{targets = @('msi'); resources = @{ "$stage/engine" = 'engine/' }}} |
+          $resources = @{
+            "$stage/engine" = 'engine/'
+            "$stage/Uninstall Numera Browser.exe" = 'Uninstall Numera Browser.exe'
+          }
+          @{bundle = @{targets = @('msi'); resources = $resources}} |
             ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $config -Encoding utf8NoBOM
           Push-Location desktop
           try { cargo tauri bundle --bundles msi --no-binary-patching --target $env:TARGET_TRIPLE --config $config }

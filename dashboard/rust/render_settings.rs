@@ -129,7 +129,7 @@ pub(super) fn settings(a: &App) -> String {
         if a.live() {
             e(&a.config["root"])
         } else {
-            "Connect the engine (numera-engine serve) to see where your data is stored. In demo mode nothing is written to disk.".into()
+            "Connect the engine (Numera-Browser-cli serve) to see where your data is stored. In demo mode nothing is written to disk.".into()
         },
         a.profiles.len(),
         a.folders().len(),
@@ -143,7 +143,7 @@ pub(super) fn settings(a: &App) -> String {
     o.push_str(r#"<div class="ps-set-card"><h2 class="ps-set-h">API tokens</h2>"#);
     if !a.live() {
         o.push_str(&hint(
-            "Connect the engine (numera-engine serve) to mint and revoke tokens.",
+            "Connect the engine (Numera-Browser-cli serve) to mint and revoke tokens.",
         ));
     } else {
         if a.minted.is_object() {

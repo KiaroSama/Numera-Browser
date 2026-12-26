@@ -1,5 +1,6 @@
 //! CLI command definitions, execution, and human output for v0.50.0 features.
 use crate::{
+    catalog,
     cli::{
         application::Application,
         output::{Output, Tone},
@@ -92,6 +93,13 @@ pub(crate) fn commands() -> Vec<Command> {
                 leaf("clean", "Remove stale disposable caches and staging files"),
             ],
         ),
+        leaf(
+            "catalog",
+            "Inspect embedded offline browser fingerprint and profile catalogs",
+        )
+        .arg(Arg::new("section").required(false).help(
+            "Optional catalog section (e.g. webgl, timezones, languages, fonts, countries, all)",
+        )),
     ]
 }
 
@@ -187,6 +195,16 @@ pub(crate) fn run(
                 other => Err(RepoError::Message(format!(
                     "Unknown cache subcommand: {other}"
                 ))),
+            }
+        }
+        "catalog" => {
+            let value = match text(args, "section").filter(|s| !s.is_empty()) {
+                Some(name) => catalog::section(name),
+                None => catalog::summary(),
+            };
+            match value {
+                Ok(payload) => Ok(Outcome::success(payload)),
+                Err(err) => Ok(Outcome::failed(err.to_string())),
             }
         }
         other => Err(RepoError::Message(format!(
@@ -496,6 +514,42 @@ pub(crate) fn render(
             }
             _ => Ok(false),
         },
+        "catalog" => {
+            if let Some(counts) = payload.get("counts").and_then(Value::as_object) {
+                output.say("Embedded catalog summary:", None)?;
+                for (key, value) in counts {
+                    output.say(&format!("  {key}: {value}"), None)?;
+                }
+            } else if let Some(count) = payload.get("count").and_then(Value::as_u64) {
+                output.say(&format!("{count} item(s)"), None)?;
+                if let Some(items) = payload.get("items").and_then(Value::as_array) {
+                    for item in items.iter().take(25) {
+                        let line = item
+                            .as_str()
+                            .map(str::to_owned)
+                            .unwrap_or_else(|| item.to_string());
+                        output.say(&format!("  {line}"), None)?;
+                    }
+                    if items.len() > 25 {
+                        output.say(
+                            &format!("  ... ({} more)", items.len() - 25),
+                            Some(Tone::Dim),
+                        )?;
+                    }
+                }
+            } else if let (Some(vendors), Some(renderers)) = (
+                payload.get("vendor_count").and_then(Value::as_u64),
+                payload.get("renderer_count").and_then(Value::as_u64),
+            ) {
+                output.say(
+                    &format!("WebGL catalog: {vendors} vendor(s), {renderers} renderer(s)"),
+                    None,
+                )?;
+            } else {
+                output.say(&payload.to_string(), None)?;
+            }
+            Ok(true)
+        }
         _ => Ok(false),
     }
 }

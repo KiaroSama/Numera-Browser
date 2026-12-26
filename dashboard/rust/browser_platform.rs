@@ -1,6 +1,9 @@
 use super::*;
 
 pub(super) async fn copy(text: &str) -> Result<(), ApiError> {
+    copy_with_message(text, "Copied.").await
+}
+pub(super) async fn copy_with_message(text: &str, message: &str) -> Result<(), ApiError> {
     let unavailable = |_| fail("Clipboard unavailable. Select the text and copy it manually.");
     let clipboard = Reflect::get(
         window().navigator().as_ref(),
@@ -11,7 +14,7 @@ pub(super) async fn copy(text: &str) -> Result<(), ApiError> {
         .and_then(JsValue::dyn_into::<js_sys::Promise>)
         .map_err(unavailable)?;
     JsFuture::from(pending).await.map_err(unavailable)?;
-    change(|a| a.say("Copied.", false));
+    change(|a| a.say(message, false));
     Ok(())
 }
 pub(super) fn filename(name: &str) -> String {

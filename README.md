@@ -18,14 +18,14 @@
 [![Documentation](https://img.shields.io/badge/Docs-setup-0d9488?style=flat-square)](docs/setup.md)
 [![Repository size](https://img.shields.io/github/repo-size/KiaroSama/Numera-Browser?style=flat-square&color=ca8a04)](https://github.com/KiaroSama/Numera-Browser)
 [![Architecture](https://img.shields.io/badge/Architecture-pure--rust-475569?style=flat-square)](docs/architecture.md)
-[![Roadmap](https://img.shields.io/badge/Roadmap-37-65a30d?style=flat-square)](docs/roadmap.md)
+[![Roadmap](https://img.shields.io/badge/Roadmap-live-65a30d?style=flat-square)](docs/roadmap.md)
 [![Built with Tauri and Rust/WASM](https://img.shields.io/badge/Built%20with-Tauri%20%7C%20Rust%2FWASM-c2410c?style=flat-square)](dashboard/README.md)
 [![MCP: stdio and HTTP](https://img.shields.io/badge/MCP-stdio%20%7C%20HTTP-1d4ed8?style=flat-square)](#mcp-integration)
 [![Support donations](https://img.shields.io/badge/Support-donations-d04a9a?style=flat-square)](#donate)
 
 </div>
 
-Numera Browser is a local browser profile manager written in pure Rust (`1.100.1`). Version 0.50.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM Precision Command-Center dashboard) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Every feature stays synchronized across CLI, HTTP (+ OpenAPI), MCP, and GUI.
+Numera Browser is a local browser profile manager written in pure Rust (`1.100.1`). Version 0.60.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard, launching maximized with DWM-synced dark/light titlebar) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall Numera Browser.exe`, and all Windows executables carry Authenticode signatures.
 
 ## Key features
 
@@ -37,7 +37,7 @@ Numera Browser is a local browser profile manager written in pure Rust (`1.100.1
 | Credential storage | Optional encrypted vault protects stored secrets such as proxy passwords. Cookie exports and profile backups still need private storage. |
 | Browser drivers | Playwright, Patchright, Camoufox and Cloak have separate registrations in the Rust `DriverRegistry`. See [roadmap](docs/roadmap.md) for the honest `numera_core_v2` boundary. |
 | Desktop, updates and caches | Native Windows titlebar follows dark/light theme with WCAG 2.2 AA contrast. Signed portable updates automatically remove the previous generation and stale staging while preserving user data, and **Settings > Storage & stale caches** lets you measure and clear leftover caches on demand. |
-| Extraction and workflows | Scrapling `0.5.4` (with `msgspec` replacing vulnerable `orjson`, `pierce_shadow`, `load_dom`, and `SCRAPLING_INTERNAL_REQUESTS=0`) extracts from selected authorized pages. Preview and export retained workflow results as JSON or CSV. |
+| Extraction and workflows | Scrapling `0.5.4` exposes all 17 tools (`make_request`, `browser_fetch_once`, session, state, interaction, and network inspection) across CLI, HTTP (+ OpenAPI), MCP, and the `Engines > Scrapling` dashboard panel with explicit origin authorization and `SCRAPLING_INTERNAL_REQUESTS=0`. |
 
 ## Install
 
@@ -61,17 +61,17 @@ On Windows, the signed MSI is the primary installer. For example, in PowerShell 
 run this after verifying the matching download:
 
 ```powershell
-$msi = Get-Item -LiteralPath '.\numera-browser-0.50.0-windows-x64.msi'
+$msi = Get-Item -LiteralPath '.\numera-browser-0.60.0-windows-x64.msi'
 msiexec.exe /i $msi.FullName
 ```
 
 On Linux, use the package manager for the DEB, or make the AppImage executable:
 
 ```bash
-sudo apt install ./numera-browser-0.50.0-linux-x64.deb
+sudo apt install ./numera-browser-0.60.0-linux-x64.deb
 # Or, for AppImage:
-chmod +x ./numera-browser-0.50.0-linux-x64.AppImage
-./numera-browser-0.50.0-linux-x64.AppImage
+chmod +x ./numera-browser-0.60.0-linux-x64.AppImage
+./numera-browser-0.60.0-linux-x64.AppImage
 ```
 
 For a portable ZIP, extract the whole `Numera Browser` directory and leave the

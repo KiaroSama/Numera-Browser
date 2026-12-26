@@ -1,6 +1,7 @@
 //! HTTP routes for v0.50.0 capabilities: fingerprint audit, trash, search, and cache cleaner.
 use super::{profile_errors, profile_routes::Profiles};
 use crate::{
+    catalog::{self, CatalogError},
     domain::{fingerprint_audit, search},
     storage::{cache_cleaner, paths::safe_id, repo::RepoError, trash},
 };
@@ -20,6 +21,8 @@ use std::{
 
 pub(super) fn routes(state: Arc<Profiles>) -> Router {
     Router::new()
+        .route("/api/catalog", get(catalog_summary))
+        .route("/api/catalog/{section}", get(catalog_section))
         .route("/api/profiles/trash", get(trash_list))
         .route("/api/profiles/trash/empty", post(trash_empty))
         .route("/api/profiles/trash/{pid}", delete(trash_purge))
@@ -244,5 +247,31 @@ async fn cache_clean(State(state): State<Arc<Profiles>>) -> Response {
         Ok(Ok(result)) => Json(result).into_response(),
         Ok(Err(_)) => (StatusCode::INTERNAL_SERVER_ERROR, "Internal Server Error").into_response(),
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "Internal Server Error").into_response(),
+    }
+}
+
+async fn catalog_summary() -> Response {
+    match catalog::summary() {
+        Ok(value) => Json(value).into_response(),
+        Err(err) => catalog_error(err),
+    }
+}
+
+async fn catalog_section(Path(name): Path<String>) -> Response {
+    match catalog::section(&name) {
+        Ok(value) => Json(value).into_response(),
+        Err(err) => catalog_error(err),
+    }
+}
+
+fn catalog_error(err: CatalogError) -> Response {
+    match err {
+        CatalogError::UnknownSection(msg) => profile_errors::detail(
+            StatusCode::NOT_FOUND,
+            format!("Unknown catalog section '{msg}'"),
+        ),
+        CatalogError::Json(_) | CatalogError::InitFailed => {
+            profile_errors::detail(StatusCode::INTERNAL_SERVER_ERROR, err.to_string())
+        }
     }
 }

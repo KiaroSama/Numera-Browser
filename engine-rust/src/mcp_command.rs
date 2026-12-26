@@ -49,8 +49,41 @@ pub fn call_controlled(
     password: Option<&str>,
     name: &str,
     arguments: &Map<String, Value>,
-    mut cancelled: impl FnMut() -> bool,
+    cancelled: impl FnMut() -> bool,
 ) -> Result<Value, Failure> {
+    if let Some(spec) = crate::integrations::scrapling_tools::find(name) {
+        if arguments
+            .get("detach")
+            .is_some_and(crate::conversion::truth)
+        {
+            return crate::mcp_http::input_error(
+                "Scrapling tools run inline so page content is never stored in job logs".into(),
+            )
+            .map_err(Failure::from);
+        }
+        let mut clean = arguments.clone();
+        clean.remove("detach");
+        if let Err(error) = crate::integrations::scrapling_tools::validate_args(spec, &clean) {
+            return crate::mcp_http::input_error(error.to_string()).map_err(Failure::from);
+        }
+        let serialized = serde_json::Value::Object(clean).to_string();
+        return run_captured(
+            executable,
+            root,
+            password,
+            &["scrapling", "run", name],
+            vec![
+                "scrapling".into(),
+                "run".into(),
+                name.into(),
+                "--args".into(),
+                serialized,
+                "--json".into(),
+            ],
+            true,
+            cancelled,
+        );
+    }
     let (path, argv) = match reflection::argv_with_path(name, arguments) {
         Ok(command) => command,
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
@@ -71,6 +104,7 @@ pub fn call_controlled(
         )
         .map_err(Failure::from);
     }
+    let mut cancelled = cancelled;
     if arguments
         .get("detach")
         .is_some_and(crate::conversion::truth)
@@ -85,6 +119,21 @@ pub fn call_controlled(
         }
         return crate::native_detach::tool(root, password, &argv, &mut cancelled);
     }
+    let path_refs: Vec<&str> = path.iter().map(String::as_str).collect();
+    run_captured(
+        executable, root, password, &path_refs, argv, false, cancelled,
+    )
+}
+
+fn run_captured(
+    executable: &Path,
+    root: Option<&Path>,
+    password: Option<&str>,
+    path: &[&str],
+    argv: Vec<String>,
+    scrapling_tool: bool,
+    cancelled: impl FnMut() -> bool,
+) -> Result<Value, Failure> {
     let mut admission = if path == ["stop"] || path == ["jobs", "stop"] {
         None
     } else {
@@ -153,12 +202,20 @@ pub fn call_controlled(
             "Native command stderr is not UTF8",
         )
     })?;
-    match serde_json::from_str(&stdout) {
-        Ok(payload) => mcp::tool_result(crate::cli::profile_commands::Outcome {
-            payload,
-            exit: output.exit,
-        })
-        .map_err(Failure::from),
+    match serde_json::from_str::<Value>(&stdout) {
+        Ok(payload) => {
+            let mut result = mcp::tool_result(crate::cli::profile_commands::Outcome {
+                payload: payload.clone(),
+                exit: output.exit,
+            })
+            .map_err(Failure::from)?;
+            if scrapling_tool
+                && (output.exit != 0 || payload.get("ok") == Some(&Value::Bool(false)))
+            {
+                result["isError"] = Value::Bool(true);
+            }
+            Ok(result)
+        }
         Err(_) => {
             let message = crate::pool::trim(if stderr.is_empty() { &stdout } else { &stderr });
             mcp::error_payload(json!({"error":if message.is_empty(){"command failed"}else{message},"exit":output.exit})).map_err(Failure::from)
@@ -195,9 +252,17 @@ pub fn serve_controlled(
             )
             .into());
         }
-        mcp::handle_tools(message, |name, arguments| {
+        let mut response = mcp::handle_tools(message, |name, arguments| {
             call_controlled(executable, root, password, name, arguments, &mut cancelled)
-        })
+        })?;
+        if message.get("method").and_then(Value::as_str) == Some("tools/list")
+            && let Some(tools) = response
+                .as_mut()
+                .and_then(|value| value["result"]["tools"].as_array_mut())
+        {
+            tools.extend(crate::integrations::scrapling_tools::mcp_tools());
+        }
+        Ok(response)
     })
 }
 

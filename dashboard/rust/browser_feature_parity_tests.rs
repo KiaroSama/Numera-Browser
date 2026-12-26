@@ -155,7 +155,7 @@ async fn help_opens_from_navigation_and_palette_and_copies_the_wallet() {
     assert!(Reflect::set(&clipboard, &method, write.as_ref()).unwrap());
     click(".ps-donate-table [data-action=copy-text]").await;
     let copied = captured.take();
-    let toast = visible().contains("Copied.");
+    let toast = visible().contains("Address copied.");
     assert!(Reflect::set(&clipboard, &method, &original).unwrap());
     assert_eq!(
         copied.as_deref(),

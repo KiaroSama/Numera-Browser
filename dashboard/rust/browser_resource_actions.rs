@@ -2,7 +2,8 @@ use super::*;
 
 pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiError> {
     match act {
-        "copy-text" => copy(id).await?,
+        "copy-text" => copy_with_message(id, "Address copied.").await?,
+        "open-external" => post_open_external(id).await?,
         "copy-engine-install" => {
             if let Some(command) = render::engine_install_command(id) {
                 copy(command).await?;
@@ -101,7 +102,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 change(|a| {
                     a.config["default_engine"] = json!(id);
                     a.say(
-                        "Connect the engine (numera-engine serve) to save this setting.",
+                        "Connect the engine (Numera-Browser-cli serve) to save this setting.",
                         false,
                     );
                 });

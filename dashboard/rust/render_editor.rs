@@ -142,6 +142,21 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
                 o.push_str(&hint("Camoufox builds its own Firefox fingerprint from a persisted seed, with this profile's OS, language and proxy. Other fingerprint settings in this tab are stored for Chromium and are not applied by Camoufox."));
             }
             o.push_str(&section("Operating system & browser"));
+            o.push_str(&select(
+                "editor",
+                "osPreset",
+                "Device preset (6 OS targets)",
+                &p["osPreset"],
+                std::iter::once((String::new(), "Custom / match OS".into()))
+                    .chain(
+                        OS_PRESETS
+                            .iter()
+                            .filter(|(_, _, base)| !camoufox || *base != "Android")
+                            .map(|(id, label, _)| ((*id).into(), (*label).into())),
+                    )
+                    .collect(),
+                false,
+            ));
             o.push_str(&row(seg(
                 "editor",
                 "os",
@@ -211,14 +226,31 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
                 current_options(&p["webglRenderer"], opts(&gpu)),
                 false,
             ));
-            o.push_str(&input(
-                "editor",
-                "webglVendor",
-                "WebGL vendor",
-                &p["webglVendor"],
-                "text",
-                "Google Inc. (NVIDIA)",
-            ));
+            o.push_str(
+                &input(
+                    "editor",
+                    "webglVendor",
+                    "WebGL vendor",
+                    &p["webglVendor"],
+                    "text",
+                    "Google Inc. (NVIDIA)",
+                )
+                .replace(
+                    "id=\"editor-webglVendor\"",
+                    "id=\"editor-webglVendor\" list=\"numera-webgl-vendors\"",
+                ),
+            );
+            o.push_str(r#"<datalist id="numera-webgl-vendors"><option value="Google Inc. (NVIDIA)"></option><option value="Google Inc. (AMD)"></option><option value="Google Inc. (Intel)"></option><option value="Google Inc. (Apple)"></option><option value="Google Inc. (Qualcomm)"></option><option value="Google Inc. (ARM)"></option></datalist>"#);
+            let vendor_hint = gpu
+                .iter()
+                .filter(|g| !g.is_empty())
+                .take(4)
+                .copied()
+                .collect::<Vec<_>>()
+                .join(" · ");
+            if !vendor_hint.is_empty() {
+                o.push_str(&hint(&format!("Common {} GPUs: {vendor_hint}", s(p, "os"))));
+            }
             o.push_str(&section("Spoofing modes"));
             for (k, l, options, default) in [
                 ("canvas", "Canvas", vec!["Noise", "Block", "Real"], "Noise"),
@@ -261,6 +293,11 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
                     5,
                     "Leave empty to use the OS default set",
                 ));
+                o.push_str(&hint(&format!(
+                    "Typical {} fonts: {}",
+                    s(p, "os"),
+                    font_hints(s(p, "os")).join(", ")
+                )));
             }
             o.push_str(&section("Network identity"));
             o.push_str(&seg(
@@ -300,6 +337,11 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
                 LOCALES.map(|(v, _)| (v.into(), v.into())).to_vec(),
                 strings(&p["ipBased"]).contains(&"languages".into()),
             ));
+            let _ = write!(
+                o,
+                r#"<div class="ps-lang-preview"><span>Accept-Language</span><code>{}</code></div>"#,
+                escape(&accept_language(s(p, "locale")))
+            );
             let (zones, valid) = parity::browser_zones(s(p, "timezone"));
             o.push_str(&timezone(p, &zones, valid));
             o.push_str(&ip_switch(p, "geolocation"));
@@ -310,6 +352,11 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
                 s(p, "geo"),
                 &["Prompt", "Allow", "Block"],
             ));
+            let acc = p["geoAccuracy"].as_u64().unwrap_or(50).clamp(10, 100);
+            let _ = write!(
+                o,
+                r#"<div class="ps-field"><label class="ps-flabel" for="editor-geoAccuracy">Geolocation accuracy ({acc} m)</label><input id="editor-geoAccuracy" class="ps-geo-slider" type="range" min="10" max="100" step="5" value="{acc}" data-scope="editor" data-field="geoAccuracy"></div>"#
+            );
             for (k, l) in [
                 ("mediaVideo", "Cameras"),
                 ("mediaAudio", "Microphones"),

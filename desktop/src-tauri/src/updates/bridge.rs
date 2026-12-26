@@ -12,6 +12,30 @@ use std::{
 };
 
 pub type ThemeHandler = Arc<dyn Fn(&str) + Send + Sync>;
+pub type ExternalHandler = Arc<dyn Fn(&str) -> io::Result<()> + Send + Sync>;
+
+const ALLOWED_EXTERNAL_PREFIX: &str = "https://github.com/KiaroSama/Numera-Browser";
+
+/// Strictly allow only the official Numera Browser GitHub repository URL and its subpaths.
+pub fn is_allowed_external_url(url: &str) -> bool {
+    if url.len() > 2048
+        || url.contains('\\')
+        || url.contains('@')
+        || url.bytes().any(|b| b <= 0x20 || b == 0x7f)
+    {
+        return false;
+    }
+    let Some(rest) = url.strip_prefix(ALLOWED_EXTERNAL_PREFIX) else {
+        return false;
+    };
+    if rest.is_empty() {
+        return true;
+    }
+    if !(rest.starts_with('/') || rest.starts_with('?') || rest.starts_with('#')) {
+        return false;
+    }
+    !rest.split(['/', '?', '#']).any(|segment| segment == "..")
+}
 
 pub struct Bridge {
     endpoint: String,
@@ -42,6 +66,16 @@ impl Bridge {
         listener: TcpListener,
         theme_handler: Option<ThemeHandler>,
     ) -> io::Result<Self> {
+        Self::start_with_handlers(service, engine_port, listener, theme_handler, None)
+    }
+
+    pub fn start_with_handlers(
+        service: Arc<Service>,
+        engine_port: u16,
+        listener: TcpListener,
+        theme_handler: Option<ThemeHandler>,
+        external_handler: Option<ExternalHandler>,
+    ) -> io::Result<Self> {
         let endpoint = format!("http://127.0.0.1:{}", listener.local_addr()?.port());
         let origin = format!("http://127.0.0.1:{engine_port}");
         let token = files::nonce()?;
@@ -62,6 +96,7 @@ impl Bridge {
                             &expected_token,
                             &service,
                             theme_handler.as_ref(),
+                            external_handler.as_ref(),
                         );
                     }
                     Ok(_) => {}
@@ -129,6 +164,7 @@ fn answer(
     token: &str,
     service: &Arc<Service>,
     theme_handler: Option<&ThemeHandler>,
+    external_handler: Option<&ExternalHandler>,
 ) -> io::Result<()> {
     stream.set_nonblocking(false)?;
     stream.set_read_timeout(Some(Duration::from_secs(2)))?;
@@ -201,7 +237,7 @@ fn answer(
         if method == "OPTIONS" {
             return response(stream, 204, Some(origin), &json!({}));
         }
-        let authorized = if route == "/theme" {
+        let authorized = if matches!(route.as_str(), "/theme" | "/open-external") {
             seen.get("x-numera-update-token")
                 .is_some_and(|value| equal(value, token))
         } else {
@@ -266,6 +302,49 @@ fn answer(
         };
         handler(theme);
         return response(stream, 200, Some(origin), &json!({"ok":true,"theme":theme}));
+    }
+    if route == "/open-external" {
+        if method != "POST" {
+            return response(
+                stream,
+                405,
+                Some(origin),
+                &json!({"error":"Use POST to open an external URL"}),
+            );
+        }
+        let payload: Value =
+            serde_json::from_slice(&bytes[header_end..header_end + size]).unwrap_or(Value::Null);
+        let Some(url) = payload["url"]
+            .as_str()
+            .filter(|u| is_allowed_external_url(u))
+        else {
+            return response(
+                stream,
+                400,
+                Some(origin),
+                &json!({"error":"URL must point to the official Numera Browser GitHub repository"}),
+            );
+        };
+        let Some(handler) = external_handler else {
+            return response(
+                stream,
+                503,
+                Some(origin),
+                &json!({"error":"Native external link opener is unavailable"}),
+            );
+        };
+        return match handler(url) {
+            Ok(()) => response(stream, 200, Some(origin), &json!({"ok":true,"url":url})),
+            Err(error) => {
+                eprintln!("open-external failed for {url}: {error}");
+                response(
+                    stream,
+                    500,
+                    Some(origin),
+                    &json!({"error":"Could not open external URL"}),
+                )
+            }
+        };
     }
     let payload: Value = if size == 0 {
         json!({})

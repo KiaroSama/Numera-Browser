@@ -18,7 +18,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const SCRIPT: &str = include_str!("scrapling_worker.py");
+pub(super) const SCRIPT: &str = include_str!("scrapling_worker.py");
 
 pub(crate) fn extract(
     root: &Path,
@@ -396,6 +396,27 @@ fn isolated_fetch_failure(timed_out: bool) -> io::Error {
         Failure::HttpFetchFailed
     }
     .io()
+}
+
+pub(super) async fn verify_isolated_url(url: &reqwest::Url, budget: Duration) -> io::Result<()> {
+    if budget.is_zero() {
+        return Err(Failure::Timeout.io());
+    }
+    tokio::time::timeout(budget, async move {
+        let host = url
+            .host_str()
+            .ok_or_else(|| Failure::HttpPolicyDenied.io())?;
+        let port = url
+            .port_or_known_default()
+            .ok_or_else(|| Failure::HttpPolicyDenied.io())?;
+        let addresses: Vec<_> = tokio::net::lookup_host((host.trim_matches(['[', ']']), port))
+            .await
+            .map_err(|error| isolated_fetch_failure(error.kind() == io::ErrorKind::TimedOut))?
+            .collect();
+        isolated_addresses(&addresses)
+    })
+    .await
+    .map_err(|_| Failure::Timeout.io())?
 }
 
 async fn isolated_html(

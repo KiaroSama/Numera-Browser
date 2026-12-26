@@ -701,3 +701,27 @@ html[data-theme-sweep]::view-transition-old(numera-theme-sweep) { display: none;
 @media (pointer: coarse) {
   .ps-bulkbar button, .ps-actions button, .ps-release-preferences button { min-width: 44px; min-height: 44px; }
 }
+
+/* Suppress entrance animations when re-rendering already-open overlays. */
+.ps-overlay.ps-steady, .ps-editor.ps-steady, .ps-drawer.ps-steady, .ps-modal.ps-steady, .ps-audit-drawer.ps-steady, .ps-pop.ps-steady, .ps-cmd-scrim.ps-steady { animation: none; }
+
+/* Scrapling 17-tool workspace */
+.ps-scrapling-tools { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle); display: grid; gap: 12px; }
+.ps-scrapling-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ps-scrapling-head h4, .ps-scrapling-group h5 { margin: 0; font-size: 13px; color: var(--text); }
+.ps-scrapling-group { display: grid; gap: 6px; }
+.ps-scrapling-group h5 { color: var(--text-secondary); font-weight: 600; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; }
+.ps-scrapling-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.ps-scrapling-tool { text-align: start; display: grid; gap: 4px; padding: 10px 12px; min-height: 44px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); cursor: pointer; font-family: inherit; transition: border-color .14s, background .14s; }
+.ps-scrapling-tool:hover { background: var(--surface2); border-color: var(--violet); }
+.ps-scrapling-tool.active { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, var(--surface)); }
+.ps-scrapling-tool code { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.ps-scrapling-tool span { font-size: 11.5px; color: var(--text-secondary); line-height: 1.4; }
+.ps-scrapling-runner { padding: 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); display: grid; gap: 8px; }
+.ps-scrapling-runbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+
+/* GoLogin editor additions & WCAG 2.2 AA polish */
+.ps-lang-preview { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -6px 0 12px; font-size: 11.5px; color: var(--text-secondary); }
+.ps-lang-preview code { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; padding: 2px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--surface); color: var(--text); }
+.ps-geo-slider { width: 100%; min-height: 28px; accent-color: var(--violet); cursor: pointer; }
+.ps-scrapling-tool:focus-visible, .ps-geo-slider:focus-visible, .ps-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

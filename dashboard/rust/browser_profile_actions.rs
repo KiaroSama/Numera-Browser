@@ -121,12 +121,12 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             theme_sweep::stop(true);
             let from_dark = snapshot().theme != "light";
             let next = if from_dark { "light" } else { "dark" };
+            change(|app| app.theme = next.into());
+            if let Ok(Some(storage)) = window().local_storage() {
+                let _ = storage.set_item("ps-theme", next);
+            }
+            sync_native_theme();
             theme_sweep::play(&window(), &document(), from_dark, move || {
-                change(|app| app.theme = next.into());
-                if let Ok(Some(storage)) = window().local_storage() {
-                    let _ = storage.set_item("ps-theme", next);
-                }
-                sync_native_theme();
                 draw();
             });
         }
@@ -334,9 +334,9 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 (
                     format!("Delete {n} profiles?"),
                     format!(
-                        "Deleting {n} profiles. The browser session goes too — cookies, logins and local storage. There is no undo. {running} of them are running right now."
+                        "This moves {n} profiles to Trash so you can restore them later or delete them permanently from Trash. {running} running now."
                     ),
-                    "Delete",
+                    "Move to Trash",
                 )
             };
             confirm(
@@ -361,7 +361,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             if !a.live() {
                 change(|a| {
                     a.say(
-                        "Start the engine (numera-engine serve) to import profiles.",
+                        "Start the engine (Numera-Browser-cli serve) to import profiles.",
                         false,
                     )
                 });

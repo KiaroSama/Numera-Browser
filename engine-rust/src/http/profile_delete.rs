@@ -68,6 +68,14 @@ fn remove(state: &Profiles, id: &str) -> Result<bool, RepoError> {
     state.dashboard.delete(id, &state.host, now)?;
     Ok(true)
 }
+fn trash_one(
+    state: &Profiles,
+    id: &str,
+) -> Result<Result<trash::TrashedProfileMeta, trash::TrashError>, RepoError> {
+    let lock = DataLock::transaction(&state.root)?;
+    let _guard = lock.acquire_configured()?;
+    Ok(trash::move_to_trash(&state.root, id))
+}
 fn soft_remove(state: &Profiles, id: &str) -> Result<Response, RepoError> {
     if !prepare_remove(state, id)? {
         return Ok(profile_errors::detail(
@@ -75,9 +83,7 @@ fn soft_remove(state: &Profiles, id: &str) -> Result<Response, RepoError> {
             "profile not found",
         ));
     }
-    let lock = DataLock::transaction(&state.root)?;
-    let _guard = lock.acquire_configured()?;
-    match trash::move_to_trash(&state.root, id) {
+    match trash_one(state, id)? {
         Ok(meta) => Ok(Json(json!({
             "ok": true,
             "trashed": true,
@@ -102,6 +108,35 @@ fn soft_remove(state: &Profiles, id: &str) -> Result<Response, RepoError> {
         )),
         Err(trash::TrashError::Io(err)) => Err(RepoError::Io(err)),
     }
+}
+fn parse_bulk_flags(body: &Map<String, Value>) -> Result<(bool, bool), &'static str> {
+    let permanent = match body.get("permanent") {
+        None => None,
+        Some(Value::Bool(val)) => Some(*val),
+        Some(_) => return Err("'permanent' must be a boolean"),
+    };
+    let trash = match body.get("trash") {
+        None => None,
+        Some(Value::Bool(val)) => Some(*val),
+        Some(_) => return Err("'trash' must be a boolean"),
+    };
+    match (permanent, trash) {
+        (Some(p), Some(t)) if p == t => Err("'permanent' and 'trash' conflict"),
+        (Some(p), _) => Ok((p, true)),
+        (None, Some(t)) => Ok((!t, true)),
+        // Preserve historical permanent-delete 3-key contract when neither flag is supplied.
+        (None, None) => Ok((true, false)),
+    }
+}
+fn truncate_error(message: impl std::fmt::Display) -> String {
+    message
+        .to_string()
+        .lines()
+        .next()
+        .unwrap_or("")
+        .chars()
+        .take(200)
+        .collect()
 }
 pub(super) async fn single(
     State(state): State<Arc<Profiles>>,
@@ -145,16 +180,39 @@ fn remove_many(state: &Profiles, body: Map<String, Value>) -> Response {
             "'ids' must be a list of profile ids",
         );
     };
+    let (permanent, explicit_flag) = match parse_bulk_flags(&body) {
+        Ok(val) => val,
+        Err(msg) => return profile_errors::detail(StatusCode::BAD_REQUEST, msg),
+    };
     let mut removed = Vec::new();
     let mut missing = Vec::new();
     let mut failed = Vec::new();
     for id in ids.iter().filter_map(Value::as_str) {
-        match remove(state,id) {
-            Ok(true)=>removed.push(id),Ok(false)=>missing.push(id),
-            Err(error)=>failed.push(json!({"id":id,"error":error.to_string().lines().next().unwrap_or("").chars().take(200).collect::<String>()})),
+        if permanent {
+            match remove(state, id) {
+                Ok(true) => removed.push(id),
+                Ok(false) => missing.push(id),
+                Err(error) => failed.push(json!({"id": id, "error": truncate_error(error)})),
+            }
+            continue;
+        }
+        match prepare_remove(state, id) {
+            Ok(false) => missing.push(id),
+            Ok(true) => match trash_one(state, id) {
+                Ok(Ok(_)) => removed.push(id),
+                Ok(Err(trash::TrashError::NotFound(_))) => missing.push(id),
+                Ok(Err(error)) => failed.push(json!({"id": id, "error": truncate_error(error)})),
+                Err(error) => failed.push(json!({"id": id, "error": truncate_error(error)})),
+            },
+            Err(error) => failed.push(json!({"id": id, "error": truncate_error(error)})),
         }
     }
-    Json(json!({"removed":removed,"missing":missing,"failed":failed})).into_response()
+    if explicit_flag {
+        Json(json!({"removed":removed,"missing":missing,"failed":failed,"trashed":!permanent}))
+            .into_response()
+    } else {
+        Json(json!({"removed":removed,"missing":missing,"failed":failed})).into_response()
+    }
 }
 pub(super) async fn bulk(
     State(state): State<Arc<Profiles>>,

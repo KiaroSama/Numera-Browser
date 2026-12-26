@@ -77,6 +77,9 @@ fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let handle = app.handle().clone();
+            if let Some(window) = handle.get_webview_window("main") {
+                apply_native_theme(&window, "dark");
+            }
             let log: Log = Arc::new(Mutex::new(VecDeque::new()));
             let token = updates::files::nonce()?;
             let root = std::env::current_exe()?
@@ -124,23 +127,20 @@ fn main() {
                         Arc::new(move || application.exit(0)),
                     )?;
                     let theme_app = handle.clone();
-                    let bridge = Bridge::start_with_theme(
+                    let bridge = Bridge::start_with_handlers(
                         service,
                         port,
                         update_listener,
                         Some(Arc::new(move |requested| {
-                            let theme = if requested == "light" {
-                                tauri::Theme::Light
-                            } else {
-                                tauri::Theme::Dark
-                            };
+                            let requested = requested.to_owned();
                             let app = theme_app.clone();
                             let _ = theme_app.run_on_main_thread(move || {
                                 if let Some(window) = app.get_webview_window("main") {
-                                    let _ = window.set_theme(Some(theme));
+                                    apply_native_theme(&window, &requested);
                                 }
                             });
                         })),
+                        Some(Arc::new(open_external_url)),
                     )?;
                     app.manage(DesktopUpdates(Mutex::new(Some(bridge))));
                     std::thread::spawn(move || match lifecycle::wait_healthy(&handle, port) {
@@ -267,5 +267,124 @@ fn show_error(handle: &tauri::AppHandle, message: &str) {
         if let Ok(message) = serde_json::to_string(message) {
             let _ = window.eval(format!("window.numeraError({message})"));
         }
+    }
+}
+
+fn apply_native_theme(window: &tauri::WebviewWindow, requested: &str) {
+    let is_dark = requested != "light";
+    let theme = if is_dark {
+        tauri::Theme::Dark
+    } else {
+        tauri::Theme::Light
+    };
+    if let Err(error) = window.set_theme(Some(theme)) {
+        eprintln!("Failed to set Tauri window theme to {requested}: {error}");
+    }
+    #[cfg(windows)]
+    {
+        use std::mem::size_of;
+        use windows_sys::Win32::{
+            Foundation::HWND,
+            Graphics::Dwm::DwmSetWindowAttribute,
+            UI::WindowsAndMessaging::{
+                SetWindowPos, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+                SWP_NOZORDER,
+            },
+        };
+        const DWMWA_USE_IMMERSIVE_DARK_MODE: u32 = 20;
+        const DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1: u32 = 19;
+        match window.hwnd() {
+            Ok(raw) => {
+                let hwnd = raw.0 as HWND;
+                let value: i32 = i32::from(is_dark);
+                // SAFETY: hwnd is a valid window handle owned by this Tauri window, and value is a stack i32.
+                let mut hr = unsafe {
+                    DwmSetWindowAttribute(
+                        hwnd,
+                        DWMWA_USE_IMMERSIVE_DARK_MODE,
+                        (&value as *const i32).cast(),
+                        size_of::<i32>() as u32,
+                    )
+                };
+                if hr != 0 {
+                    // Fallback for Windows 10 builds prior to 20H1.
+                    hr = unsafe {
+                        DwmSetWindowAttribute(
+                            hwnd,
+                            DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1,
+                            (&value as *const i32).cast(),
+                            size_of::<i32>() as u32,
+                        )
+                    };
+                }
+                if hr != 0 {
+                    eprintln!(
+                        "DwmSetWindowAttribute dark mode={value} failed with HRESULT {hr:#x}"
+                    );
+                }
+                // Force immediate non-client frame repaint so the titlebar updates without resizing.
+                let ok = unsafe {
+                    SetWindowPos(
+                        hwnd,
+                        std::ptr::null_mut(),
+                        0,
+                        0,
+                        0,
+                        0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+                    )
+                };
+                if ok == 0 {
+                    eprintln!(
+                        "SetWindowPos(SWP_FRAMECHANGED) failed while applying theme {requested}"
+                    );
+                }
+            }
+            Err(error) => eprintln!("Could not read window HWND for theme sync: {error}"),
+        }
+    }
+}
+
+fn open_external_url(url: &str) -> std::io::Result<()> {
+    if !numera_desktop::updates::bridge::is_allowed_external_url(url) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "URL is not allowlisted",
+        ));
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
+        let verb: Vec<u16> = std::ffi::OsStr::new("open")
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect();
+        let target: Vec<u16> = std::ffi::OsStr::new(url)
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect();
+        // SAFETY: verb and target are null-terminated UTF-16 buffers valid for the call duration.
+        let status = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                verb.as_ptr(),
+                target.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                SW_SHOWNORMAL,
+            )
+        } as isize;
+        if status <= 32 {
+            return Err(std::io::Error::other(format!(
+                "ShellExecuteW returned {status}"
+            )));
+        }
+        Ok(())
+    }
+    #[cfg(not(windows))]
+    {
+        std::process::Command::new("xdg-open").arg(url).spawn()?;
+        Ok(())
     }
 }

@@ -1,6 +1,6 @@
 # Using Numera Browser without a GUI
 
-In Numera Browser 0.50.0, `Numera-Browser-cli` (and the desktop sidecar `engine/numera-engine`) runs the Rust CLI, MCP server and Axum HTTP API. Use the CLI for a single command, the HTTP API for the same service the dashboard uses, or MCP for tools that expose input schemas. Standalone and server modes share the same data root; do not run two sessions against the same profile. Every feature stays synchronized across CLI, HTTP (+ OpenAPI), MCP and GUI.
+In Numera Browser 0.60.0, `Numera-Browser-cli` (and the desktop sidecar `engine/numera-engine`) runs the Rust CLI, MCP server and Axum HTTP API. Use the CLI for a single command, the HTTP API for the same service the dashboard uses, or MCP for tools that expose input schemas. Standalone and server modes share the same data root; do not run two sessions against the same profile. Every feature stays synchronized across CLI, HTTP (+ OpenAPI), MCP and GUI.
 
 ## Structured CLI output
 
@@ -49,10 +49,10 @@ numera-engine --data-dir ./qa-data serve --port 8787
 curl --fail --silent --show-error http://127.0.0.1:8787/api/ready
 ```
 
-A 0.50.0 server with authentication enabled returns:
+A 0.60.0 server with authentication enabled returns:
 
 ```json
-{"ok": true, "service": "numera-browser", "version": "0.50.0", "authRequired": true}
+{"ok": true, "service": "numera-browser", "version": "0.60.0", "authRequired": true}
 ```
 
 `/api/ready` does not require a token and does not return profile data. `/api/health` requires authentication when the server is locked. Set `NUMERA_API_TOKEN` in the server environment, or use `numera-engine token create <name>` against the server's data root to mint a named token. Numera shows the token once and stores only its hash. Use `token list` and `token revoke <id>` to manage named credentials. Send them as `Authorization: Bearer <token>`. The HTTP MCP endpoint requires a valid bearer even if the other API routes are unlocked.
@@ -76,6 +76,7 @@ Axum serves the OpenAPI document at `/openapi.json` and its interactive view at 
 - `GET /api/profiles/{id}/capabilities` reports the requested platform and launch capability dispositions, and flags incompatible saved profiles. Camoufox includes every known fingerprint field: generated values are `partial`, and Manager settings that are not forwarded are `unsupported`, with reasons. This report does not observe page values. `GET /api/profiles/{id}/effective-identity` reads persisted Camoufox identity metadata. Old records without an engine/resource generation and unsupported generators remain readable with `migration_status: "requires_migration"` and an actionable `migration_reason`. The selected engine/resources and host platform are checked again before replay. `POST /api/profiles/{id}/effective-identity/regenerate` queues regeneration; an active profile can return `409`. Treat raw identity records as private.
 - `GET /api/integrations/scrapling/status` reports Scrapling 0.5.4 runtime health and capabilities (`pierce_shadow`, `load_dom`, `internal_ip_guard`, `msgspec_no_orjson`). List the profile's current pages with `GET /api/profiles/{id}/pages`. Pass the chosen `page_ref`, its authorized `origin` and `selectors` (plus optional `pierce_shadow` / `load_dom` booleans) to `POST /api/integrations/scrapling/extract`. Omit `page_ref` only when a single eligible page matches. `cdp_attach` requires Playwright, Patchright or CloakBrowser and a ready runtime. Camoufox/Firefox uses the HTML parser. The result can be truncated; do not assume the preview is a complete export. Supply a unique portable `job_id` to request cancellation with `POST /api/integrations/scrapling/extractions/{job_id}/cancel`. HTTP202 confirms a request only; wait for the extraction response to confirm settlement. Cancelling the parser does not close the browser.
 - v0.50.0 endpoints (mirrored in CLI and MCP): `POST /api/profiles/{id}/audit` (read-only fingerprint consistency score and suggestions), `DELETE /api/profiles/{id}?permanent=false|true` (moves to Trash when `permanent=false`; GUI default), `GET /api/profiles/trash`, `POST /api/profiles/{id}/restore`, `DELETE /api/profiles/trash/{id}`, `POST /api/profiles/trash/empty`, `GET /api/search?q=<query>` (safe non-secret workspace search), `GET /api/storage/caches` (reclaimable cache breakdown and size) and `POST /api/storage/caches/clean` (removes disposable staging, unused parser generations, temp files and rotated logs while keeping user data intact).
+- v0.60.0 endpoints (mirrored in CLI and MCP): `GET /api/catalog[/{section}]` (`Numera-Browser-cli catalog`), `GET /api/scrapling/tools` and `POST /api/scrapling/tools/{name}` (`Numera-Browser-cli scrapling tools|run` + all 17 exact MCP tool names), and recoverable Trash default on `POST /api/profiles/delete` (`permanent: false` by default; `permanent: true` remains supported).
 - Isolated HTTP requires a same-origin URL and a public unicast destination. `origin_denied` rejects a mismatched origin, embedded credentials or a fragment; `http_policy_denied` rejects private or multicast destinations, including mixed public/private DNS results. `http_fetch_failed` reports DNS, connection, HTTP status or UTF-8 response failures without exposing the URL or response body. These failures do not invalidate or roll back the parser runtime. Read `status` and `failure_code` even on HTTP `200`; a deadline remains `timeout` with `outcome_unknown`.
 - `GET /api/providers/numera-core-v2` describes the NCB-2 contract. The current Manager has no configured executable Core transport and reports `missing`; the paired Core integration remains future work. Contract metadata does not prove a browser installation or authorize fallback to another backend.
 

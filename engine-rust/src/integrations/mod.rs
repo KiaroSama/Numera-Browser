@@ -1,5 +1,6 @@
 pub(crate) mod extraction_control;
 pub mod scrapling;
+pub mod scrapling_tools;
 pub mod scrapling_updates;
 pub mod worker_protocol;
 
@@ -24,6 +25,25 @@ pub(crate) fn scrapling_command(
     };
     Ok(match operation {
         Some("status") => scrapling_updates::status(root)?,
+        Some("tools") => scrapling_tools::list_catalog(root),
+        Some("run") => {
+            let tool =
+                text("tool").ok_or_else(|| invalid("Provide an exact Scrapling tool name"))?;
+            let raw_args = text("args").unwrap_or("{}");
+            let parsed_args: Map<String, Value> = match serde_json::from_str::<Value>(raw_args) {
+                Ok(Value::Object(map)) => map,
+                _ => return Err(invalid("Provide a valid JSON object for --args").into()),
+            };
+            let result = scrapling_tools::dispatch(
+                root,
+                tool,
+                parsed_args,
+                text("origin"),
+                None,
+                cancelled,
+            )?;
+            serde_json::to_value(result).map_err(std::io::Error::other)?
+        }
         Some("extract") => {
             let fields = extraction_fields(args);
             let request = serde_json::from_value(Value::Object(fields))

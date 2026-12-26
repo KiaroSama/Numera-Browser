@@ -443,10 +443,89 @@ pub fn draw() {
             !a.audit_target.is_empty(),
         )
     };
+    const SCROLL_SELECTORS: [&str; 10] = [
+        ".ps-drawer-body",
+        ".ps-modal",
+        ".ps-modal > div",
+        ".ps-editor-body",
+        ".ps-summary",
+        ".ps-main",
+        "#main-content",
+        ".ps-table-wrap",
+        ".ps-scroll",
+        ".ps-audit-findings",
+    ];
+    let saved_scroll: Vec<(&str, Vec<(i32, i32)>)> = SCROLL_SELECTORS
+        .iter()
+        .map(|sel| {
+            let mut offsets = Vec::new();
+            if let Ok(nodes) = root.query_selector_all(sel) {
+                for i in 0..nodes.length() {
+                    if let Some(el) = nodes.item(i).and_then(|n| n.dyn_into::<Element>().ok()) {
+                        offsets.push((el.scroll_top(), el.scroll_left()));
+                    }
+                }
+            }
+            (*sel, offsets)
+        })
+        .collect();
+    let drawer_was_open = root
+        .query_selector(".ps-drawer, .ps-audit-drawer")
+        .ok()
+        .flatten()
+        .is_some();
+    let modal_was_open = root.query_selector(".ps-modal").ok().flatten().is_some();
+    let editor_was_open = root.query_selector(".ps-editor").ok().flatten().is_some();
+    let overlay_was_open = root
+        .query_selector(".ps-overlay, .ps-cmd-scrim")
+        .ok()
+        .flatten()
+        .is_some();
     if let Some(html) = doc.document_element() {
         let _ = html.set_attribute("data-theme", &theme);
     }
     root.set_inner_html(&markup);
+    let mark_steady = |sel: &str| {
+        if let Ok(nodes) = root.query_selector_all(sel) {
+            for i in 0..nodes.length() {
+                if let Some(el) = nodes.item(i).and_then(|n| n.dyn_into::<Element>().ok()) {
+                    let cls = el.get_attribute("class").unwrap_or_default();
+                    if !cls.split_whitespace().any(|c| c == "ps-steady") {
+                        let _ = el.set_attribute("class", &format!("{cls} ps-steady"));
+                    }
+                }
+            }
+        }
+    };
+    if overlay_was_open {
+        mark_steady(".ps-overlay, .ps-cmd-scrim");
+    }
+    if drawer_was_open {
+        mark_steady(".ps-drawer, .ps-audit-drawer");
+    }
+    if modal_was_open {
+        mark_steady(".ps-modal, .ps-pop");
+    }
+    if editor_was_open {
+        mark_steady(".ps-editor");
+    }
+    for (sel, offsets) in saved_scroll {
+        if offsets.is_empty() {
+            continue;
+        }
+        if let Ok(nodes) = root.query_selector_all(sel) {
+            for (i, (top, left)) in offsets.into_iter().enumerate() {
+                if (top != 0 || left != 0)
+                    && let Some(el) = nodes
+                        .item(i as u32)
+                        .and_then(|n| n.dyn_into::<Element>().ok())
+                {
+                    el.set_scroll_top(top);
+                    el.set_scroll_left(left);
+                }
+            }
+        }
+    }
     if let Ok(images) = root.query_selector_all("img.ps-ext-logo") {
         for i in 0..images.length() {
             if let Some(img) = images.item(i).and_then(|n| n.dyn_into::<Element>().ok()) {

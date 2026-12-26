@@ -33,6 +33,7 @@ pub mod profile_output;
 mod profiles;
 pub mod reflection;
 pub mod schedule_commands;
+pub mod scrapling_commands;
 pub mod settings_commands;
 pub mod settings_output;
 pub use crate::cli_v050 as v050_commands;
@@ -79,6 +80,9 @@ pub fn registry() -> Command {
     {
         root = root.subcommand(command);
     }
+    root = root.mut_subcommand("scrapling", |cmd| {
+        cmd.subcommands(scrapling_commands::subcommands())
+    });
     attach_examples(root, &[])
 }
 

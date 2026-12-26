@@ -68,7 +68,7 @@ pub(super) fn help(a: &App) -> String {
     ] {
         let _ = write!(
             html,
-            r#"<a class="ps-btn ghost" href="{REPO}{suffix}" target="_blank" rel="noopener noreferrer">{label}</a>"#
+            r#"<a class="ps-btn ghost" href="{REPO}{suffix}" data-action="open-external" data-id="{REPO}{suffix}" target="_blank" rel="noopener noreferrer">{label}</a>"#
         );
     }
     html.push_str(

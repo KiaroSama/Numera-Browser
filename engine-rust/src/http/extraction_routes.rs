@@ -2,7 +2,9 @@ use super::{
     automation_routes::{automation, result},
     profile_routes::Profiles,
 };
-use crate::integrations::{scrapling, scrapling_updates, worker_protocol::ExtractRequest};
+use crate::integrations::{
+    scrapling, scrapling_tools, scrapling_updates, worker_protocol::ExtractRequest,
+};
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Path, State},
@@ -18,6 +20,8 @@ pub(super) fn routes(state: Arc<Profiles>) -> Router {
     Router::new()
         .route("/api/integrations/scrapling/status", get(status))
         .route("/api/integrations/scrapling/extract", post(extract))
+        .route("/api/scrapling/tools", get(scrapling_tool_list))
+        .route("/api/scrapling/tools/{name}", post(scrapling_tool_run))
         .route("/api/profiles/{id}/pages", get(pages))
         .route(
             "/api/integrations/scrapling/extractions/{job_id}/cancel",
@@ -39,6 +43,102 @@ pub(super) fn routes(state: Arc<Profiles>) -> Router {
 
 async fn status(State(state): State<Arc<Profiles>>) -> Response {
     blocking(move || Ok(scrapling_updates::status(&state.root)?)).await
+}
+async fn scrapling_tool_list(State(state): State<Arc<Profiles>>) -> Response {
+    blocking(move || Ok(scrapling_tools::list_catalog(&state.root))).await
+}
+async fn scrapling_tool_run(
+    State(state): State<Arc<Profiles>>,
+    Path(name): Path<String>,
+    body: Result<Json<Value>, axum::extract::rejection::JsonRejection>,
+) -> Response {
+    let Json(value) = match body {
+        Ok(value) => value,
+        Err(_) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({
+                    "ok": false,
+                    "tool": name,
+                    "failure_code": "invalid_arguments",
+                    "error": "Request body must be a valid JSON object",
+                })),
+            )
+                .into_response();
+        }
+    };
+    let Some(object) = value.as_object() else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({
+                "ok": false,
+                "tool": name,
+                "failure_code": "invalid_arguments",
+                "error": "Request body must be a JSON object",
+            })),
+        )
+            .into_response();
+    };
+    let explicit_origin = object
+        .get("origin")
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    let deadline_ms = object.get("deadline_ms").and_then(Value::as_u64);
+    let args = match object.get("args") {
+        Some(Value::Object(nested)) => nested.clone(),
+        Some(_) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({
+                    "ok": false,
+                    "tool": name,
+                    "failure_code": "invalid_arguments",
+                    "error": "The 'args' field must be a JSON object",
+                })),
+            )
+                .into_response();
+        }
+        None => {
+            let mut flat = object.clone();
+            flat.remove("deadline_ms");
+            flat
+        }
+    };
+    match super::admission::blocking(move || {
+        scrapling_tools::dispatch(
+            &state.root,
+            &name,
+            args,
+            explicit_origin.as_deref(),
+            deadline_ms,
+            || false,
+        )
+    })
+    .await
+    {
+        Ok(Ok(response)) => {
+            let status = match response.failure_code.as_deref() {
+                None if response.ok => StatusCode::OK,
+                Some("tool_not_found") => StatusCode::NOT_FOUND,
+                Some("invalid_arguments") => StatusCode::BAD_REQUEST,
+                Some("origin_denied" | "http_policy_denied") => StatusCode::FORBIDDEN,
+                Some("session_missing" | "profile_busy" | "cancelled") => StatusCode::CONFLICT,
+                Some("runtime_invalid" | "fetchers_missing" | "session_unsupported") => {
+                    StatusCode::SERVICE_UNAVAILABLE
+                }
+                Some("timeout") => StatusCode::GATEWAY_TIMEOUT,
+                _ => StatusCode::BAD_GATEWAY,
+            };
+            (
+                status,
+                [(axum::http::header::CACHE_CONTROL, "no-store")],
+                Json(response),
+            )
+                .into_response()
+        }
+        Ok(Err(error)) => result(Err(error)),
+        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    }
 }
 async fn pages(State(state): State<Arc<Profiles>>, Path(id): Path<String>) -> Response {
     blocking(move || Ok(automation(&state).list_pages(&id)?)).await

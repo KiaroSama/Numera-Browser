@@ -334,6 +334,16 @@ fn workflow_path(base: &str, id: &str, action: &str) -> Result<String, ApiError>
 }
 
 pub(super) async fn dispatch(action: &str, id: &str, a: &App) -> Result<bool, ApiError> {
+    if action == "scrapling-tool-select" {
+        if let Some(tool) = crate::render::scrapling_tool(id) {
+            change(|a| {
+                a.scrapling_tool_selected = tool.0.into();
+                a.scrapling_tool_args = tool.1.into();
+                a.scrapling_tool_output = Ok(Value::Null);
+            });
+        }
+        return Ok(true);
+    }
     if !a.live() {
         return Ok(false);
     }
@@ -353,6 +363,42 @@ pub(super) async fn dispatch(action: &str, id: &str, a: &App) -> Result<bool, Ap
             }
         }
         "scrapling-refresh" => load_scrapling().await,
+        "scrapling-tool-run" => {
+            if crate::render::scrapling_tool(id).is_none() {
+                return Err(fail("Choose one of the 17 supported Scrapling tools."));
+            }
+            if a.scrapling_tool_busy {
+                return Ok(true);
+            }
+            let args: Value = serde_json::from_str(a.scrapling_tool_args.trim()).map_err(|_| {
+                fail(
+                    "Enter valid JSON args (for example, {} or {\"url\": \"https://example.org\"}).",
+                )
+            })?;
+            if !args.is_object() {
+                return Err(fail("Tool arguments must be a JSON object."));
+            }
+            change(|a| {
+                a.scrapling_tool_busy = true;
+                a.scrapling_tool_output = Ok(Value::Null);
+            });
+            draw();
+            let result = request("POST", &format!("/api/scrapling/tools/{id}"), Some(args))
+                .await
+                .map_err(|err| {
+                    if err.status == 404 || err.status == 503 {
+                        "Scrapling tool endpoint is unavailable. Start an updated engine and ensure the Scrapling runtime is installed.".into()
+                    } else {
+                        err.message
+                    }
+                });
+            if alive() {
+                change(|a| {
+                    a.scrapling_tool_busy = false;
+                    a.scrapling_tool_output = result;
+                });
+            }
+        }
         "scrapling-apply" => {
             let repair = a
                 .scrapling

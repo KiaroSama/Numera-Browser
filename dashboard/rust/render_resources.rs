@@ -87,7 +87,7 @@ pub(super) fn engines(a: &App) -> String {
                 },
                 engine_install_command(id).map_or_else(String::new, |command| {
                     format!(
-                        r#"<div class="ps-eng-install-label">Native resources (source checkout)</div><div class="ps-eng-install"><code>{}</code><button type="button" id="copy-engine-{id}" data-action="copy-engine-install" data-id="{id}" aria-label="Copy {label} native resource setup command">Copy</button></div><p class="ps-set-note">Run from the repository root, then configure the resource paths in the <a href="https://github.com/KiaroSama/Numera-Browser/blob/main/docs/setup.md#explicit-browser-resources" target="_blank" rel="noreferrer">Numera setup guide</a>. This prepares the matched drivers and available bundled browsers. Cloak's browser needs separate approval above.</p>"#,
+                        r#"<div class="ps-eng-install-label">Native resources (source checkout)</div><div class="ps-eng-install"><code>{}</code><button type="button" id="copy-engine-{id}" data-action="copy-engine-install" data-id="{id}" aria-label="Copy {label} native resource setup command">Copy</button></div><p class="ps-set-note">Run from the repository root, then configure the resource paths in the <a href="https://github.com/KiaroSama/Numera-Browser/blob/main/docs/setup.md#explicit-browser-resources" data-action="open-external" data-id="https://github.com/KiaroSama/Numera-Browser/blob/main/docs/setup.md#explicit-browser-resources" target="_blank" rel="noreferrer">Numera setup guide</a>. This prepares the matched drivers and available bundled browsers. Cloak's browser needs separate approval above.</p>"#,
                         escape(command)
                     )
                 }),
@@ -244,7 +244,11 @@ pub fn proxies(a: &App) -> String {
         "Import a list, test which are live, then assign proxies round-robin across profiles.",
     ));
     if !a.live() {
-        o.push_str(&hint("Start the engine (numera-engine serve) to import, test and assign a real proxy pool. Showing proxies in use by current profiles."));
+        o.push_str(&hint("Start the engine (Numera-Browser-cli serve) to import, test and assign a real proxy pool. Showing proxies in use by current profiles."));
+        o.push_str(&hint(&format!(
+            "Supported import formats (8): {}",
+            PROXY_FORMATS.join(" · ")
+        )));
         o.push_str(r#"<table class="ps-table"><thead><tr><th>Host</th><th>Type</th><th>Country</th><th>Used by</th></tr></thead><tbody>"#);
         let mut seen = std::collections::BTreeSet::new();
         for p in &a.profiles {

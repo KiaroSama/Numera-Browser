@@ -243,9 +243,10 @@ pub fn modal(a: &App) -> String {
                 9,
                 "host:port\nhost:port:user:pass\nsocks5://host:port",
             ) + &btn("load-proxy-file", "", "Load from file")
-                + &hint(
-                    "Understands host:port, host:port:user:pass, user:pass@host:port and scheme://…, with an optional trailing country code.",
-                ),
+                + &hint(&format!(
+                    "Supported import formats (8): {}",
+                    PROXY_FORMATS.join(" · ")
+                )),
             "add-proxies",
             "Add proxies".into(),
             a.busy || s(&a.form, "text").trim().is_empty(),
