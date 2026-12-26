@@ -733,24 +733,36 @@ fn dispatch_cli_http_and_mcp_cover_error_branches() -> Result<(), Box<dyn std::e
         Ok::<_, Box<dyn std::error::Error>>(())
     })?;
 
-    // Stdio MCP tools/call error path.
-    let call_bytes =
-        br#"{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"make_request","arguments":{"url":"https://example.org"}}}"#.to_vec();
-    let mut call_out = Vec::new();
-    mcp_command::serve(
-        root,
-        None,
-        None,
-        &mut std::io::Cursor::new(call_bytes),
-        &mut call_out,
-    )?;
-    let call_json: Value = serde_json::from_slice(&call_out)?;
-    assert_eq!(call_json["result"]["isError"], true);
-    assert!(
-        call_json["result"]["content"][0]["text"]
+    // Stdio MCP tools/call validation error paths without spawning a child process.
+    for (id, arguments, needle) in [
+        (
+            9,
+            json!({"detach": true, "url": "https://example.org"}),
+            "inline",
+        ),
+        (10, json!({"url": "   "}), "required"),
+    ] {
+        let call_bytes = serde_json::to_vec(&json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "method": "tools/call",
+            "params": {"name": "make_request", "arguments": arguments}
+        }))?;
+        let mut call_out = Vec::new();
+        mcp_command::serve(
+            Path::new("nonexistent-native-fixture"),
+            None,
+            None,
+            &mut std::io::Cursor::new(call_bytes),
+            &mut call_out,
+        )?;
+        let call_json: Value = serde_json::from_slice(&call_out)?;
+        assert_eq!(call_json["result"]["isError"], true);
+        let text = call_json["result"]["content"][0]["text"]
             .as_str()
-            .is_some_and(|text| !text.is_empty())
-    );
+            .ok_or("missing stdio MCP error text")?;
+        assert!(text.contains(needle), "unexpected error text: {text}");
+    }
     temp.cleanup()?;
     Ok(())
 }
