@@ -4,7 +4,7 @@ use super::*;
 async fn cookie_exports_download_both_formats_without_following_redirects() {
     let h = mount(Engine::default(), false).await;
     open().await;
-    click("[data-action=tab][data-id=advanced]").await;
+    click("[data-action=tab][data-id=cookies]").await;
     for (format, mime, content) in [
         ("json", "application/json", r#"{"cookies":[]}"#),
         ("netscape", "text/plain", "# Netscape HTTP Cookie File\n"),

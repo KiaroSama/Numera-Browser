@@ -5,7 +5,7 @@ pub fn profiles(a: &App) -> String {
     let is_trash = a.profile_tab == "trash";
     let _ = write!(
         o,
-        r#"<div class="ps-profiles-head gl-profiles-head"><div class="gl-profiles-title"><h1 class="ps-view-title">{}</h1><nav class="ps-view-tabs" aria-label="Profile lists"><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="active">Active <span class="ps-view-tab-count">{}</span></button><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="trash">Trash <span class="ps-view-tab-count">{}</span></button></nav></div><div class="gl-head-actions"><div class="gl-split-btn"><button type="button" class="ps-btn primary gl-add-btn" data-action="new">{} Add profile</button><button type="button" class="ps-btn primary gl-add-caret" data-action="add-menu" aria-label="More create options" aria-expanded="{}">{}</button>{}</div></div></div>"#,
+        r#"<div class="ps-profiles-head gl-profiles-head"><div class="gl-profiles-title"><h1 class="ps-view-title">{}</h1><nav class="ps-view-tabs" aria-label="Profile lists"><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="active">Active <span class="ps-view-tab-count">{}</span></button><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="trash">Trash <span class="ps-view-tab-count">{}</span></button></nav></div><div class="gl-head-actions"><button type="button" class="ps-btn ghost sm" data-action="import-profiles">{} Import</button><button type="button" class="ps-btn ghost sm" data-action="bulk">{} Bulk create</button><div class="gl-split-btn"><button type="button" class="ps-btn primary gl-add-btn" data-action="new">{} Add profile</button><button type="button" class="ps-btn primary gl-add-caret" data-action="add-menu" aria-label="More create options" aria-expanded="{}">{}</button>{}</div></div></div>"#,
         escape(&a.folder),
         if is_trash { "false" } else { "page" },
         if is_trash { "" } else { " active" },
@@ -13,6 +13,8 @@ pub fn profiles(a: &App) -> String {
         if is_trash { "page" } else { "false" },
         if is_trash { " active" } else { "" },
         a.trash.len(),
+        icon_at("download", 13),
+        icon_at("boxes", 13),
         icon_at("plus", 14),
         a.add_menu_open,
         icon_at("chevron-down", 13),

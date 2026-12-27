@@ -131,7 +131,7 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
     }
     let _ = write!(
         o,
-        r#"</nav><div class="gl-editor-grid" {inert}><div class="ps-editor-body gl-editor-body">{}</div>{}</div>"#,
+        r#"</nav><div class="ps-editor-main gl-editor-grid" {inert}><div class="ps-editor-body gl-editor-body">{}</div>{}</div>"#,
         tabs::render_tab(a, ed, active_tab, camoufox, mobile),
         summary(p)
     );

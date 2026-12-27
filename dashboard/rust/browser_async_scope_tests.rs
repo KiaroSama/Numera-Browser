@@ -90,7 +90,7 @@ async fn alignment_rebases_remote_changes_without_discarding_unsaved_notes() {
 async fn cookie_import_keeps_the_selected_profile_and_replace_choice_while_reading() {
     let h = mount(Engine::default(), false).await;
     open().await;
-    click("[data-action=tab][data-id=advanced]").await;
+    click("[data-action=tab][data-id=cookies]").await;
     click("[data-action=replace-cookies]").await;
     click("[data-action=import-cookies]").await;
     let picker = node("#numera-file-picker")
