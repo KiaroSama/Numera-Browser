@@ -420,6 +420,14 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                 ));
             }
             if !s(p, "fonts").eq_ignore_ascii_case("real") {
+                o.push_str(&textarea(
+                    "editor",
+                    "fontList",
+                    "Font list (one per line)",
+                    &p["fontList"],
+                    5,
+                    "Leave empty to use the OS default set",
+                ));
                 o.push_str(&hint(&format!(
                     "Typical {} fonts: {}",
                     s(p, "os"),
