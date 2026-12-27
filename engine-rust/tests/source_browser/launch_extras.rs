@@ -118,8 +118,11 @@ fn proxied(marked: &[&str]) -> Profile {
 fn editor_keys(field: &str) -> std::collections::BTreeSet<String> {
     let a = numera_dashboard::model::App::default();
     let mut ed = numera_dashboard::model::Editor::new(conversion::to_dashboard(&profile()));
-    ed.tab = "advanced".into();
-    let html = numera_dashboard::render::editor_view(&a, &ed);
+    let mut html = String::new();
+    for tab in ["cookies", "advanced"] {
+        ed.tab = tab.into();
+        html.push_str(&numera_dashboard::render::editor_view(&a, &ed));
+    }
     let needle = format!("data-id=\"{field}|");
     html.split(&needle)
         .skip(1)

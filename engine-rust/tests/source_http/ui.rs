@@ -75,7 +75,7 @@ fn component(file: &str) -> (String, &'static str) {
         }
         "IpSwitch.tsx" => {
             let mut editor = Editor::new(app.profiles[0].clone());
-            editor.tab = "fingerprint".into();
+            editor.tab = "timezone".into();
             (render::editor_view(&app, &editor), "data-action=\"ip\"")
         }
         "ProbePanel.tsx" => (
@@ -131,7 +131,16 @@ fn editor_controls() -> std::collections::BTreeSet<String> {
     let app = application();
     let mut editor = Editor::new(app.profiles[0].clone());
     let mut html = String::new();
-    for tab in ["general", "fingerprint", "proxy", "bookmarks", "advanced"] {
+    for tab in [
+        "overview",
+        "proxy",
+        "timezone",
+        "extensions",
+        "bookmarks",
+        "geolocation",
+        "cookies",
+        "advanced",
+    ] {
         editor.tab = tab.into();
         html.push_str(&render::editor_view(&app, &editor));
     }
