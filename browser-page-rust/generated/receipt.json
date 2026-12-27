@@ -1,24 +1,24 @@
 {
   "artifact": "browser-page-rust/generated/runtime.js",
-  "artifact_bytes": 481689,
-  "artifact_sha256": "91a3b63840549564a0fac108d4cf740562aabf30a94cd8a07e0e64acbb93b7b9",
+  "artifact_bytes": 480597,
+  "artifact_sha256": "3691264af099252e432de13e20849696ad99b017e2c494afaf713fb7917034d2",
   "authored_language": "Rust",
   "binaryen": "wasm2js version 133 (version_133)",
   "binaryen_archive": "https://github.com/WebAssembly/binaryen/releases/download/version_133/binaryen-version_133-x86_64-linux.tar.gz",
   "binaryen_archive_sha256": "2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489",
-  "bindgen_glue_sha256": "0090b56b9c48971945bdc1abeb9a8b4be9be1bf808c80968524daca4bca0c07b",
-  "binding_wasm_sha256": "c894ded753e63c55c3ee3eb58c5c7efe032ea31e4837c73460d0192452f04fba",
+  "bindgen_glue_sha256": "81174a8101d645ddc37eecce6a20fd964c1bd43e967930e99874ba1edd32e5e7",
+  "binding_wasm_sha256": "a61e075bd8ce9b628b6589530c16d3ae2d1732eb0188b8d4a631a9778270213f",
   "bridge": [
     "generated module imports/exports become a synchronous classic factory",
     "generated Uint8Array and DataView caches observe non-detaching ArrayBuffer growth"
   ],
-  "compiler_javascript_bytes": 801501,
-  "compiler_javascript_sha256": "4ca92808b8628126db833830585df719d158297d55fa26975712171f1256cd2f",
+  "compiler_javascript_bytes": 799911,
+  "compiler_javascript_sha256": "06259e2307ef729c31dbe2c5ddf197df58c48429f52ce8e4404fa00e5f3cacf0",
   "factory": "numera_browser_page() returns wasm-bindgen exports synchronously",
   "generated_languages": [
     "JavaScript"
   ],
-  "input_wasm_sha256": "d83aafa7c64376ee0ea990c5aa87b252398e6b4f0451965ad7b65fad8e5fd89c",
+  "input_wasm_sha256": "35b477a2d26b054a1a87c06b72c9064419358f2d977e549f3c18b8dccbeb849d",
   "minified": true,
   "path_remapping": [
     "repository=numera",
@@ -29,7 +29,7 @@
   ],
   "regeneration_host": "Linux x86_64; output uses portable relative source paths",
   "runtime_compilation": false,
-  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
   "schema": 1,
   "source_printer": {
     "ascii_only": false,
@@ -50,9 +50,9 @@
   },
   "source_sha256": {
     "browser-page-rust/Cargo.lock": "605914f9e98de9b4050f1a22f56c75ff8ef812100d0a341f909f453715d3de59",
-    "browser-page-rust/Cargo.toml": "063428746f09ff37da7e1f8b575bd9f713c198a0d1ed494254603f42e1a0f468",
-    "browser-page-rust/src/artifact.rs": "4f409c6af5ab087c3e080146d9cc7d2f2b565215ce6410a2cb8e6244affd71e3",
-    "browser-page-rust/src/bin/browser-page-build.rs": "ea0f5a4aad47d4cebcd7f8a88c0a2bf7e9c38694be3e8ce1a27061434ce834f4",
+    "browser-page-rust/Cargo.toml": "4ed2020d72d0fdac69063d11d7c066330bf9a757e147c07b91ee3d0eb0f22235",
+    "browser-page-rust/src/artifact.rs": "547b3e950f8c7964ef56f11d3eb1adcc712650609dc6882f291e6799e24d83bc",
+    "browser-page-rust/src/bin/browser-page-build.rs": "131c3f0f5eb1ac9f2d7bad665401de3040f2cb4220d528d776e068f18d6ced82",
     "browser-page-rust/src/identity.rs": "6ead9ccfc2e93860737a7b331d619de47f8c15c518bb77a2a9d8744ef3e2e6b1",
     "browser-page-rust/src/identity/media_webrtc.rs": "a735bc8150c32a4319314ae23641228db7b585fca4711cb3c392078d716b017a",
     "browser-page-rust/src/identity/rendering.rs": "2519425cf0af7cea808444102ae95651a506b5b1fdf089bec04f89e8e76b10aa",
@@ -61,7 +61,7 @@
     "browser-page-rust/src/probes.rs": "05e28abdc49f7f3902369207003d192e248fc4da1d6d8ee4980123623c9d311e",
     "browser-page-rust/src/source_paths.rs": "2f88fe1fbc432930970470bc8a1efe4ec5a7d64fef5e42cd0537364ff007c3cb",
     "browser-page-rust/src/webrtc_rules.rs": "170b820fd26e3fc5a9b0ef17777e64ac173bde92fb0f61cb18a231aa3bf4932a",
-    "rust-toolchain.toml": "85356a62649d46d2c55cacaade0b6af3900318e312c138e6e1c6e335a9bd4b06"
+    "rust-toolchain.toml": "1aeaa8d2f99bfa4661486f94cbbc18159f0d5ab0be6d21da46b71784147969a7"
   },
   "target": "wasm32-unknown-unknown",
   "wasm2js_binary_sha256": "52597efec0ad2416f8b5c245864960e775b8ffc94c751cc0b016c4b4986d3bcb",
