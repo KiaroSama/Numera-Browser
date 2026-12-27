@@ -21,6 +21,7 @@ struct Sweep {
     canvas: HtmlCanvasElement,
     transition: JsValue,
     commit: Commit,
+    finish: Commit,
 }
 
 impl Drop for Sweep {
@@ -53,8 +54,10 @@ pub fn stop(settle: bool) {
     if let Some(sweep) = sweep {
         if settle {
             apply(&sweep.commit);
+            apply(&sweep.finish);
         } else {
             sweep.commit.borrow_mut().take();
+            sweep.finish.borrow_mut().take();
         }
     }
 }
@@ -111,6 +114,7 @@ fn start(
             canvas: canvas.clone(),
             transition,
             commit: commit.clone(),
+            finish: finish.clone(),
         });
     });
     let window = window.clone();

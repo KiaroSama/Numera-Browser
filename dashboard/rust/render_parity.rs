@@ -42,8 +42,8 @@ fn format_meta_value(value: &Value) -> String {
             } else {
                 match raw.as_str() {
                     "missing" => "Missing (not installed)".into(),
-                    "healthy" => "Healthy".into(),
-                    "broken" => "Needs repair".into(),
+                    "healthy" => "Active (healthy)".into(),
+                    "broken" => "Needs repair (broken)".into(),
                     "idle" => "Idle".into(),
                     "available" => "Update available".into(),
                     other => other.to_owned(),
