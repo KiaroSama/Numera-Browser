@@ -62,7 +62,7 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
     );
     let mobile = s(p, "os").eq_ignore_ascii_case("android");
     let active_tab = normalize_tab(&ed.tab);
-    let inert = if ed.saving { "inert" } else { "" };
+    let inert = if ed.editable() { "" } else { "inert" };
     let mut folders = a.folders();
     if !s(p, "folder").is_empty() && !folders.iter().any(|f| f == s(p, "folder")) {
         folders.insert(0, s(p, "folder").into());
