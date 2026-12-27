@@ -2,7 +2,7 @@
 name = "numera-security-scan"
 version = "0.39.0"
 edition = "2024"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 publish = false
 
 [dependencies]

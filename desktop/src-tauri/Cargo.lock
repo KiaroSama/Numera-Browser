@@ -1953,7 +1953,7 @@ dependencies = [
 
 [[package]]
 name = "numera-desktop"
-version = "0.70.0"
+version = "0.80.0"
 dependencies = [
  "ed25519-dalek",
  "flate2",

@@ -31,6 +31,12 @@ B14 remains open by design. `Numera Core Browser` is a separate greenfield repos
 - `GET /api/providers/numera-core-v2` reports the real local state (`missing`, `incompatible`, or `installed`).
 - Selecting `numera_core_v2` never falls back to a legacy browser backend.
 
+## v0.80.0 Deliverables
+
+- **Frameless close corner & ViewTransition sweep**: Hides `TAURI_DRAG_RESIZE_BORDERS` when maximized so `(right - 1, top)` closes immediately; applies complementary `clip-path` to both `old` and `new` ViewTransition root layers and defers `sync_native_theme()`.
+- **1:1 GoLogin layout with Numera Purple**: `Roboto` typography, logo-free `32px` titlebar, sidebar full-width purple `Add profile | ⌄` split button (with `Quick profile`), full-width `New Browser Profile` builder, segmented `Proxy` mode pills with paste helper, readable Scrapling status grid, and outlined `Run` buttons.
+- **Rust `1.101.0` & `Uninstall.exe`**: All crates, workflows, badges, and receipts target Rust `1.101.0`, and Windows ships Authenticode-signed `Uninstall.exe`.
+
 ## v0.70.0 Deliverables
 
 - **GoLogin Saturn UI rebuild**: dark (`#191a23`/`#191a24`/`#1e1f2b`/`#2c2d3d`/`#008065`) and light (`#f9f9fa`/`#fafafa`/`#ffffff`/`#f6f6f6`/`#007a60`) palettes meeting WCAG 2.2 AA (`>= 4.5:1`), thin-stroke outline icons, collapsible `56px` icon rail, `API & MCP` shortcut, green `Add profile` split button, and `Run`/`Stop` row actions while preserving random `ferrav` avatars and custom `Logo.svg`.
@@ -44,7 +50,7 @@ B14 remains open by design. `Numera Core Browser` is a separate greenfield repos
 - **Complete local catalogs & GoLogin local parity**: `engine-rust/src/catalog/` embeds `10` WebGL vendors / `555` renderers, `251` IANA timezones, `563` BCP-47 languages (`Accept-Language` formatting), `214` fonts, `148` countries, `53` Chrome/Orbita versions, `46` desktop and `24` Android resolutions, `11` CPU threads, `7` RAM sizes, `6` OS presets (including Mac ARM), `23` default bookmarks, `8` geolocation accuracy steps (`10–100 m`), and `18` table columns, mirrored on HTTP `/api/catalog[/{section}]` and `Numera-Browser-cli catalog`.
 - **All 17 Scrapling `0.5.4` tools**: exposed across worker, engine, CLI (`scrapling tools|run`), HTTP (`/api/scrapling/tools[/{name}]`), stdio/HTTP MCP, and the categorized `Engines > Scrapling` panel.
 - **Stable modals, maximized startup, & DWM titlebar sync**: scroll restoration + `.ps-steady` animation guard stop jumps during edits; desktop launches OS-maximized and syncs Windows DWM Dark/Light frames immediately.
-- **Windows uninstaller, new logo, signing & Help Donate**: MSI-only Windows package bundles `Uninstall Numera Browser.exe` (with embedded `Logo.svg` icon, Control Panel `ARPPRODUCTICON`, and Start Menu shortcut); Authenticode signs `Numera-Browser-cli.exe` and `Uninstall Numera Browser.exe`; Help menu shows all 8 wallet Copy buttons and allowlisted GitHub links.
+- **Windows uninstaller, new logo, signing & Help Donate**: MSI-only Windows package bundles `Uninstall.exe` (with embedded `Logo.svg` icon, Control Panel `ARPPRODUCTICON`, and Start Menu shortcut); Authenticode signs `Numera-Browser-cli.exe` and `Uninstall.exe`; Help menu shows all 8 wallet Copy buttons and allowlisted GitHub links.
 - **Upstream notes**: upstream `daijro/camoufox` transitioned to `daijro/camoucat` (targeting Firefox 159-beta trains), and `CloakHQ/CloakBrowser` ships Chromium 159 (`v0.8.1` wrappers). On developer WSL hosts, `/usr/local/bin/cloakbrowser` may remain if installed root-owned; remove manually with `sudo rm /usr/local/bin/cloakbrowser` if unwanted.
 
 ## v0.50.0 Deliverables

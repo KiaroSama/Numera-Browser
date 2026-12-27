@@ -9,7 +9,7 @@ use std::{
     process::{Command, Stdio},
 };
 
-const RUSTC_SOURCE_ROOT: &str = "/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf";
+const RUSTC_SOURCE_ROOT: &str = "/rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25";
 const BINDGEN: &str = "wasm-bindgen 0.2.129";
 const BINARYEN: &str = "wasm2js version 133 (version_133)";
 const BINARYEN_ARCHIVE: &str = "https://github.com/WebAssembly/binaryen/releases/download/version_133/binaryen-version_133-x86_64-linux.tar.gz";

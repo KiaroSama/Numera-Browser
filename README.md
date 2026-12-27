@@ -12,7 +12,7 @@
 [![License: noncommercial](https://img.shields.io/badge/License-noncommercial-64748b?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/github/v/tag/KiaroSama/Numera-Browser?style=flat-square&color=16a34a&label=Version)](https://github.com/KiaroSama/Numera-Browser/tags)
 [![Latest release](https://img.shields.io/github/v/release/KiaroSama/Numera-Browser?style=flat-square&color=a21caf)](https://github.com/KiaroSama/Numera-Browser/releases)
-[![Rust 1.100.1](https://img.shields.io/badge/Rust-1.100.1-8b5cf6?style=flat-square)](rust-toolchain.toml)
+[![Rust 1.101.0](https://img.shields.io/badge/Rust-1.101.0-8b5cf6?style=flat-square)](rust-toolchain.toml)
 [![Windows and Linux: x64 and arm64](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%28x64%20%26%20arm64%29-0891b2?style=flat-square)](#install)
 [![MSI, AppImage, DEB, Portable and CLI-only](https://img.shields.io/badge/Installer-MSI%20%7C%20AppImage%20%7C%20DEB%20%7C%20CLI-ea580c?style=flat-square)](#install)
 [![Documentation](https://img.shields.io/badge/Docs-setup-0d9488?style=flat-square)](docs/setup.md)
@@ -25,7 +25,7 @@
 
 </div>
 
-Numera Browser is a local browser profile manager written in pure Rust (`1.100.1`). Version 0.70.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard rebuilt in the GoLogin Saturn dark/light layout with a frameless custom `32px` titlebar, thin-stroke outline icons, collapsible icon rail, in-page 8-tab profile builder with docked `Profile Summary`, right-hand Quick Profile Settings drawer, and synchronized ViewTransition theme sweep) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall Numera Browser.exe`, and all Windows executables carry Authenticode signatures.
+Numera Browser is a local browser profile manager written in pure Rust (`1.101.0`). Version 0.80.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard in a 1:1 GoLogin layout with Numera Purple accents, `Roboto` typography, a logo-free frameless `32px` titlebar with maximized top-right close corner fix, full-width sidebar `Add profile` split button collapsing to `+`, full-width 8-tab profile builder with right-docked `Profile Summary`, segmented `Proxy` tab with paste support, readable Scrapling status grid, and synchronized complementary ViewTransition theme sweep) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall.exe`, and all Windows executables carry Authenticode signatures.
 
 ## Key features
 
@@ -61,17 +61,17 @@ On Windows, the signed MSI is the primary installer. For example, in PowerShell 
 run this after verifying the matching download:
 
 ```powershell
-$msi = Get-Item -LiteralPath '.\numera-browser-0.70.0-windows-x64.msi'
+$msi = Get-Item -LiteralPath '.\numera-browser-0.80.0-windows-x64.msi'
 msiexec.exe /i $msi.FullName
 ```
 
 On Linux, use the package manager for the DEB, or make the AppImage executable:
 
 ```bash
-sudo apt install ./numera-browser-0.70.0-linux-x64.deb
+sudo apt install ./numera-browser-0.80.0-linux-x64.deb
 # Or, for AppImage:
-chmod +x ./numera-browser-0.70.0-linux-x64.AppImage
-./numera-browser-0.70.0-linux-x64.AppImage
+chmod +x ./numera-browser-0.80.0-linux-x64.AppImage
+./numera-browser-0.80.0-linux-x64.AppImage
 ```
 
 For a portable ZIP, extract the whole `Numera Browser` directory and leave the
@@ -130,7 +130,7 @@ installation, find the CLI under `engine/` and use the same data root as the das
 
 ### Source build
 
-From the repository root, with Rust 1.100.1 and the [build prerequisites](docs/setup.md#from-source):
+From the repository root, with Rust 1.101.0 and the [build prerequisites](docs/setup.md#from-source):
 
 ```bash
 export PLAYWRIGHT_SKIP_DRIVER_DOWNLOAD=1

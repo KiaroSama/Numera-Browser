@@ -64,10 +64,13 @@ pub fn play(
     document: &Document,
     from_dark: bool,
     update: impl FnOnce() + 'static,
+    on_finish: impl FnOnce() + 'static,
 ) {
     let commit: Commit = Rc::new(RefCell::new(Some(Box::new(update))));
-    if !start(window, document, from_dark, &commit) {
+    let finish: Commit = Rc::new(RefCell::new(Some(Box::new(on_finish))));
+    if !start(window, document, from_dark, &commit, &finish) {
         apply(&commit);
+        apply(&finish);
     }
 }
 
@@ -76,10 +79,16 @@ fn reduced_motion(window: &Window) -> bool {
         .match_media("(prefers-reduced-motion: reduce)")
         .ok()
         .flatten()
-        .is_none_or(|query| query.matches())
+        .is_some_and(|query| query.matches())
 }
 
-fn start(window: &Window, document: &Document, from_dark: bool, commit: &Commit) -> bool {
+fn start(
+    window: &Window,
+    document: &Document,
+    from_dark: bool,
+    commit: &Commit,
+    finish: &Commit,
+) -> bool {
     if document.hidden() || reduced_motion(window) {
         return false;
     }
@@ -106,6 +115,7 @@ fn start(window: &Window, document: &Document, from_dark: bool, commit: &Commit)
     });
     let window = window.clone();
     let commit = commit.clone();
+    let finish = finish.clone();
     spawn_local(async move {
         if let Some(ready) = ready
             && ready.await.is_ok()
@@ -123,6 +133,7 @@ fn start(window: &Window, document: &Document, from_dark: bool, commit: &Commit)
         if let Some(finished) = finished {
             let _ = finished.await;
         }
+        apply(&finish);
     });
     true
 }

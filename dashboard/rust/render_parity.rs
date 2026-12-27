@@ -10,19 +10,54 @@ fn action(key: &str, id: &str, label: &str, disabled: bool) -> String {
     button(key, id, label, "ps-btn ghost", disabled)
 }
 
-fn metadata(out: &mut String, data: &Value, fields: &[(&str, &str)]) {
-    out.push_str("<dl>");
-    for (key, label) in fields {
-        let text = text(&data[*key]);
-        let _ = write!(
-            out,
-            "<dt>{label}</dt><dd>{}</dd>",
-            if text.is_empty() {
+fn format_meta_value(value: &Value) -> String {
+    match value {
+        Value::Null => "Not reported".into(),
+        Value::Bool(true) => "Ready".into(),
+        Value::Bool(false) => "Not ready".into(),
+        Value::Array(items) => {
+            if items.is_empty() {
+                "None".into()
+            } else {
+                items
+                    .iter()
+                    .map(|item| {
+                        let raw = text(item);
+                        match raw.as_str() {
+                            "playwright" => "Playwright".into(),
+                            "patchright" => "Patchright".into(),
+                            "cloak" => "Cloak".into(),
+                            "camoufox" => "Camoufox".into(),
+                            other => other.to_owned(),
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            }
+        }
+        _ => {
+            let raw = text(value);
+            if raw.is_empty() {
                 "Not reported".into()
             } else {
-                escape(&text)
+                match raw.as_str() {
+                    "missing" => "Missing (not installed)".into(),
+                    "healthy" => "Healthy".into(),
+                    "broken" => "Needs repair".into(),
+                    "idle" => "Idle".into(),
+                    "available" => "Update available".into(),
+                    other => other.to_owned(),
+                }
             }
-        );
+        }
+    }
+}
+
+fn metadata(out: &mut String, data: &Value, fields: &[(&str, &str)]) {
+    out.push_str(r#"<dl class="ps-meta-grid">"#);
+    for (key, label) in fields {
+        let formatted = format_meta_value(&data[*key]);
+        let _ = write!(out, "<dt>{label}</dt><dd>{}</dd>", escape(&formatted));
     }
     out.push_str("</dl>");
 }

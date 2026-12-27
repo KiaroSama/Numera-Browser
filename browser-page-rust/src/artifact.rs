@@ -7,7 +7,7 @@ use std::{
     io::{self, Read},
     path::Path,
 };
-pub const RUSTC_VERSION: &str = "rustc 1.100.1 (20ddd0171 2026-11-25)";
+pub const RUSTC_VERSION: &str = "rustc 1.101.0 (4fe83d837 2026-12-22)";
 pub const MAX_ARTIFACT: usize = 1024 * 1024;
 pub const GENERATED_BANNER: &str = "// GENERATED from browser-page-rust by locked wasm-bindgen and Binaryen133.\n// Regenerate with browser-page-build; authored browser behavior lives in Rust.\n";
 pub const FACTORY_PREFIX: &str = "(function numera_browser_page()";

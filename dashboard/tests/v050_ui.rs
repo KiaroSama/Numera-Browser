@@ -63,35 +63,39 @@ fn gologin_saturn_tokens_meet_wcag_aa_contrast() {
         "--tx-1: #f1f2f6",
         "--tx-2: #b4b7c9",
         "--tx-3: #9499b3",
-        "--violet: #00c49a",
-        "--violetDeep: #008065",
-        "--mint: #00c49a",
+        "--violet: #a599ff",
+        "--violetDeep: #6d5ce8",
+        "--mint: #2fd69b",
         "--amber: #f5b942",
         "--red: #ff7070",
         "--gl-titlebar: #191a23",
         "--gl-drawer: #2c2d3d",
-        "--gl-cta: #008065",
+        "--gl-cta: #6d5ce8",
         "--bg-rail: #fafafa",
         "--bg-0: #ffffff",
         "--bg-1: #ffffff",
         "--tx-1: #181a24",
         "--tx-2: #4b5063",
         "--tx-3: #5c6278",
-        "--violet: #007a60",
-        "--mint: #007a60",
+        "--violet: #5b46e5",
+        "--mint: #0b7863",
         "--amber: #7a5200",
         "--red: #c62828",
         "--gl-titlebar: #f9f9fa",
         "--gl-drawer: #f6f6f6",
-        "--gl-cta: #007a60",
+        "--gl-cta: #5b46e5",
     ] {
         assert!(app_css.contains(token), "Missing token: {token}");
     }
+    assert!(app_css.contains("html[data-theme-sweep=\"ltr\"]::view-transition-new(root)"));
+    assert!(app_css.contains("html[data-theme-sweep=\"rtl\"]::view-transition-new(root)"));
+    assert!(!app_css.contains("max-width: 1500px"));
     assert!(v050_css.contains("@media (prefers-reduced-motion: reduce)"));
     assert!(v050_css.contains("tabular-nums"));
-    assert!(splash.contains("#1e1f2b") && splash.contains("#191a23"));
+    assert!(v050_css.contains(".gl-side-add"));
+    assert!(splash.contains("#1e1f2b") && splash.contains("#191a23") && splash.contains("#6d5ce8"));
 
-    // Verify >= 4.5:1 WCAG 2.2 AA contrast on dark and light GoLogin Saturn panels
+    // Verify >= 4.5:1 WCAG 2.2 AA contrast on dark and light GoLogin Saturn purple panels
     for (fg, bg) in [
         ("#f1f2f6", "#1e1f2b"),
         ("#f1f2f6", "#232433"),
@@ -101,23 +105,60 @@ fn gologin_saturn_tokens_meet_wcag_aa_contrast() {
         ("#b4b7c9", "#2c2d3d"),
         ("#9499b3", "#1e1f2b"),
         ("#9499b3", "#232433"),
-        ("#00c49a", "#1e1f2b"),
-        ("#00c49a", "#232433"),
+        ("#a599ff", "#1e1f2b"),
+        ("#a599ff", "#232433"),
+        ("#a599ff", "#2c2d3d"),
+        ("#2fd69b", "#232433"),
         ("#f5b942", "#232433"),
         ("#ff7070", "#232433"),
-        ("#ffffff", "#008065"),
+        ("#ffffff", "#6d5ce8"),
         ("#181a24", "#ffffff"),
         ("#4b5063", "#ffffff"),
         ("#5c6278", "#ffffff"),
-        ("#007a60", "#ffffff"),
-        ("#007a60", "#f6f6f6"),
+        ("#5b46e5", "#ffffff"),
+        ("#5b46e5", "#f6f6f6"),
+        ("#0b7863", "#ffffff"),
         ("#7a5200", "#ffffff"),
         ("#c62828", "#ffffff"),
-        ("#ffffff", "#007a60"),
+        ("#ffffff", "#5b46e5"),
     ] {
         let ratio = contrast(fg, bg);
         assert!(ratio >= 4.5, "Low contrast {ratio:.2}:1 for {fg} on {bg}");
     }
+}
+
+#[test]
+fn titlebar_has_no_logo_and_add_profile_lives_in_sidebar() {
+    let a = App {
+        view: "profiles".into(),
+        ..App::default()
+    };
+    let html = render::app(&a);
+    assert!(!html.contains("gl-tb-logo"));
+    assert!(html.contains(r#"class="gl-split-btn gl-side-add""#));
+    assert!(html.contains(r#"<span class="gl-add-label">Add profile</span>"#));
+}
+
+#[test]
+fn scrapling_metadata_renders_human_readable_values() {
+    let a = App {
+        view: "engines".into(),
+        mode: "live".into(),
+        scrapling: Ok(json!({
+            "health": "missing",
+            "available": false,
+            "capabilities": {
+                "cdp_attach_engines": ["playwright", "patchright", "cloak"],
+                "cdp_attach_runtime_ready": false
+            }
+        })),
+        ..App::default()
+    };
+    let html = render::view(&a);
+    assert!(html.contains("Missing (not installed)"));
+    assert!(html.contains("Playwright, Patchright, Cloak"));
+    assert!(html.contains("Not ready"));
+    assert!(!html.contains(r#"["playwright","patchright","cloak"]"#));
 }
 
 #[test]
@@ -317,4 +358,51 @@ fn help_donate_preserves_all_eight_wallets() {
     assert!(html.contains("Support &amp; Donate"));
     assert!(html.contains("bc1qmth5m03pu5hujw5xw5jmywam3jj3sqwqupesdt"));
     assert!(html.contains("7B2wkczUjmkDhETwQuknBL8sUsbuV7nErxc317TmQuwR"));
+}
+
+#[test]
+fn editor_renders_single_summary_aside_without_nesting() {
+    let a = App::default();
+    let p = new_profile("", "playwright");
+    let ed = numera_dashboard::model::Editor::new(p);
+    let html = render::editor_view(&a, &ed);
+    assert_eq!(html.matches(r#"<aside class="ps-summary"#).count(), 1);
+    assert_eq!(html.matches("</aside>").count(), 1);
+    assert!(html.contains(r#"aria-label="Profile summary""#));
+    assert!(html.contains("Fingerprint coherence"));
+}
+
+#[test]
+fn fast_path_filtered_and_summary_benchmark() {
+    let mut profiles = Vec::with_capacity(500);
+    for i in 0..500 {
+        let mut p = new_profile(if i % 2 == 0 { "Ads" } else { "Shop" }, "playwright");
+        p["id"] = json!(format!("p-{i:04}"));
+        p["name"] = json!(format!("Profile {i}"));
+        p["tags"] = json!(["team-a", "priority", "region-us"]);
+        profiles.push(p);
+    }
+    let a = App {
+        folder: "All profiles".into(),
+        profiles,
+        ..App::default()
+    };
+    let start = std::time::Instant::now();
+    for _ in 0..200 {
+        assert_eq!(a.filtered().len(), 500);
+    }
+    let filter_us = start.elapsed().as_micros();
+    let start_sum = std::time::Instant::now();
+    for _ in 0..200 {
+        let s = render::summary(&a.profiles[0]);
+        assert!(!s.is_empty());
+    }
+    let sum_us = start_sum.elapsed().as_micros();
+    eprintln!(
+        "BENCH v0.80.0: filtered(500x200)={filter_us}us ({:.1}us/call), summary(200)={sum_us}us ({:.1}us/call)",
+        filter_us as f64 / 200.0,
+        sum_us as f64 / 200.0
+    );
+    assert!(filter_us < 2_000_000);
+    assert!(sum_us < 2_000_000);
 }

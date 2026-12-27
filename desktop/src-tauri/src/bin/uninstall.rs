@@ -1,4 +1,4 @@
-//! Pure-Rust uninstaller helper for Numera Browser (packaged as `Uninstall Numera Browser.exe`).
+//! Pure-Rust uninstaller helper for Numera Browser (packaged as `Uninstall.exe`).
 //! Icon (`icons/icon.ico`) is embedded into all package targets by `build.rs` via `tauri-build`.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -371,9 +371,7 @@ fn main() {
         return;
     }
     if opts.help {
-        println!(
-            "Usage: Uninstall Numera Browser.exe [--dry-run] [--silent] [--remove-data] [--build-info]"
-        );
+        println!("Usage: Uninstall.exe [--dry-run] [--silent] [--remove-data] [--build-info]");
         return;
     }
 

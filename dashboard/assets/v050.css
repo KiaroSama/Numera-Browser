@@ -187,7 +187,7 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: var(--surface-raised);
-  font: 600 11.5px/1.2 "Inter", "Segoe UI", system-ui, sans-serif;
+  font: 500 11.5px/1.2 "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   white-space: nowrap;
@@ -563,47 +563,60 @@ body,
   }
 }
 
-/* === GoLogin Saturn Shell, Frameless Titlebar, In-Page Builder & Quick Drawer (v0.70.0) === */
+/* === GoLogin Saturn 1:1 Layout with Numera Purple Brand Accent (v0.80.0) === */
 .gl-titlebar {
-  position: sticky;
-  top: 0;
-  z-index: 60;
+  flex: 0 0 32px;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
+  width: 100%;
   height: 32px;
+  margin: 0;
+  padding: 0;
   background: var(--gl-titlebar);
   border-bottom: 1px solid var(--bd-1);
-  color: var(--tx-2);
+  color: var(--tx-3);
   font-size: 12px;
+  font-weight: 400;
   user-select: none;
   -webkit-user-select: none;
 }
-.gl-tb-left, .gl-tb-right { display: flex; align-items: center; height: 100%; }
-.gl-tb-left { gap: 6px; padding-left: 4px; }
-.gl-tb-logo { border-radius: 4px; display: block; }
+.gl-tb-left, .gl-tb-right { display: flex; align-items: center; height: 32px; margin: 0; padding: 0; gap: 0; }
+.gl-tb-left { padding-left: 4px; }
 .gl-tb-center {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  height: 100%; font-weight: 500; color: var(--tx-2); cursor: default; overflow: hidden; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  height: 32px; font-weight: 400; color: var(--tx-3); cursor: default; overflow: hidden; white-space: nowrap;
 }
-.gl-tb-sep { color: var(--tx-3); }
-.gl-tb-page { color: var(--tx-1); font-weight: 600; text-overflow: ellipsis; overflow: hidden; }
+.gl-tb-sep { color: var(--tx-3); opacity: 0.7; }
+.gl-tb-page { color: var(--tx-2); font-weight: 400; text-overflow: ellipsis; overflow: hidden; }
 .gl-tb-btn, .gl-tb-win, .gl-tb-cmd {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 100%; border: 0; background: transparent; color: var(--tx-2);
+  height: 32px; margin: 0; border: 0; border-radius: 0; background: transparent; color: var(--tx-2);
   cursor: pointer; font: inherit; padding: 0 8px;
 }
-.gl-tb-btn { width: 34px; padding: 0; }
-.gl-tb-win { width: 44px; padding: 0; }
+.gl-tb-btn { width: 32px; padding: 0; }
+.gl-tb-win { width: 46px; padding: 0; }
 .gl-tb-btn:hover, .gl-tb-win:hover, .gl-tb-cmd:hover { background: var(--bg-2); color: var(--tx-1); }
 .gl-tb-win.close:hover { background: #dc2626; color: #ffffff; }
 .gl-tb-btn:focus-visible, .gl-tb-win:focus-visible, .gl-tb-cmd:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-.ps-shell { height: calc(100vh - 32px); min-height: 0; display: flex; }
-.ps-side { width: 220px; min-width: 220px; height: 100%; display: flex; flex-direction: column; background: var(--bg-rail); border-right: 1px solid var(--bd-1); transition: width 140ms var(--ease); }
-.ps-shell.gl-collapsed .ps-side { width: 56px; min-width: 56px; padding-left: 6px; padding-right: 6px; align-items: center; }
-.ps-shell.gl-collapsed .gl-nav-label, .ps-shell.gl-collapsed .ps-brand-text, .ps-shell.gl-collapsed .ps-folders, .ps-shell.gl-collapsed .ps-count { display: none; }
-.ps-shell.gl-collapsed .ps-brand { justify-content: center; padding: 10px 0; }
+.ps-shell { flex: 1 1 auto; height: calc(100vh - 32px); min-height: 0; display: flex; overflow: hidden; }
+.ps-side { width: 220px; min-width: 220px; height: 100%; padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 4px; background: var(--bg-rail); border-right: 1px solid var(--bd-1); transition: width 140ms var(--ease); }
+.ps-brand { display: flex; align-items: center; gap: 8px; padding: 4px 6px 8px; }
+.ps-logo { width: 24px; height: 24px; border-radius: 5px; flex-shrink: 0; }
+.ps-brand-name { font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--tx-1); }
+.ps-brand-sub { display: none; }
+.gl-side-add { position: relative; display: flex; width: 100%; margin: 2px 0 8px; }
+.gl-side-add .gl-add-btn { flex: 1 1 auto; justify-content: flex-start; height: 36px; padding: 0 12px; border-top-right-radius: 0; border-bottom-right-radius: 0; font-size: 13px; font-weight: 500; gap: 7px; }
+.gl-side-add .gl-add-caret { flex: 0 0 32px; height: 36px; padding: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(255,255,255,0.22); }
+.gl-side-add .gl-split-menu { left: 0; right: 0; top: calc(100% + 4px); }
+.ps-shell.gl-collapsed .ps-side { width: 56px; min-width: 56px; padding: 10px 6px 12px; align-items: center; }
+.ps-shell.gl-collapsed .gl-nav-label, .ps-shell.gl-collapsed .ps-brand-text, .ps-shell.gl-collapsed .ps-folders, .ps-shell.gl-collapsed .ps-count, .ps-shell.gl-collapsed .gl-add-label, .ps-shell.gl-collapsed .gl-add-caret { display: none; }
+.ps-shell.gl-collapsed .ps-brand { justify-content: center; padding: 4px 0 8px; }
+.ps-shell.gl-collapsed .gl-side-add { width: 36px; justify-content: center; }
+.ps-shell.gl-collapsed .gl-side-add .gl-add-btn { flex: 0 0 36px; width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 6px; }
+.ps-shell.gl-collapsed .gl-side-add .gl-split-menu { left: 0; right: auto; min-width: 210px; }
 .ps-shell.gl-collapsed .ps-navitem, .ps-shell.gl-collapsed .ps-navlink { justify-content: center; padding: 8px; width: 40px; }
+.ps-navitem { font-size: 13px; font-weight: 400; padding: 7px 10px; min-height: 34px; }
 .ps-navlink {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px;
   padding: 6px 10px; border: 0; border-radius: 6px; background: transparent;
@@ -613,7 +626,8 @@ body,
 .ps-navlink:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .gl-side-util { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--bd-1); display: flex; flex-direction: column; gap: 2px; width: 100%; }
 .ps-main { flex: 1; min-width: 0; height: 100%; overflow-y: auto; background: var(--bg-0); }
-.ps-navitem.active { background: var(--violetDim); color: var(--gl-cta); }
+.ps-navitem.active { background: var(--bg-2); color: var(--tx-1); font-weight: 500; }
+.ps-navitem.active svg { color: var(--violet); }
 .ps-navitem:hover { background: var(--bg-2); color: var(--tx-1); }
 .ps-btn.primary { background: var(--gl-cta); border-color: var(--gl-cta); color: #ffffff; }
 .ps-btn.primary:hover:not(:disabled) { background: var(--gl-cta-hover); border-color: var(--gl-cta-hover); }
@@ -622,12 +636,12 @@ body,
 .gl-profiles-title { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .gl-head-actions { display: flex; align-items: center; gap: 8px; }
 .gl-split-btn { position: relative; display: inline-flex; }
-.gl-add-btn { border-top-right-radius: 0; border-bottom-right-radius: 0; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 34px; font-weight: 600; }
+.gl-add-btn { border-top-right-radius: 0; border-bottom-right-radius: 0; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; height: 34px; font-weight: 500; }
 .gl-add-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(255,255,255,.22); padding: 0 8px; height: 34px; }
 .gl-split-menu {
   position: absolute; top: calc(100% + 4px); right: 0; z-index: 40; min-width: 196px;
   background: var(--gl-drawer); border: 1px solid var(--bd-2); border-radius: 6px;
-  padding: 4px; display: grid; gap: 2px; box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  padding: 4px; display: grid; gap: 2px; box-shadow: 0 8px 24px rgba(0,0,0,.32);
 }
 .gl-split-menu button { text-align: left; background: transparent; border: 0; border-radius: 4px; color: var(--tx-1); padding: 8px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .gl-split-menu button:hover { background: var(--bg-3); }
@@ -635,15 +649,16 @@ body,
   display: inline-flex; align-items: center; gap: 3px; margin-top: 2px; padding: 0;
   border: 0; background: transparent; color: var(--tx-3); font: inherit; font-size: 11.5px; cursor: pointer;
 }
-.gl-inline-settings:hover { color: var(--gl-cta); }
-.gl-run-btn {
-  display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 12px;
-  border-radius: 4px; border: 1px solid var(--gl-cta); background: var(--violetDim);
-  color: var(--gl-cta); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums;
+.gl-inline-settings:hover { color: var(--violet); }
+.ps-actions .gl-run-btn, .gl-run-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  width: auto; min-width: 68px; height: 28px; padding: 0 12px;
+  border-radius: 4px; border: 1px solid var(--violet); background: var(--violetDim);
+  color: var(--violet); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; font-variant-numeric: tabular-nums;
 }
-.gl-run-btn:hover:not(:disabled) { background: var(--gl-cta); color: #ffffff; }
-.gl-run-btn.stop { border-color: var(--red); background: var(--redDim); color: var(--red); }
-.gl-run-btn.stop:hover:not(:disabled) { background: var(--red); color: #ffffff; }
+.ps-actions .gl-run-btn:hover:not(:disabled), .gl-run-btn:hover:not(:disabled) { background: var(--gl-cta); border-color: var(--gl-cta); color: #ffffff; transform: none; }
+.ps-actions .gl-run-btn.stop, .gl-run-btn.stop { border-color: var(--red); background: var(--redDim); color: var(--red); }
+.ps-actions .gl-run-btn.stop:hover:not(:disabled), .gl-run-btn.stop:hover:not(:disabled) { background: var(--red); border-color: var(--red); color: #ffffff; }
 .gl-drawer-scrim { position: fixed; inset: 32px 0 0 0; z-index: 45; background: rgba(15,16,24,.38); }
 .gl-quick-drawer {
   position: fixed; top: 32px; right: 0; bottom: 0; z-index: 46; width: min(370px, 100vw);
@@ -652,44 +667,61 @@ body,
 }
 .gl-drawer-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--bd-1); }
 .gl-drawer-title-wrap { flex: 1; min-width: 0; }
-.gl-drawer-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--tx-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-drawer-title { margin: 0; font-size: 15px; font-weight: 500; color: var(--tx-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gl-drawer-sub { font-size: 12px; color: var(--tx-3); }
 .gl-drawer-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
 .gl-drawer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .gl-drawer-card { background: var(--bg-1); border: 1px solid var(--bd-1); border-radius: 6px; padding: 12px; }
-.gl-drawer-card-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 600; color: var(--tx-2); }
+.gl-drawer-card-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 500; color: var(--tx-2); }
 .gl-drawer-note { margin: 0; font-size: 12.5px; color: var(--tx-2); white-space: pre-wrap; }
 .gl-drawer-foot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid var(--bd-1); }
-.gl-editor-page { display: flex; flex-direction: column; min-height: 100%; background: var(--bg-0); }
-.gl-editor-head { padding: 16px 24px 12px; border-bottom: 1px solid var(--bd-1); display: grid; gap: 12px; }
+/* Full-bleed 1:1 GoLogin New / Edit Browser Profile workspace */
+.gl-editor-page { display: grid; grid-template-columns: minmax(0, 1fr) 328px; width: 100%; max-width: none; height: 100%; min-height: 0; background: var(--bg-0); overflow: hidden; }
+.gl-editor-left { display: flex; flex-direction: column; min-width: 0; height: 100%; overflow: hidden; }
+.gl-editor-head { padding: 24px 40px 0; display: grid; gap: 14px; }
 .gl-editor-title-row { display: flex; align-items: center; gap: 12px; }
-.gl-editor-h1 { margin: 0; font-size: 20px; font-weight: 600; color: var(--tx-1); }
-.gl-editor-identity { display: grid; grid-template-columns: minmax(220px, 1.4fr) minmax(180px, 1fr); gap: 12px; max-width: 680px; }
-.gl-editor-tabs { display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--bd-1); overflow-x: auto; }
-.gl-editor-tabs .ps-tab { padding: 10px 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--tx-2); font-size: 13px; font-weight: 500; white-space: nowrap; }
-.gl-editor-tabs .ps-tab.active { color: var(--gl-cta); border-bottom-color: var(--gl-cta); background: transparent; }
-.gl-editor-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 0; flex: 1; min-height: 0; }
-.gl-editor-body { padding: 18px 24px 28px; overflow-y: auto; max-width: 820px; }
-.gl-profile-summary { background: var(--gl-drawer); border-left: 1px solid var(--bd-1); padding: 16px; overflow-y: auto; }
+.gl-editor-h1 { margin: 0; font-size: 20px; font-weight: 500; color: var(--tx-1); letter-spacing: -0.01em; }
+.gl-editor-identity { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.gl-editor-identity .ps-field { margin: 0; width: 240px; }
+.gl-editor-identity .ps-flabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gl-editor-identity .ps-in { height: 36px; border-radius: 6px; border: 1px solid var(--bd-2); background: var(--bg-1); font-size: 13px; }
+.gl-editor-tabs { display: flex; gap: 22px; padding: 12px 40px 0; border-bottom: 1px solid var(--bd-1); overflow-x: auto; }
+.gl-editor-tabs .ps-tab { padding: 10px 0 11px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--tx-2); font-size: 13px; font-weight: 400; white-space: nowrap; }
+.gl-editor-tabs .ps-tab:hover { color: var(--tx-1); }
+.gl-editor-tabs .ps-tab.active { color: var(--tx-1); font-weight: 500; border-bottom-color: var(--violet); background: transparent; }
+.gl-editor-page .ps-editor-body { flex: 1 1 auto; overflow-y: auto; padding: 24px 40px 32px; max-width: 640px; }
+.gl-editor-page .ps-summary { width: 328px; height: 100%; background: var(--gl-drawer); border-left: 1px solid var(--bd-1); padding: 24px 20px; overflow-y: auto; }
+.gl-editor-page .ps-coh { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--bd-1); }
+.gl-editor-foot { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 14px 40px; background: var(--bg-0); border-top: 1px solid var(--bd-1); }
+.gl-proxy-mode-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.gl-proxy-pills { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 6px; border: 1px solid var(--bd-1); background: var(--bg-1); }
+.gl-proxy-pills .ps-btn, .gl-proxy-pills button { height: 30px; padding: 0 14px; border: 0; border-radius: 4px; background: transparent; color: var(--tx-2); font-size: 13px; font-weight: 400; cursor: pointer; }
+.gl-proxy-pills button.on { background: var(--bg-3); color: var(--tx-1); font-weight: 500; }
+.gl-proxy-paste { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--bd-2); background: var(--bg-1); color: var(--tx-2); cursor: pointer; }
+.gl-proxy-paste:hover { border-color: var(--violet); color: var(--tx-1); }
+.ps-parity dl { display: grid; grid-template-columns: minmax(170px, 220px) minmax(0, 1fr); gap: 8px 16px; margin: 12px 0; }
+.ps-parity dt { color: var(--tx-3); font-size: 12.5px; }
+.ps-parity dd { margin: 0; color: var(--tx-1); font-size: 13px; overflow-wrap: anywhere; }
 .gl-sum-dl { margin: 10px 0 0; display: grid; gap: 6px; }
 .gl-sum-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; padding-bottom: 5px; border-bottom: 1px solid var(--bd-1); }
 .gl-sum-row dt { color: var(--tx-3); flex-shrink: 0; }
 .gl-sum-row dd { margin: 0; color: var(--tx-1); text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.gl-score { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gl-cta); }
+.gl-score { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--violet); }
 .gl-score.warn { color: var(--amber); }
 .gl-score.bad { color: var(--red); }
-.gl-sum-ok { margin-top: 12px; font-size: 12px; color: var(--gl-cta); }
+.gl-sum-ok { margin-top: 12px; font-size: 12px; color: var(--mint); }
 .gl-sum-warn, .gl-warn-card { margin-top: 12px; font-size: 12px; color: var(--amber); }
 .gl-issue-list { margin: 6px 0 0; padding-left: 18px; color: var(--tx-2); display: grid; gap: 4px; }
 .gl-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 13px; color: var(--tx-1); }
 .gl-inline-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-.gl-editor-foot { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 12px 24px; background: var(--bg-1); border-top: 1px solid var(--bd-1); }
-.ps-seg button.on { background: var(--violetDim); border-color: var(--gl-cta); color: var(--gl-cta); }
+.ps-seg button.on { background: var(--violetDim); border-color: var(--violet); color: var(--violet); }
 .ps-ipsw.on { background: var(--gl-cta); border-color: var(--gl-cta); color: #ffffff; }
 @media (max-width: 960px) {
-  .gl-editor-grid { grid-template-columns: 1fr; }
-  .gl-profile-summary { border-left: 0; border-top: 1px solid var(--bd-1); }
-  .gl-editor-identity { grid-template-columns: 1fr; }
+  .gl-editor-page { grid-template-columns: 1fr; overflow-y: auto; }
+  .gl-editor-left { height: auto; overflow: visible; }
+  .gl-editor-page .ps-summary { width: 100%; height: auto; border-left: 0; border-top: 1px solid var(--bd-1); }
+  .gl-editor-head, .gl-editor-tabs, .gl-editor-page .ps-editor-body, .gl-editor-foot { padding-left: 20px; padding-right: 20px; }
+  .gl-editor-identity .ps-field { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ps-side, .ps-btn, .gl-run-btn { transition: none; }

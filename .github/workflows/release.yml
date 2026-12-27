@@ -69,7 +69,7 @@ jobs:
           path: ${{ runner.temp }}/release-input
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
       - name: Check exact checkout, tag and native host; unpack signing inputs
         shell: bash
         env:
@@ -125,7 +125,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          $dest = 'release-input/Numera Browser/Uninstall Numera Browser.exe'
+          $dest = 'release-input/Numera Browser/Uninstall.exe'
           if (!(Test-Path -LiteralPath $dest -PathType Leaf)) {
             $uninstTarget = Join-Path $env:RUNNER_TEMP 'numera-uninstaller-build'
             cargo build --manifest-path desktop/src-tauri/Cargo.toml --locked --release --bin numera-uninstaller --target $env:TARGET_TRIPLE --target-dir $uninstTarget
@@ -160,7 +160,7 @@ jobs:
           $config = Join-Path $env:RUNNER_TEMP 'signed-tauri.json'
           $resources = @{
             "$stage/engine" = 'engine/'
-            "$stage/Uninstall Numera Browser.exe" = 'Uninstall Numera Browser.exe'
+            "$stage/Uninstall.exe" = 'Uninstall.exe'
           }
           @{bundle = @{targets = @('msi'); resources = $resources}} |
             ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $config -Encoding utf8NoBOM
@@ -270,7 +270,7 @@ jobs:
           test "$(find . -maxdepth 1 -type f | wc -l)" -eq 36
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
       - name: Build update metadata tooling without signing credentials
         run: cargo build --manifest-path tools/xtask/Cargo.toml --locked
       - name: Verify installed manifests and sign the versioned update feed

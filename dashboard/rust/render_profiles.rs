@@ -5,7 +5,7 @@ pub fn profiles(a: &App) -> String {
     let is_trash = a.profile_tab == "trash";
     let _ = write!(
         o,
-        r#"<div class="ps-profiles-head gl-profiles-head"><div class="gl-profiles-title"><h1 class="ps-view-title">{}</h1><nav class="ps-view-tabs" aria-label="Profile lists"><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="active">Active <span class="ps-view-tab-count">{}</span></button><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="trash">Trash <span class="ps-view-tab-count">{}</span></button></nav></div><div class="gl-head-actions"><button type="button" class="ps-btn ghost sm" data-action="import-profiles">{} Import</button><button type="button" class="ps-btn ghost sm" data-action="bulk">{} Bulk create</button><div class="gl-split-btn"><button type="button" class="ps-btn primary gl-add-btn" data-action="new">{} Add profile</button><button type="button" class="ps-btn primary gl-add-caret" data-action="add-menu" aria-label="More create options" aria-expanded="{}">{}</button>{}</div></div></div>"#,
+        r#"<div class="ps-profiles-head gl-profiles-head"><div class="gl-profiles-title"><h1 class="ps-view-title">{}</h1><nav class="ps-view-tabs" aria-label="Profile lists"><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="active">Active <span class="ps-view-tab-count">{}</span></button><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="trash">Trash <span class="ps-view-tab-count">{}</span></button></nav></div><div class="gl-head-actions"><button type="button" class="ps-btn ghost sm" data-action="import-profiles">{} Import</button><button type="button" class="ps-btn ghost sm" data-action="bulk">{} Bulk create</button></div></div>"#,
         escape(&a.folder),
         if is_trash { "false" } else { "page" },
         if is_trash { "" } else { " active" },
@@ -15,14 +15,6 @@ pub fn profiles(a: &App) -> String {
         a.trash.len(),
         icon_at("download", 13),
         icon_at("boxes", 13),
-        icon_at("plus", 14),
-        a.add_menu_open,
-        icon_at("chevron-down", 13),
-        if a.add_menu_open {
-            r#"<div class="gl-split-menu" role="menu"><button type="button" role="menuitem" data-action="new">New browser profile</button><button type="button" role="menuitem" data-action="bulk">Bulk create profiles</button><button type="button" role="menuitem" data-action="import-profiles">Import profiles</button></div>"#
-        } else {
-            ""
-        }
     );
     if is_trash {
         o.push_str(&trash::trash_view(a));
@@ -397,41 +389,37 @@ pub fn summary(p: &Value) -> String {
     let issues = coherence(p);
     let score = 100usize.saturating_sub(issues.len() * 22);
     let built = owns_identity(s(p, "engine"));
-    let mut o = format!(
-        r#"<aside class="ps-summary gl-profile-summary"><div class="ps-summary-h"><span>Profile summary</span><span>{score}%</span></div>"#
+    let mut o = String::with_capacity(3072);
+    let _ = write!(
+        o,
+        r#"<aside class="ps-summary gl-profile-summary" aria-label="Profile summary"><div class="ps-summary-h"><span>Profile summary</span><span>{score}%</span></div>"#
     );
     if built {
         o.push_str(r#"<div class="ps-summary-note">Camoufox builds its own Firefox fingerprint from a persisted seed, OS, language and proxy. Marked values are stored Manager settings that are not applied by Camoufox. The capability report explains each field's support.</div>"#);
     }
     o.push_str(r#"<dl class="ps-summary-list">"#);
-    let rows = vec![
+    let proxy_text = if p["proxy"].is_object() {
+        format!(
+            "{} {}:{}",
+            s(&p["proxy"], "type"),
+            s(&p["proxy"], "host"),
+            text(&p["proxy"]["port"])
+        )
+    } else {
+        "Direct".into()
+    };
+    let browser_text = if built {
+        "Firefox".into()
+    } else {
+        format!("Chrome {}", s(p, "browserVersion"))
+    };
+    let rows = [
         ("Profile name", text(&p["name"]), false),
         ("Folder", text(&p["folder"]), false),
         ("Engine", engine_label(s(p, "engine")).into(), false),
-        (
-            "Proxy",
-            if p["proxy"].is_object() {
-                format!(
-                    "{} {}:{}",
-                    s(&p["proxy"], "type"),
-                    s(&p["proxy"], "host"),
-                    text(&p["proxy"]["port"])
-                )
-            } else {
-                "Direct".into()
-            },
-            false,
-        ),
+        ("Proxy", proxy_text, false),
         ("OS", text(&p["os"]), false),
-        (
-            "Browser",
-            if built {
-                "Firefox".into()
-            } else {
-                format!("Chrome {}", s(p, "browserVersion"))
-            },
-            false,
-        ),
+        ("Browser", browser_text, false),
         ("User-Agent", text(&p["userAgent"]), true),
         ("Resolution", text(&p["screen"]), true),
         ("Languages", text(&p["locale"]), false),
@@ -553,6 +541,18 @@ pub fn summary(p: &Value) -> String {
             escape(&issues.join(" · "))
         );
     }
+    let (coherence_class, coherence_msg) = if issues.is_empty() {
+        (
+            "ps-coh-ok",
+            "All signals agree — this identity reads like one real device.".into(),
+        )
+    } else {
+        ("ps-coh-iss", escape(&issues.join(" · ")))
+    };
+    let _ = write!(
+        o,
+        r#"<div class="ps-coh"><div class="ps-coh-top"><span class="ps-coh-h">Fingerprint coherence</span><span class="ps-coh-score">{score}%</span></div><div class="{coherence_class}">{coherence_msg}</div></div>"#
+    );
     o.push_str("</aside>");
     o
 }

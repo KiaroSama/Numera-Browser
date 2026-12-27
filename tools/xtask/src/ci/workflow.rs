@@ -322,7 +322,7 @@ pub fn browser_page_compiler(native: &Value, advisory: &Value) -> Result<()> {
         true,
     )?;
     let configuration = &steps[toolchain]["with"];
-    if configuration["toolchain"] != "1.100.1"
+    if configuration["toolchain"] != "1.101.0"
         || configuration["targets"] != "wasm32-unknown-unknown"
         || configuration["components"] != "rustfmt, clippy"
     {

@@ -38,14 +38,14 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
       - name: Verify and compile the isolated Rust security bootstrap
         shell: bash
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE"
           sha256sum --check --strict <<'SHA256'
-          32c244c2e16a56b7a6cbddccb56d8ed873c1aeb8b49c095efe4f8829b7ae1713  tools/security-scan/Cargo.toml
+          061e7a5f7b8c225822093517075e534a270e34f2bc24e2392099fc063b9af6d6  tools/security-scan/Cargo.toml
           7f72063bbd62438c42db76f19b227d382bd07969077e2f527f002007572849e4  tools/security-scan/Cargo.lock
           240bb7d693a05215f2f19bce6693d55d06ac4aaf9526d96d7494959cdb60aa84  tools/security-scan/src/main.rs
           edce532712685b304b88fbf6ea5172765dda2ff042826702b24a4a14340a57cd  tools/security-scan/src/contract.rs
@@ -56,7 +56,7 @@ jobs:
           cp tools/security-scan/src/main.rs tools/security-scan/src/contract.rs "$bootstrap_dir/src/"
           # No repository Cargo configuration, build script or application crate runs here.
           cd "$bootstrap_dir"
-          CARGO_HOME="$RUNNER_TEMP/numera-security-cargo" cargo +1.100.1 build --locked --release --quiet
+          CARGO_HOME="$RUNNER_TEMP/numera-security-cargo" cargo +1.101.0 build --locked --release --quiet
           install -m 700 target/release/numera-security-scan "$RUNNER_TEMP/numera-security-scan"
       - name: Scan history using verified scanner, rules and actual Git completion
         shell: bash

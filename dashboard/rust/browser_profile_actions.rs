@@ -1,5 +1,45 @@
 use super::*;
 
+fn parse_single_proxy_input(raw: &str) -> Option<Value> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let (scheme, rest) = if let Some((s, r)) = trimmed.split_once("://") {
+        let upper = match s.to_ascii_lowercase().as_str() {
+            "socks5" | "socks5h" => "SOCKS5",
+            "https" => "HTTPS",
+            _ => "HTTP",
+        };
+        (upper, r)
+    } else {
+        ("HTTP", trimmed)
+    };
+    let (host, port, user, pass) = if let Some((auth, addr)) = rest.rsplit_once('@') {
+        let (h, p) = addr.rsplit_once(':')?;
+        let (u, pw) = auth.split_once(':').unwrap_or((auth, ""));
+        (h.trim(), p.trim(), u.trim(), pw.trim())
+    } else {
+        let parts: Vec<&str> = rest.split(':').collect();
+        match parts.as_slice() {
+            [h, p] => (h.trim(), p.trim(), "", ""),
+            [h, p, u, pw] => (h.trim(), p.trim(), u.trim(), pw.trim()),
+            _ => return None,
+        }
+    };
+    if host.is_empty() || port.parse::<u16>().is_err() {
+        return None;
+    }
+    Some(json!({
+        "type": scheme,
+        "host": host,
+        "port": port,
+        "user": user,
+        "pass": pass,
+        "country": "US"
+    }))
+}
+
 pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiError> {
     match act {
         "nav" => {
@@ -140,11 +180,16 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             if let Ok(Some(storage)) = window().local_storage() {
                 let _ = storage.set_item("ps-theme", next);
             }
-            theme_sweep::play(&window(), &document(), from_dark, move || {
-                change(|app| app.theme = next.into());
-                sync_native_theme();
-                draw();
-            });
+            theme_sweep::play(
+                &window(),
+                &document(),
+                from_dark,
+                move || {
+                    change(|app| app.theme = next.into());
+                    draw();
+                },
+                sync_native_theme,
+            );
         }
         "toggle-sidebar" => change(|a| {
             a.sidebar_collapsed = !a.sidebar_collapsed;
@@ -166,6 +211,36 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
         }
         "window-close" => {
             let _ = post_bridge_json("/window", json!({"action": "close"})).await;
+        }
+        "quick-new" => {
+            change(|a| a.add_menu_open = false);
+            let mut p = new_profile(&a.folder, a.default_engine());
+            let id = local_id();
+            let short = &id[..id.len().min(6)];
+            p["id"] = json!(id);
+            p["name"] = json!(format!("Profile {short}"));
+            open_editor(p).await;
+        }
+        "paste-proxy" => {
+            let clip = window().navigator().clipboard();
+            if let Ok(text_js) = JsFuture::from(clip.read_text()).await
+                && let Some(raw) = text_js.as_string()
+                && let Some(parsed) = parse_single_proxy_input(&raw)
+            {
+                change(|a| {
+                    if let Some(ed) = a.editor.as_mut()
+                        && ed.editable()
+                    {
+                        ed.draft["proxy"] = parsed;
+                        ed.draft["_passwordSet"] = json!(true);
+                        a.say("Proxy pasted into this profile.", false);
+                    }
+                });
+            } else {
+                change(|a| {
+                    a.say("Copy a proxy string first (host:port:user:pass or protocol://user:pass@host:port).", true)
+                });
+            }
         }
         "new" => {
             change(|a| a.add_menu_open = false);

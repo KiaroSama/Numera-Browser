@@ -1,8 +1,8 @@
 [package]
 name = "numera-xtask"
-version = "0.70.0"
+version = "0.80.0"
 edition = "2024"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 publish = false
 license-file = "../../LICENSE"
 

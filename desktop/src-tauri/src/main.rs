@@ -149,6 +149,9 @@ fn main() {
                             clipboard: Some(Arc::new(write_os_clipboard)),
                         },
                     )?;
+                    if let Some(window) = handle.get_webview_window("main") {
+                        sync_drag_resize_borders(&window);
+                    }
                     app.manage(DesktopUpdates(Mutex::new(Some(bridge))));
                     std::thread::spawn(move || match lifecycle::wait_healthy(&handle, port) {
                         Ok(()) => match updates::worker::recovery_ready(&root, port, &token) {
@@ -186,6 +189,9 @@ fn main() {
             if window.label() != "main" {
                 return;
             }
+            if let Some(main_window) = window.app_handle().get_webview_window("main") {
+                sync_drag_resize_borders(&main_window);
+            }
             if let Some(updates) = window.app_handle().try_state::<DesktopUpdates>() {
                 if let Ok(bridge) = updates.0.lock() {
                     if let Some(bridge) = bridge.as_ref() {
@@ -213,6 +219,15 @@ fn main() {
         .build(context)
         .expect("failed to build the Numera Browser window")
         .run(|handle, event| match event {
+            RunEvent::WindowEvent {
+                label,
+                event: WindowEvent::Resized(_),
+                ..
+            } if label == "main" => {
+                if let Some(window) = handle.get_webview_window("main") {
+                    sync_drag_resize_borders(&window);
+                }
+            }
             RunEvent::WindowEvent {
                 label,
                 event: WindowEvent::Destroyed,
@@ -329,26 +344,85 @@ fn apply_native_theme(window: &tauri::WebviewWindow, requested: &str) {
                         "DwmSetWindowAttribute dark mode={value} failed with HRESULT {hr:#x}"
                     );
                 }
-                // Force immediate non-client frame repaint so the titlebar updates without resizing.
-                let ok = unsafe {
-                    SetWindowPos(
-                        hwnd,
-                        std::ptr::null_mut(),
-                        0,
-                        0,
-                        0,
-                        0,
-                        SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
-                    )
-                };
-                if ok == 0 {
-                    eprintln!(
-                        "SetWindowPos(SWP_FRAMECHANGED) failed while applying theme {requested}"
-                    );
+                // Only refresh the non-client frame on decorated or floating windows.
+                // Calling SetWindowPos(SWP_FRAMECHANGED) on a maximized frameless window
+                // can interfere with ViewTransition sweeps and top-right close hit-testing.
+                let is_maximized = window.is_maximized().unwrap_or(false);
+                if !is_maximized && window.is_decorated().unwrap_or(false) {
+                    let ok = unsafe {
+                        SetWindowPos(
+                            hwnd,
+                            std::ptr::null_mut(),
+                            0,
+                            0,
+                            0,
+                            0,
+                            SWP_NOMOVE
+                                | SWP_NOSIZE
+                                | SWP_NOZORDER
+                                | SWP_NOACTIVATE
+                                | SWP_FRAMECHANGED,
+                        )
+                    };
+                    if ok == 0 {
+                        eprintln!(
+                            "SetWindowPos(SWP_FRAMECHANGED) failed while applying theme {requested}"
+                        );
+                    }
                 }
+                sync_drag_resize_borders(window);
             }
             Err(error) => eprintln!("Could not read window HWND for theme sync: {error}"),
         }
+    }
+}
+
+/// Hide Tauri's invisible `TAURI_DRAG_RESIZE_BORDERS` overlay while maximized so
+/// clicks at the extreme top-right corner `(right - 1, top)` reach the webview close button.
+fn sync_drag_resize_borders(window: &tauri::WebviewWindow) {
+    #[cfg(windows)]
+    {
+        use std::ffi::c_void;
+        use windows_sys::Win32::{
+            Foundation::{HWND, LPARAM},
+            UI::WindowsAndMessaging::{
+                EnumChildWindows, GetClassNameW, IsZoomed, ShowWindow, SW_HIDE, SW_SHOWNA,
+            },
+        };
+        unsafe extern "system" fn toggle_border(child: HWND, lparam: LPARAM) -> i32 {
+            let mut buf = [0u16; 64];
+            // SAFETY: child is a valid HWND enumerated by EnumChildWindows.
+            let len = unsafe { GetClassNameW(child, buf.as_mut_ptr(), buf.len() as i32) };
+            if len > 0 {
+                let name = String::from_utf16_lossy(&buf[..len as usize]);
+                if name == "TAURI_DRAG_RESIZE_BORDERS" {
+                    let maximized = lparam != 0;
+                    let cmd = if maximized { SW_HIDE } else { SW_SHOWNA };
+                    // SAFETY: hiding/showing Tauri's owned resize-border overlay window without activation.
+                    unsafe {
+                        ShowWindow(child, cmd);
+                    }
+                }
+            }
+            1
+        }
+        if let Ok(raw) = window.hwnd() {
+            let hwnd = raw.0 as HWND;
+            // SAFETY: hwnd is owned by this Tauri window; lparam encodes IsZoomed bool.
+            unsafe {
+                let maximized = IsZoomed(hwnd);
+                let _ = EnumChildWindows(
+                    hwnd,
+                    Some(toggle_border),
+                    isize::from(maximized != 0) as LPARAM,
+                );
+            }
+            let _ = std::mem::size_of::<*mut c_void>();
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = window;
     }
 }
 

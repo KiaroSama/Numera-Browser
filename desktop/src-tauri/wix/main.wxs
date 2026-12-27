@@ -196,7 +196,7 @@
                 <Shortcut Id="UninstallStartMenuShortcut"
                     Name="Uninstall {{product_name}}"
                     Description="Uninstalls {{product_name}}"
-                    Target="[INSTALLDIR]Uninstall Numera Browser.exe"
+                    Target="[INSTALLDIR]Uninstall.exe"
                     WorkingDirectory="INSTALLDIR" />
                 <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall"/>
                 <RegistryValue Root="HKMU" Key="Software\\{{manufacturer}}\\{{product_name}}" Name="Start Menu Shortcut" Type="integer" Value="1" KeyPath="yes"/>

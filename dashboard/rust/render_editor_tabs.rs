@@ -85,19 +85,30 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
             o.push_str(&hint("Use the tabs above to adjust Proxy, Timezone, Extensions, Bookmarks, Geolocation, Cookies, and Advanced hardware settings."));
         }
         "proxy" => {
-            o.push_str(&section("Connection"));
-            o.push_str(r#"<div class="ps-proxy-toggle"><span>Use proxy for this profile</span>"#);
-            o.push_str(&toggle(
-                "toggle-proxy",
+            let has_proxy = p["proxy"].is_object();
+            o.push_str(r#"<div class="gl-proxy-mode-row"><div class="gl-proxy-pills" role="group" aria-label="Proxy mode">"#);
+            o.push_str(&button(
+                if has_proxy { "noop" } else { "toggle-proxy" },
                 "",
-                if p["proxy"].is_object() {
-                    "Your proxy"
-                } else {
-                    "Without proxy"
-                },
-                p["proxy"].is_object(),
+                "Your proxy",
+                if has_proxy { "on" } else { "" },
                 false,
             ));
+            o.push_str(&button(
+                if has_proxy { "toggle-proxy" } else { "noop" },
+                "",
+                "Without proxy",
+                if !has_proxy { "on" } else { "" },
+                false,
+            ));
+            o.push_str("</div>");
+            o.push_str(&button(
+                "paste-proxy",
+                "",
+                &icon_at("clone", 14),
+                "gl-proxy-paste",
+                false,
+            ).replacen("<button ", r#"<button title="Paste proxy string (host:port:user:pass)" aria-label="Paste proxy" "#, 1));
             o.push_str("</div>");
             if p["proxy"].is_object() {
                 if !a.pool.is_empty() {

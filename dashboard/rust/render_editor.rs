@@ -70,33 +70,16 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
     let folder_opts = std::iter::once((String::new(), "No folder".into()))
         .chain(folders.into_iter().map(|f| (f.clone(), f)))
         .collect::<Vec<_>>();
-    let issues = coherence(p);
-    let score = 100usize.saturating_sub(issues.len() * 22);
-    let (coherence_class, coherence_msg) = if issues.is_empty() {
-        (
-            "ps-coh-ok",
-            "All signals agree — this identity reads like one real device.".into(),
-        )
-    } else {
-        ("ps-coh-iss", escape(&issues.join(" · ")))
-    };
     let mut o = String::with_capacity(6144);
     let _ = write!(
         o,
-        r#"<section class="ps-editor gl-editor-page" aria-busy="{}" aria-label="{}"><header class="gl-editor-head" {inert}><div class="gl-editor-title-row">{}<h1 class="gl-editor-h1">{}</h1></div><div class="gl-editor-identity">{}{}</div><div class="ps-coh"><div class="ps-coh-top"><span class="ps-coh-h">Fingerprint coherence</span><span class="ps-coh-score">{score}%</span></div><div class="{coherence_class}">{coherence_msg}</div></div></header><nav class="ps-tabs gl-editor-tabs" role="tablist" aria-label="Profile sections" {inert}>"#,
+        r#"<section class="ps-editor gl-editor-page" aria-busy="{}" aria-label="{}"><div class="gl-editor-left"><header class="gl-editor-head" {inert}><div class="gl-editor-title-row"><h1 class="gl-editor-h1">{}</h1></div><div class="gl-editor-identity">{}{}</div></header><nav class="ps-tabs gl-editor-tabs" role="tablist" aria-label="Profile sections" {inert}>"#,
         ed.saving,
         if is_new {
             "New Browser Profile"
         } else {
             "Edit Browser Profile"
         },
-        button(
-            "close-editor",
-            "",
-            &format!("{} Back", icon_at("arrow-left", 14)),
-            "ps-btn ghost sm",
-            ed.saving
-        ),
         if is_new {
             "New Browser Profile"
         } else {
@@ -131,9 +114,8 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
     }
     let _ = write!(
         o,
-        r#"</nav><div class="ps-editor-main gl-editor-grid" {inert}><div class="ps-editor-body gl-editor-body">{}</div>{}</div>"#,
+        r#"</nav><div class="ps-editor-main" {inert}><div class="ps-editor-body">{}</div></div>"#,
         tabs::render_tab(a, ed, active_tab, camoufox, mobile),
-        summary(p)
     );
     if !ed.message.is_empty() {
         let _ = write!(
@@ -165,19 +147,20 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
     }
     let _ = write!(
         o,
-        r#"<footer class="gl-editor-foot">{}{}</footer></section>"#,
+        r#"<footer class="gl-editor-foot">{}{}</footer></div>{}</section>"#,
         primary(
             "save",
             if ed.saving {
                 "Saving…"
             } else if is_new {
-                "Create profile"
+                "Create Profile"
             } else {
                 "Save changes"
             },
             !ed.editable() || text(&p["name"]).is_empty() || camoufox && mobile
         ),
         button("close-editor", "", "Cancel", "ps-btn ghost", ed.saving),
+        summary(p)
     );
     o
 }

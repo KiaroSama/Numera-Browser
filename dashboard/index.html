@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -21,7 +21,7 @@
          no JS at all, so it cannot read from the bundle. */
       :root { --boot-bg: #1e1f2b; color-scheme: dark; }
       :root[data-theme="light"] { --boot-bg: #ffffff; color-scheme: light; }
-      html, body { margin: 0; background: var(--boot-bg); }
+      html, body, #root { margin: 0; padding: 0; height: 100vh; max-height: 100vh; overflow: hidden; background: var(--boot-bg); }
     </style>
   </head>
   <body>

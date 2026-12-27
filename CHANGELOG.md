@@ -2,6 +2,15 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.80.0] - 2026-12-27
+
+- Fix maximized frameless top-right corner close button (`Fitts's Law`): hide Tauri's invisible `TAURI_DRAG_RESIZE_BORDERS` overlay whenever the main window is maximized, lock root viewport scrolling (`overflow: hidden`), and make `.gl-tb-win` buttons flush `46×32` with `0px` margin and radius.
+- Fix directional dark/light ViewTransition theme sweep: apply complementary `clip-path: inset(...)` to both `::view-transition-old(root)` and `::view-transition-new(root)` with proper `z-index` layering, and defer `sync_native_theme()` until after the sweep completes.
+- Switch brand accent from green back to WCAG 2.2 AA **Numera Purple** (`#6d5ce8` / `#a599ff` dark, `#5b46e5` light) across GoLogin Saturn dark/light surfaces, splash screen, and controls.
+- Match GoLogin 4.61.0 layout and `Roboto` typography: remove the logo from the top titlebar, move the full-width purple `Add profile | ⌄` split button to the top of the left sidebar (collapsing to `+` in the `56px` rail, adding `Quick profile`), expand `New Browser Profile` to full width (`minmax(0, 1fr) 328px`) with right-docked `Profile Summary`, replace the `Proxy` toggle row with segmented pills (`Your proxy` | `Without proxy`) plus clipboard paste (`paste-proxy`), restore outlined purple `.ps-actions .gl-run-btn` at rest, and format `Engines & Scrapling` status values cleanly.
+- Upgrade pinned Rust toolchain and MSRV across all crates, workflows, `tools/xtask`, `browser-page-rust`, and `README.md` badge to **`1.101.0`** (`rustc 1.101.0 (4fe83d837 2026-12-22)`), and refresh the `gitleaks.yml` SHA-256 pin for `tools/security-scan/Cargo.toml`.
+- Rename the packaged Windows uninstaller binary from `Uninstall Numera Browser.exe` to **`Uninstall.exe`** across WiX, `uninstall.rs`, `release.yml`, and Authenticode signing.
+
 ## [0.70.0] - 2026-12-27
 
 - Rebuild the Rust/WASM dashboard in the GoLogin Saturn dark (`#191a23` / `#191a24` / `#1e1f2b` / `#2c2d3d` / `#008065`) and light (`#f9f9fa` / `#fafafa` / `#ffffff` / `#f6f6f6` / `#007a60`) layout with WCAG 2.2 AA contrast (`>= 4.5:1`), thin-stroke outline icons, a collapsible `56px` icon rail, an `API & MCP` sidebar shortcut, and a green `Add profile` split button.

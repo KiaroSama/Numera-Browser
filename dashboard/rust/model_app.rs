@@ -333,33 +333,46 @@ impl App {
             .collect()
     }
     pub fn filtered(&self) -> Vec<&Value> {
-        let q = self.query.to_lowercase();
+        let q = self.query.trim().to_lowercase();
+        let has_query = !q.is_empty();
         self.profiles
             .iter()
             .filter(|p| {
-                (self.folder == "All profiles" || s(p, "folder") == self.folder)
-                    && (text(&p["name"]).to_lowercase().contains(&q)
-                        || strings(&p["tags"])
-                            .iter()
-                            .any(|t| t.to_lowercase().contains(&q)))
-                    && self.filters.iter().all(|(k, v)| {
-                        v.is_empty()
-                            || match k.as_str() {
-                                "proxy" => {
-                                    if v == "with" {
-                                        p["proxy"].is_object()
-                                    } else {
-                                        !p["proxy"].is_object()
-                                    }
+                if self.folder != "All profiles" && s(p, "folder") != self.folder {
+                    return false;
+                }
+                if has_query {
+                    let name_hit = s(p, "name").to_lowercase().contains(&q);
+                    let tag_hit = !name_hit
+                        && p["tags"].as_array().is_some_and(|tags| {
+                            tags.iter()
+                                .filter_map(Value::as_str)
+                                .any(|t| t.to_lowercase().contains(&q))
+                        });
+                    if !name_hit && !tag_hit {
+                        return false;
+                    }
+                }
+                self.filters.iter().all(|(k, v)| {
+                    v.is_empty()
+                        || match k.as_str() {
+                            "proxy" => {
+                                if v == "with" {
+                                    p["proxy"].is_object()
+                                } else {
+                                    !p["proxy"].is_object()
                                 }
-                                "engine" => {
-                                    let e = s(p, "engine");
-                                    (if e.is_empty() { "playwright" } else { e }) == v
-                                }
-                                "tag" => strings(&p["tags"]).contains(v),
-                                _ => s(p, k) == v,
                             }
-                    })
+                            "engine" => {
+                                let e = s(p, "engine");
+                                (if e.is_empty() { "playwright" } else { e }) == v
+                            }
+                            "tag" => p["tags"]
+                                .as_array()
+                                .is_some_and(|tags| tags.iter().any(|t| t.as_str() == Some(v))),
+                            _ => s(p, k) == v,
+                        }
+                })
             })
             .collect()
     }
