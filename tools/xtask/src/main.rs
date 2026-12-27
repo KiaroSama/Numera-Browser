@@ -202,7 +202,7 @@ mod tests {
         assert_eq!(config["build"]["frontendDist"], "../ui");
         assert_eq!(config["mainBinaryName"], "Numera Browser");
         assert_eq!(linux["mainBinaryName"], "Numera Browser");
-        assert_eq!(config["app"]["windows"][0]["backgroundColor"], "#0a0c11");
+        assert_eq!(config["app"]["windows"][0]["backgroundColor"], "#191a23");
         let splash = std::fs::read_to_string(shell.join("../ui/index.html"))?;
         assert!(
             splash.contains("window.numeraError")
