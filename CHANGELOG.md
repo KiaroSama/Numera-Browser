@@ -2,6 +2,16 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.90.0] - 2026-12-28
+
+- Match GoLogin 4.61.0 layout across the Rust/WASM dashboard using bundled offline `Roboto` fonts (`300/400/500/700`, OFL) with Numera Purple accents (`#6d5ce8`/`#a599ff` dark, `#5b46e5` light): `48px` frameless titlebar with `46×48` flush window buttons, `246px`/`60px` sidebar, `52px` single-line Profiles bar with search icon, pill tabs, overflow menu (`Import`, `Bulk create`), filter popover, and persistent column-settings popover (`Environment`, `Engine`, `Audit`, `Last active`).
+- Default the Profiles table to GoLogin's 5 columns (`Name` with inline `Run`, `State`, `Notes`, `Proxy Type`, `Proxy & Location`) plus bulk checkbox and hover/focus-within row actions; keep an sr-only `<h1>` for WCAG 2.2 AA landmarks.
+- Clean up the 8-tab profile builder (`Overview`, `Proxy`, `Timezone`, `Extensions`, `Bookmarks`, `Geolocation`, `Cookies`, `Advanced`): remove redundant per-tab headings and helper prose, switch `Timezone` and `Geolocation` to toggle-first `44×22` external-IP switches, keep `Edit Bookmarks` and compact outlined-accent cookie controls, fix the `Advanced` tab single-column scroll layout (preventing CSS multi-column overflow), and restore purple light-mode / `#e8e9f6` dark-mode values in `Profile Summary`.
+- Fix the right-hand quick profile drawer positioning (`position: fixed` under the `48px` titlebar with scrim and card-header spacing) and prevent document-level scroll clipping.
+- Rebuild `Settings` with a GoLogin-style `239px` inner anchor nav (`Overview`, `Updates`, `API & MCP`, `Storage & caches`, `About`) and a single `760px` column; align `Proxies` into a single `52px` pill-tab bar with GoLogin column ordering; replace gradient heroes on `Engines & Scrapling` and `Extensions` with calm plain headers; surface legacy Camoufox migration notices directly on `Overview`.
+- Fix Linux AppImage compatibility for AppImageHub (`AppImage/appimage.github.io#14618`): build Linux packages on `ubuntu-22.04` / `ubuntu-22.04-arm` LTS runners, enforce a CI `glibc <= 2.35` ELF guard via `objdump -T`, and rename release assets to `Numera_Browser-<version>-x86_64.AppImage` and `Numera_Browser-<version>-aarch64.AppImage`.
+- Harden `dashboard/rust/build.rs` by validating `CARGO` resolves to an existing `cargo`/`cargo.exe` binary.
+
 ## [0.80.0] - 2026-12-27
 
 - Fix maximized frameless top-right corner close button (`Fitts's Law`): hide Tauri's invisible `TAURI_DRAG_RESIZE_BORDERS` overlay whenever the main window is maximized, lock root viewport scrolling (`overflow: hidden`), and make `.gl-tb-win` buttons flush `46×32` with `0px` margin and radius.

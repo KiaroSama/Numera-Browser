@@ -202,13 +202,16 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then
             debs=(release-input/*.deb); images=(release-input/*.AppImage)
             test "${#debs[@]}" -eq 1 && test "${#images[@]}" -eq 1
+            appimage_arch=x86_64
+            if [[ "$PLATFORM" == linux-arm64 ]]; then appimage_arch=aarch64; fi
+            appimage_name="Numera_Browser-$RELEASE_VERSION-$appimage_arch.AppImage"
             cp -- "${debs[0]}" "dist/$base.deb"
-            cp -- "${images[0]}" "dist/$base.AppImage"
+            cp -- "${images[0]}" "dist/$appimage_name"
             # Verify installer icon assets in the actual bundled files.
             dpkg-deb -c "dist/$base.deb" > "$RUNNER_TEMP/numera-deb-files"
             grep -Eq 'icons/hicolor/.*/apps/.*\.(png|svg)$' "$RUNNER_TEMP/numera-deb-files"
-            chmod +x "dist/$base.AppImage"
-            image="$PWD/dist/$base.AppImage"
+            chmod +x "dist/$appimage_name"
+            image="$PWD/dist/$appimage_name"
             mkdir "$RUNNER_TEMP/numera-appimage-icon"
             (cd "$RUNNER_TEMP/numera-appimage-icon"; "$image" --appimage-extract .DirIcon; test -e squashfs-root/.DirIcon || test -L squashfs-root/.DirIcon)
           fi
@@ -260,7 +263,8 @@ jobs:
             cli="numera-browser-cli-$version-$platform"
             case "$platform" in
               windows-*) extras=("$base.msi" "$cli.zip") ;;
-              linux-*) extras=("$base.AppImage" "$base.deb" "$cli.tar.gz") ;;
+              linux-x64) extras=("Numera_Browser-$version-x86_64.AppImage" "$base.deb" "$cli.tar.gz") ;;
+              linux-arm64) extras=("Numera_Browser-$version-aarch64.AppImage" "$base.deb" "$cli.tar.gz") ;;
             esac
             for file in "$base-portable.zip" "$base-source.zip" "${extras[@]}"; do
               test -s "$file"

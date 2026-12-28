@@ -46,10 +46,10 @@ jobs:
             os: windows-11-arm
             arch: ARM64
           - platform: linux-x64
-            os: ubuntu-24.04
+            os: ubuntu-22.04
             arch: X64
           - platform: linux-arm64
-            os: ubuntu-24.04-arm
+            os: ubuntu-22.04-arm
             arch: ARM64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -117,6 +117,34 @@ jobs:
           args=(--no-bundled-browsers)
           if [[ "$RUNNER_ARCH" == X64 ]]; then args=(--resources "$RUNNER_TEMP/numera-resources"); fi
           cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall ${{ runner.os == 'Windows' && 2400 || 1800 }} --idle ${{ runner.os == 'Windows' && 960 || 300 }} -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- build-product build/native-product "${args[@]}"
+      - name: Guard Linux AppImage glibc compatibility (<= 2.35 for Ubuntu 22.04 LTS)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          images=(build/native-product/*.AppImage)
+          test "${#images[@]}" -eq 1
+          image="$(realpath "${images[0]}")"
+          work="$RUNNER_TEMP/numera-appimage-glibc"
+          rm -rf "$work"
+          mkdir -p "$work"
+          (
+            cd "$work"
+            "$image" --appimage-extract >/dev/null
+            bad=0
+            while IFS= read -r -d '' elf; do
+              if file -b "$elf" | grep -q 'ELF'; then
+                if objdump -T "$elf" 2>/dev/null | grep -qE 'GLIBC_2\.(3[6-9]|[4-9][0-9])'; then
+                  echo "ERROR: $elf requires glibc > 2.35:"
+                  objdump -T "$elf" 2>/dev/null | grep -oE 'GLIBC_2\.(3[6-9]|[4-9][0-9])' | sort -u
+                  bad=1
+                fi
+              fi
+            done < <(find squashfs-root -type f -print0)
+            test "$bad" -eq 0
+          )
+          rm -rf "$work"
       - name: Package the CLI for this host without the desktop runtime
         shell: bash
         run: |

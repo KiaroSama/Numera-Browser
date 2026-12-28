@@ -25,7 +25,7 @@
 
 </div>
 
-Numera Browser is a local browser profile manager written in pure Rust (`1.101.0`). Version 0.80.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard in a 1:1 GoLogin layout with Numera Purple accents, `Roboto` typography, a logo-free frameless `32px` titlebar with maximized top-right close corner fix, full-width sidebar `Add profile` split button collapsing to `+`, full-width 8-tab profile builder with right-docked `Profile Summary`, segmented `Proxy` tab with paste support, readable Scrapling status grid, and synchronized complementary ViewTransition theme sweep) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall.exe`, and all Windows executables carry Authenticode signatures.
+Numera Browser is a local browser profile manager written in pure Rust (`1.101.0`). Version 0.90.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard matching GoLogin 4.61.0 geometry with Numera Purple accents, bundled offline `Roboto` fonts, a logo-free `48px` frameless titlebar with maximized corner-close fix, `246px`/`60px` sidebar with `Add profile` split button, 5-column Profiles table with customizable extra columns, clean 8-tab profile builder with right-side `Profile Summary`, `239px` inner Settings nav, readable Scrapling status grid, and directional ViewTransition theme sweep) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall.exe`, Linux builds Ubuntu 22.04 LTS-compatible AppImages (`glibc <= 2.35`), and all Windows executables carry Authenticode signatures.
 
 ## Key features
 
@@ -36,7 +36,7 @@ Numera Browser is a local browser profile manager written in pure Rust (`1.101.0
 | Batch work and migration | Create, edit, launch or stop multiple profiles in the dashboard, jump anywhere with the `Ctrl+K` Command Palette, and import GoLogin, AdsPower and Multilogin JSON exports. Import and export cookies in JSON or Netscape format. |
 | Credential storage | Optional encrypted vault protects stored secrets such as proxy passwords. Cookie exports and profile backups still need private storage. |
 | Browser drivers | Playwright, Patchright, Camoufox and Cloak have separate registrations in the Rust `DriverRegistry`. See [roadmap](docs/roadmap.md) for the honest `numera_core_v2` boundary. |
-| Desktop, updates and caches | Frameless custom `32px` titlebar with sidebar collapse toggle, draggable breadcrumb, `Ctrl+K`, dark/light theme sweep, and native minimize/maximize/close controls. Native OS clipboard fallback (`POST /clipboard`) handles unfocused copy actions. Signed portable updates automatically remove the previous generation and stale staging while preserving user data, and **Settings > Storage & stale caches** lets you measure and clear leftover caches on demand. |
+| Desktop, updates and caches | Frameless custom `48px` titlebar with sidebar collapse toggle, draggable breadcrumb, `Ctrl+K`, dark/light theme sweep, and flush `46×48` minimize/maximize/close controls. Native OS clipboard fallback (`POST /clipboard`) handles unfocused copy actions. Signed portable updates automatically remove the previous generation and stale staging while preserving user data, and **Settings > Storage & stale caches** lets you measure and clear leftover caches on demand. |
 | Extraction and workflows | Scrapling `0.5.4` exposes all 17 tools (`make_request`, `browser_fetch_once`, session, state, interaction, and network inspection) across CLI, HTTP (+ OpenAPI), MCP, and the `Engines > Scrapling` dashboard panel with explicit origin authorization and `SCRAPLING_INTERNAL_REQUESTS=0`. |
 
 ## Install
@@ -61,17 +61,17 @@ On Windows, the signed MSI is the primary installer. For example, in PowerShell 
 run this after verifying the matching download:
 
 ```powershell
-$msi = Get-Item -LiteralPath '.\numera-browser-0.80.0-windows-x64.msi'
+$msi = Get-Item -LiteralPath '.\numera-browser-0.90.0-windows-x64.msi'
 msiexec.exe /i $msi.FullName
 ```
 
 On Linux, use the package manager for the DEB, or make the AppImage executable:
 
 ```bash
-sudo apt install ./numera-browser-0.80.0-linux-x64.deb
+sudo apt install ./numera-browser-0.90.0-linux-x64.deb
 # Or, for AppImage:
-chmod +x ./numera-browser-0.80.0-linux-x64.AppImage
-./numera-browser-0.80.0-linux-x64.AppImage
+chmod +x ./Numera_Browser-0.90.0-x86_64.AppImage
+./Numera_Browser-0.90.0-x86_64.AppImage
 ```
 
 For a portable ZIP, extract the whole `Numera Browser` directory and leave the

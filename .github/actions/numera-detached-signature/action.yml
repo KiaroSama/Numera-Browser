@@ -45,7 +45,7 @@ runs:
         }
         cd dist
         shopt -s nullglob
-        assets=(numera-browser-*.zip numera-browser-*.tar.gz numera-browser-*.msi numera-browser-*.deb numera-browser-*.AppImage)
+        assets=(numera-browser-*.zip numera-browser-*.tar.gz numera-browser-*.msi numera-browser-*.deb Numera_Browser-*.AppImage)
         case "$OPERATION" in
           assets)
             test "${#assets[@]}" -ge 4

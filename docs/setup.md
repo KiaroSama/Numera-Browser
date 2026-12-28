@@ -25,10 +25,10 @@ Select a completed [GitHub Release](https://github.com/KiaroSama/Numera-Browser/
 Linux desktop packages need WebKitGTK 4.1, GTK 3 and the installed browser's system libraries. Check your distribution's package names and version support.
 
 ```bash
-sudo apt install ./numera-browser-0.60.0-linux-x64.deb
+sudo apt install ./numera-browser-0.90.0-linux-x64.deb
 # Or, for AppImage:
-chmod +x ./numera-browser-0.60.0-linux-x64.AppImage
-./numera-browser-0.60.0-linux-x64.AppImage
+chmod +x ./Numera_Browser-0.90.0-x86_64.AppImage
+./Numera_Browser-0.90.0-x86_64.AppImage
 ```
 
 ### Portable desktop
