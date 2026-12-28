@@ -661,3 +661,17 @@ pub fn resume(child: &Child) -> io::Result<()> {
 #[cfg(test)]
 #[path = "windows_resume_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod exit_race_tests {
+    use super::is_vanished_process;
+    use std::io;
+
+    #[test]
+    fn vanished_process_classifier_accepts_only_invalid_parameter() {
+        assert!(is_vanished_process(&io::Error::from_raw_os_error(87)));
+        assert!(!is_vanished_process(&io::Error::from_raw_os_error(5)));
+        assert!(!is_vanished_process(&io::Error::from_raw_os_error(6)));
+        assert!(!is_vanished_process(&io::Error::other("non-os")));
+    }
+}

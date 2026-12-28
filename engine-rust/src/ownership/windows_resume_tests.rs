@@ -1,4 +1,4 @@
-use super::{Job, is_vanished_process, resume};
+use super::{Job, resume};
 use crate::common::TempDirectory;
 use std::{
     fs,
@@ -242,12 +242,4 @@ fn retained_primary_resume_refuses_unexpected_suspend_counts() -> io::Result<()>
         Ok(())
     })();
     fixture.finish(result)
-}
-
-#[test]
-fn vanished_process_classifier_accepts_only_invalid_parameter() {
-    assert!(is_vanished_process(&io::Error::from_raw_os_error(87)));
-    assert!(!is_vanished_process(&io::Error::from_raw_os_error(5)));
-    assert!(!is_vanished_process(&io::Error::from_raw_os_error(6)));
-    assert!(!is_vanished_process(&io::Error::other("non-os")));
 }
