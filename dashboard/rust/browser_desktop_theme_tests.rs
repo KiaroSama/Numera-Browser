@@ -4,20 +4,22 @@ use super::*;
 async fn desktop_theme_syncs_on_startup_and_toggle() {
     let h = mount(Engine::default(), true).await;
     until(|| h.engine.borrow().calls.iter().any(|c| c.path == "/theme")).await;
+    let initial = snapshot().theme;
+    let toggled = if initial == "light" { "dark" } else { "light" };
     click("[data-action=theme]").await;
     until(|| {
         h.engine
             .borrow()
             .calls
             .iter()
-            .any(|c| c.path == "/theme" && c.body["theme"] == "light")
+            .any(|c| c.path == "/theme" && c.body["theme"] == toggled)
     })
     .await;
     let engine = h.engine.borrow();
     let sent: Vec<_> = engine.calls.iter().filter(|c| c.path == "/theme").collect();
     assert_eq!(
         sent.iter().map(|c| s(&c.body, "theme")).collect::<Vec<_>>(),
-        ["dark", "light"]
+        [initial.as_str(), toggled]
     );
     assert!(
         sent.iter().all(|c| c.method == "POST"
@@ -29,6 +31,8 @@ async fn desktop_theme_syncs_on_startup_and_toggle() {
 #[wasm_bindgen_test]
 async fn late_desktop_bridge_gets_the_latest_theme() {
     let h = mount(Engine::default(), false).await;
+    let initial = snapshot().theme;
+    let toggled = if initial == "light" { "dark" } else { "light" };
     click("[data-action=theme]").await;
     assert!(!h.engine.borrow().calls.iter().any(|c| c.path == "/theme"));
     let config = json!({"endpoint":"http://127.0.0.1:17932","token":"a".repeat(64)});
@@ -46,7 +50,7 @@ async fn late_desktop_bridge_gets_the_latest_theme() {
             .borrow()
             .calls
             .iter()
-            .any(|c| c.path == "/theme" && c.body["theme"] == "light")
+            .any(|c| c.path == "/theme" && c.body["theme"] == toggled)
     })
     .await;
 }

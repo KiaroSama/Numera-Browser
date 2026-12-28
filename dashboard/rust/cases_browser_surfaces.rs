@@ -179,15 +179,15 @@ mod fingerprint_coherence {
         let h = mount(Engine::default(), false).await;
         open().await;
         click("[data-action=tab][data-id=overview]").await;
-        click("[data-id='editor|os|macOS']").await;
+        click("[data-id='editor|osPreset|mac-arm']").await;
         click("[data-action=save]").await;
         let p = &h.engine.borrow().profiles[0];
         assert_eq!(p["os"], "macOS");
         assert!(s(p, "userAgent").contains("Macintosh; Intel Mac OS X 10_15_7"));
         assert!(!s(p, "userAgent").contains("Windows NT"));
-        assert_eq!(p["screen"], "2560x1600");
+        assert_eq!(p["screen"], "1728x1117");
         assert_eq!(p["cores"], 10);
-        assert_eq!(p["webglRenderer"], "ANGLE (Apple M1, OpenGL 4.1)");
+        assert_eq!(p["webglRenderer"], "ANGLE (Apple M3, OpenGL 4.1)");
         assert_eq!(p["webglVendor"], "Google Inc. (Apple)");
         assert!(coherence(p).is_empty());
     });
@@ -195,7 +195,7 @@ mod fingerprint_coherence {
         let h = mount(Engine::default(), false).await;
         open().await;
         click("[data-action=tab][data-id=overview]").await;
-        click("[data-id='editor|os|Android']").await;
+        click("[data-id='editor|osPreset|android']").await;
         click("[data-action=save]").await;
         let p = &h.engine.borrow().profiles[0];
         assert_eq!(p["memory"], 6);
@@ -209,11 +209,14 @@ mod fingerprint_coherence {
     case!(locale_moves_zone, {
         let mut e = Engine::default();
         e.profiles[0]["proxy"] = Value::Null;
+        e.profiles[0]["ipBased"] = json!([]);
         let h = mount(e, false).await;
         open().await;
         click("[data-action=tab][data-id=timezone]").await;
         assert_eq!(value("#editor-timezone"), "America/New_York");
+        click("[data-action=tab][data-id=advanced]").await;
         input("#editor-locale", "de-DE");
+        click("[data-action=tab][data-id=timezone]").await;
         assert_eq!(value("#editor-timezone"), "Europe/Berlin");
         click("[data-action=save]").await;
         assert_eq!(h.engine.borrow().profiles[0]["locale"], "de-DE");
@@ -266,6 +269,7 @@ mod fingerprint_coherence {
             .as_str()
             .unwrap()
             .to_owned();
+        click(&format!("[data-action=row-menu][data-id='{id}']")).await;
         click(&format!("[data-action=edit][data-id='{id}']")).await;
         input("#editor-notes", "second save");
         click("[data-action=save]").await;

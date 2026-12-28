@@ -196,8 +196,14 @@
   color: var(--text-muted);
 }
 
-.ps-scroll,
 .ps-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 180px;
+  background: var(--surface-panel);
+}
+.ps-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -236,38 +242,38 @@
   table-layout: fixed;
 }
 .ps-table.gl-profiles-table .gl-col-chk {
-  width: 40px;
+  width: 36px;
   padding-right: 0;
 }
 .ps-table.gl-profiles-table .gl-col-name {
-  width: 337px;
+  width: 260px;
 }
 .ps-table.gl-profiles-table .gl-col-state {
-  width: 200px;
+  width: 104px;
 }
 .ps-table.gl-profiles-table .gl-col-notes {
-  width: 180px;
+  width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ps-table.gl-profiles-table .gl-col-ptype {
-  width: 166px;
+  width: 112px;
   white-space: nowrap;
 }
 .ps-table.gl-profiles-table .gl-col-ploc {
   width: auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
   white-space: nowrap;
 }
 .ps-table.gl-profiles-table .gl-col-opt {
-  width: 140px;
+  width: 130px;
 }
 .ps-table .gl-col-actions {
-  width: 168px;
+  width: 136px;
   text-align: right;
   white-space: nowrap;
+  overflow: visible;
 }
 .gl-name-cell {
   display: flex;
@@ -291,8 +297,8 @@
   color: var(--tx-row);
 }
 .ps-table tbody tr .gl-hover-actions {
-  opacity: 0;
-  pointer-events: none;
+  opacity: 0.95;
+  pointer-events: auto;
   justify-content: flex-end;
   transition: opacity 0.12s ease;
 }

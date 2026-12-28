@@ -98,12 +98,28 @@ pub(super) fn settings(a: &App) -> String {
     );
     let _ = write!(
         o,
-        r#"<div id="set-overview" class="ps-set-card"><h2 class="ps-set-h">Appearance</h2><div class="ps-set-row"><div><div class="ps-set-label">Theme</div><div class="ps-set-note">Switch the whole console between light and dark.</div></div>{}</div></div><div class="ps-set-card"><h2 class="ps-set-h">Default launch engine</h2><p class="ps-set-note">Every new profile starts on this engine — you can still change it per profile.</p><div class="ps-seg wrap">"#,
-        btn(
-            "theme",
-            "",
-            if a.theme == "light" { "Dark" } else { "Light" }
-        )
+        r#"<div id="set-overview" class="ps-set-card"><h2 class="ps-set-h">Overview</h2><div class="ps-set-row"><div><div class="ps-set-label">Interface theme</div><div class="ps-set-note">Follow your operating system by default, or lock light or dark mode.</div></div><div class="ps-seg" role="group" aria-label="Interface theme">{}{}{}</div></div></div><div class="ps-set-card"><h2 class="ps-set-h">Default launch engine</h2><p class="ps-set-note">Every new profile starts on this engine — you can still change it per profile.</p><div class="ps-seg wrap">"#,
+        button(
+            "set-theme-pref",
+            "system",
+            "System",
+            if a.theme_pref == "system" { "on" } else { "" },
+            false
+        ),
+        button(
+            "set-theme-pref",
+            "light",
+            "Light",
+            if a.theme_pref == "light" { "on" } else { "" },
+            false
+        ),
+        button(
+            "set-theme-pref",
+            "dark",
+            "Dark",
+            if a.theme_pref == "dark" { "on" } else { "" },
+            false
+        ),
     );
     for (id, l) in ENGINES {
         o.push_str(&button(

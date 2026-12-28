@@ -50,6 +50,7 @@ pub(super) fn input(selector: &str, value: &str) {
         .unwrap();
 }
 pub(super) async fn open() {
+    click("[data-action=row-menu][data-id=alpha]").await;
     click("[data-action=edit][data-id=alpha]").await;
     until(|| exists(".ps-editor")).await;
 }

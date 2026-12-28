@@ -3,6 +3,9 @@ use super::*;
 #[path = "render_editor_tabs.rs"]
 mod tabs;
 
+#[path = "render_editor_advanced.rs"]
+mod advanced;
+
 const GOLOGIN_TABS: [(&str, &str); 8] = [
     ("overview", "Overview"),
     ("proxy", "Proxy"),
@@ -16,16 +19,23 @@ const GOLOGIN_TABS: [(&str, &str); 8] = [
 
 pub fn timezone(p: &Value, zones: &[String], valid: bool) -> String {
     let auto = strings(&p["ipBased"]).contains(&"timezone".into());
-    let proxy = p["proxy"].is_object();
-    let auto_active = auto && proxy;
     let mut o = format!(
-        r#"<div class="gl-switch-row"><span class="gl-switch-label">Fill timezone based on the external IP</span>{}</div>"#,
-        ip_switch(p, "timezone")
+        r#"<div class="gl-switch-line"><div class="gl-switch-row"><span class="gl-switch-label">Fill timezone based on the external IP</span>{}</div>{}</div>"#,
+        ip_switch(p, "timezone"),
+        if !auto {
+            format!(
+                r#"<span class="gl-warn-ico" title="Manual timezone does not automatically match your proxy IP">{}</span>"#,
+                icon_at("warning", 15)
+            )
+        } else {
+            String::new()
+        }
     );
-    if !auto_active {
+    if !auto {
+        let cur = s(p, "timezone");
         let _ = write!(
             o,
-            r#"<div class="ps-field"><label class="ps-flabel" for="editor-timezone">Timezone</label><input id="editor-timezone" class="ps-in mono" data-scope="editor" data-field="timezone" value="{}" list="numera-timezones" placeholder="Region/City" spellcheck="false" {}><datalist id="numera-timezones">"#,
+            r#"<div class="ps-field"><label class="ps-sr-only" for="editor-timezone">Timezone</label><input id="editor-timezone" class="ps-in gl-tz-select" data-scope="editor" data-field="timezone" value="{}" list="numera-timezones" placeholder="Select timezone" spellcheck="false" {}><datalist id="numera-timezones">"#,
             e(&p["timezone"]),
             if valid { "" } else { r#"aria-invalid="true""# },
         );
@@ -33,8 +43,8 @@ pub fn timezone(p: &Value, zones: &[String], valid: bool) -> String {
             let _ = write!(o, r#"<option value="{}"></option>"#, escape(z));
         }
         o.push_str("</datalist>");
-        if !valid && !s(p, "timezone").is_empty() {
-            o.push_str(&hint("Not a zone this browser knows."));
+        if !valid && !cur.is_empty() {
+            o.push_str(&hint("This browser doesn't recognize that timezone."));
         }
         o.push_str("</div>");
     }
@@ -105,10 +115,14 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
             if !ed.editable() { "disabled" } else { "" }
         );
     }
+    let body = if active_tab == "advanced" {
+        advanced::render_advanced(a, ed, p)
+    } else {
+        tabs::render_tab(a, ed, active_tab, camoufox, mobile)
+    };
     let _ = write!(
         o,
-        r#"</nav><div class="ps-editor-main" {inert}><div class="ps-editor-body">{}</div></div>"#,
-        tabs::render_tab(a, ed, active_tab, camoufox, mobile),
+        r#"</nav><div class="ps-editor-main" {inert}><div class="ps-editor-body">{body}</div></div>"#
     );
     if !ed.message.is_empty() {
         let _ = write!(
@@ -140,7 +154,7 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
     }
     let _ = write!(
         o,
-        r#"<footer class="gl-editor-foot">{}</footer></div>{}</section>"#,
+        r#"<footer class="gl-editor-foot">{}{}</footer></div>{}</section>"#,
         primary(
             "save",
             if ed.saving {
@@ -152,40 +166,35 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
             },
             !ed.editable() || text(&p["name"]).is_empty() || camoufox && mobile
         ),
+        button("close-editor", "", "Cancel", "ps-btn ghost sm", ed.saving),
         summary(p)
     );
     o
 }
 
-fn ip_switch(p: &Value, signal: &str) -> String {
+pub(super) fn ip_switch(p: &Value, signal: &str) -> String {
     let on = strings(&p["ipBased"]).contains(&signal.into());
-    let disabled = !p["proxy"].is_object();
     format!(
-        r#"<button type="button" role="switch" aria-checked="{on}" aria-label="Fill {signal} based on the external IP" data-action="ip" data-id="{signal}" class="ps-toggle{}"{}><span class="ps-toggle-track"><span class="ps-toggle-thumb"></span></span></button>"#,
+        r#"<button type="button" role="switch" aria-checked="{on}" aria-label="Fill {signal} based on the external IP" data-action="ip" data-id="{signal}" class="ps-toggle{}"><span class="ps-toggle-track"><span class="ps-toggle-thumb"></span></span></button>"#,
         if on { " on" } else { "" },
-        if disabled { " disabled" } else { "" }
     )
 }
 
-fn keep(p: &Value, key: &str, items: &[(&str, &str)]) -> String {
-    let mut o = String::from(r#"<div class="ps-keep">"#);
+pub(super) fn info_tip(text: &str) -> String {
+    format!(
+        r#"<span class="gl-info-ico" title="{}" aria-label="{}">{}</span>"#,
+        escape(text),
+        escape(text),
+        icon_at("info", 14)
+    )
+}
+
+pub(super) fn keep(p: &Value, key: &str, items: &[(&str, &str)]) -> String {
+    let mut o = String::from(r#"<div class="gl-toggle-stack">"#);
     let off = strings(&p[key]);
     for (k, l) in items {
         let on = !off.contains(&k.to_string());
-        o.push_str(&button(
-            "keep",
-            &format!("{key}|{k}"),
-            &format!(
-                r#"<span class="ps-keep-box">{}</span><span>{l}</span>"#,
-                if on { "✓" } else { "" }
-            ),
-            if on {
-                "ps-keep-item on"
-            } else {
-                "ps-keep-item"
-            },
-            false,
-        ));
+        o.push_str(&toggle("keep", &format!("{key}|{k}"), l, on, false));
     }
     o.push_str("</div>");
     o

@@ -78,7 +78,12 @@ fn main() {
         .setup(|app| {
             let handle = app.handle().clone();
             if let Some(window) = handle.get_webview_window("main") {
-                apply_native_theme(&window, "dark");
+                let initial_theme = if matches!(window.theme().ok(), Some(tauri::Theme::Dark)) {
+                    "dark"
+                } else {
+                    "light"
+                };
+                apply_native_theme(&window, initial_theme);
             }
             let log: Log = Arc::new(Mutex::new(VecDeque::new()));
             let token = updates::files::nonce()?;

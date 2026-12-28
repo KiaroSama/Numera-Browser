@@ -83,6 +83,7 @@ fn build() -> Result<(), String> {
         "v050.css",
         "gl-base.css",
         "gl-forms.css",
+        "gl-controls.css",
         "gl-profiles.css",
         "gl-editor.css",
         "gl-pages.css",

@@ -45,14 +45,14 @@ runs:
         }
         cd dist
         shopt -s nullglob
-        assets=(numera-browser-*.zip numera-browser-*.tar.gz numera-browser-*.msi numera-browser-*.deb Numera_Browser-*.AppImage)
+        assets=(numera-browser-*.zip numera-browser-*.tar.gz numera-browser-*.msi numera-browser-*.deb Numera_Browser-*.AppImage Numera_Browser-*.AppImage.zsync)
         case "$OPERATION" in
           assets)
             test "${#assets[@]}" -ge 4
             for file in "${assets[@]}"; do sign "$file"; done
             ;;
           checksums)
-            test "${#assets[@]}" -eq 18
+            test "${#assets[@]}" -eq 20
             for file in "${assets[@]}"; do check "$file"; done
             test -s update-manifest.json && test -s update-manifest.sig
             sha256sum -- "${assets[@]}" update-manifest.json update-manifest.sig > SHA256SUMS

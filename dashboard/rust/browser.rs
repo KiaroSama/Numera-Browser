@@ -189,6 +189,9 @@ mod platform;
 pub use platform::timezones;
 use platform::*;
 
+#[path = "browser_editor_actions.rs"]
+mod editor_actions;
+
 #[path = "browser_profile_actions.rs"]
 mod profile_actions;
 
@@ -214,6 +217,7 @@ async fn handle_action(act: &str, id: &str) -> Result<(), ApiError> {
     let a = snapshot();
     if !release::dispatch(act, id, &a).await?
         && !parity::dispatch(act, id, &a).await?
+        && !editor_actions::dispatch(act, id, &a).await?
         && !profile_actions::dispatch(act, id, &a).await?
         && !resource_actions::dispatch(act, id, &a).await?
         && !proxy_actions::dispatch(act, id, &a).await?

@@ -77,6 +77,22 @@ fn icon_at(name: &str, size: u8) -> String {
         "chevron-right" => "m9 6 6 6-6 6",
         "more" => "M5 12h.01M12 12h.01M19 12h.01",
         "columns" => "M4 5h16v14H4zM9 5v14M15 5v14",
+        "warning" => "M12 3 2.5 20h19L12 3Zm0 6v5m0 3h.01",
+        "info" => "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-5v-4m0-3h.01",
+        "copy" => "M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1",
+        "trash" => "M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3",
+        "eye" => {
+            "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+        }
+        "eye-off" => {
+            "m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a16.8 16.8 0 0 1-3.1 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.6-1.1"
+        }
+        "clipboard" => {
+            "M9 4h6v3H9zM7 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1"
+        }
+        "cookie" => {
+            "M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3Zm-3 8h.01M10 16h.01M15 14h.01"
+        }
         "win-min" => "M6 12h12",
         "win-max" => "M6 6h12v12H6z",
         "win-close" => "m7 7 10 10M7 17 17 7",
@@ -286,17 +302,25 @@ fn seg(scope: &str, key: &str, label: &str, value: &str, options: &[&str]) -> St
     out
 }
 fn toggle(action: &str, id: &str, label: &str, on: bool, disabled: bool) -> String {
+    let text = if label.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<span class="ps-toggle-label">{}</span>"#, escape(label))
+    };
     button(
         action,
         id,
         &format!(
-            r#"<span class="knob" aria-hidden="true"></span><em>{}</em>"#,
-            escape(label)
+            r#"<span class="ps-toggle-track" aria-hidden="true"><span class="ps-toggle-thumb"></span></span>{text}"#
         ),
         if on { "ps-toggle on" } else { "ps-toggle" },
         disabled,
     )
-    .replacen("<button ", &format!("<button aria-pressed=\"{on}\" "), 1)
+    .replacen(
+        "<button ",
+        &format!(r#"<button role="switch" aria-checked="{on}" "#),
+        1,
+    )
 }
 fn row(content: String) -> String {
     format!(r#"<div class="ps-row">{content}</div>"#)

@@ -280,22 +280,58 @@ pub fn font_hints(os: &str) -> &'static [&'static str] {
         ],
     }
 }
+pub fn os_preset_for(p: &Value) -> String {
+    let explicit = s(p, "_osPreset");
+    if !explicit.is_empty() {
+        return explicit.into();
+    }
+    match s(p, "os") {
+        "Windows" => {
+            if s(p, "browserVersion")
+                .split('.')
+                .next()
+                .and_then(|v| v.parse::<u32>().ok())
+                .is_some_and(|v| v >= 134)
+            {
+                "win11".into()
+            } else {
+                "win10".into()
+            }
+        }
+        "macOS" => {
+            if s(p, "webglVendor").contains("Apple") || s(p, "webglRenderer").contains("Apple") {
+                "mac-arm".into()
+            } else {
+                "mac-intel".into()
+            }
+        }
+        "Linux" => "linux".into(),
+        "Android" => "android".into(),
+        _ => "win10".into(),
+    }
+}
 pub fn apply_os_preset(p: &mut Value, preset: &str) {
     let Some((_, _, base_os)) = OS_PRESETS.iter().find(|(id, _, _)| *id == preset) else {
         return;
     };
     change_os(p, base_os);
-    p["osPreset"] = json!(preset);
+    p["_osPreset"] = json!(preset);
     match preset {
         "win11" => {
+            p["browserVersion"] = json!("134.0.0.0");
             p["userAgent"] = json!(ua("Windows", "134.0.0.0"));
             p["screen"] = json!("2560x1440");
+            p["osVersion"] = json!("11");
         }
         "win10" => {
+            p["browserVersion"] = json!("128.0.0.0");
             p["userAgent"] = json!(ua("Windows", "128.0.0.0"));
             p["screen"] = json!("1920x1080");
+            p["osVersion"] = json!("10");
         }
         "mac-arm" => {
+            p["browserVersion"] = json!("134.0.0.0");
+            p["userAgent"] = json!(ua("macOS", "134.0.0.0"));
             p["webglRenderer"] = json!("ANGLE (Apple M3, OpenGL 4.1)");
             p["webglVendor"] = json!("Google Inc. (Apple)");
             p["screen"] = json!("1728x1117");
@@ -303,19 +339,92 @@ pub fn apply_os_preset(p: &mut Value, preset: &str) {
             p["memory"] = json!(16);
         }
         "mac-intel" => {
+            p["browserVersion"] = json!("131.0.0.0");
+            p["userAgent"] = json!(ua("macOS", "131.0.0.0"));
             p["webglRenderer"] = json!("ANGLE (Intel Iris Plus Graphics, OpenGL 4.1)");
             p["webglVendor"] = json!("Google Inc. (Intel)");
             p["screen"] = json!("1440x900");
         }
+        "linux" => {
+            p["browserVersion"] = json!("131.0.0.0");
+            p["userAgent"] = json!(ua("Linux", "131.0.0.0"));
+            p["screen"] = json!("1920x1080");
+        }
+        "android" => {
+            p["browserVersion"] = json!("131.0.0.0");
+            p["userAgent"] = json!(ua("Android", "131.0.0.0"));
+            p["screen"] = json!("360x800");
+        }
         _ => {}
     }
+}
+pub fn regenerate_fingerprint(p: &mut Value) {
+    let os = if s(p, "os").is_empty() {
+        "Windows".to_owned()
+    } else {
+        s(p, "os").to_owned()
+    };
+    let prev = p["seed"].as_u64().unwrap_or(104729);
+    let next = prev
+        .wrapping_mul(6364136223846793005)
+        .wrapping_add(1442695040888963407)
+        % 2_147_483_647;
+    let seed = if next == prev {
+        next.wrapping_add(7)
+    } else {
+        next
+    };
+    p["seed"] = json!(seed);
+    let sc = screens(&os);
+    if !sc.is_empty() {
+        p["screen"] = json!(sc[(seed as usize) % sc.len()]);
+    }
+    let cs = cores(&os);
+    if !cs.is_empty() {
+        p["cores"] = json!(cs[((seed / 3) as usize) % cs.len()]);
+    }
+    let rs = ram(&os);
+    if !rs.is_empty() {
+        p["memory"] = json!(rs[((seed / 7) as usize) % rs.len()]);
+    }
+    let versions = [
+        "128.0.0.0",
+        "130.0.0.0",
+        "131.0.0.0",
+        "133.0.0.0",
+        "134.0.0.0",
+    ];
+    let ver = versions[((seed / 11) as usize) % versions.len()];
+    p["browserVersion"] = json!(ver);
+    p["userAgent"] = json!(ua(&os, ver));
+    if s(p, "_webglMetaMode") != "Real" {
+        let gs = gpus(&os);
+        if !gs.is_empty() {
+            let gpu = gs[((seed / 13) as usize) % gs.len()];
+            p["webglRenderer"] = json!(gpu);
+            p["webglVendor"] = json!(vendor(gpu));
+        }
+    }
+}
+pub fn next_profile_name(profiles: &[Value]) -> String {
+    let used: BTreeSet<String> = profiles
+        .iter()
+        .map(|p| s(p, "name").trim().to_ascii_lowercase())
+        .collect();
+    for n in 1..=9999 {
+        let candidate = format!("profile {n}");
+        if !used.contains(&candidate) {
+            return candidate;
+        }
+    }
+    "profile 1".into()
 }
 pub fn change_locale(p: &mut Value, locale: &str) {
     p["locale"] = json!(locale);
     p["timezone"] = json!(zone(locale));
 }
 pub fn new_profile(folder: &str, engine: &str) -> Value {
-    let mut p = json!({"name":"","folder":if folder=="All profiles"{"Facebook Ads"}else{folder},"status":"stopped","os":"Windows","tags":[],"engine":if engine.is_empty(){Value::Null}else{json!(engine)},"browser":"Chrome","browserVersion":"128.0.0.0","canvas":"Noise","webrtc":"Altered","audio":"Noise","fonts":"Masked","locale":"en-US","timezone":"America/New_York","geo":"Prompt","mediaVideo":1,"mediaAudio":1,"dnt":false,"proxy":null,"notes":"","startupUrls":"","extensions":"","bookmarks":"","launchArgs":"","dns":"","ipBased":[],"clearOnStart":[],"switchedOff":[],"lastActive":"never","_new":true});
+    let mut p = json!({"name":"","folder":if folder=="All profiles"{"Facebook Ads"}else{folder},"status":"stopped","os":"Windows","tags":[],"engine":if engine.is_empty(){Value::Null}else{json!(engine)},"browser":"Chrome","browserVersion":"128.0.0.0","canvas":"Noise","webrtc":"Altered","audio":"Noise","fonts":"Masked","clientRects":"Noise","webglImage":"Noise","mediaDevices":"Masked","locale":"en-US","timezone":"America/New_York","geo":"Prompt","mediaVideo":1,"mediaAudio":1,"mediaSpeakers":1,"dnt":false,"proxy":null,"notes":"","startupUrls":"","extensions":"","bookmarks":"","launchArgs":"","dns":"","ipBased":["timezone","languages","geolocation"],"clearOnStart":[],"switchedOff":[],"lastActive":"never","_new":true,"_osPreset":"win10","_geoLat":"0","_geoLon":"0","_geoAccuracy":50,"_webglMetaMode":"Mask","_startUrlMode":"previous"});
     change_os(&mut p, "Windows");
     p
 }
@@ -383,7 +492,19 @@ pub fn split_tags(text: &str) -> Vec<String> {
 }
 pub fn without_marker(mut p: Value) -> Value {
     if let Some(o) = p.as_object_mut() {
-        o.remove("_passwordSet");
+        for key in [
+            "_passwordSet",
+            "_osPreset",
+            "_geoLat",
+            "_geoLon",
+            "_geoAccuracy",
+            "_webglMetaMode",
+            "_fontsEditOpen",
+            "_extEditOpen",
+            "_startUrlMode",
+        ] {
+            o.remove(key);
+        }
     }
     p
 }

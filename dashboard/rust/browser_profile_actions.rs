@@ -185,7 +185,10 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 &document(),
                 from_dark,
                 move || {
-                    change(|app| app.theme = next.into());
+                    change(|app| {
+                        app.theme_pref = next.into();
+                        app.theme = next.into();
+                    });
                     draw();
                 },
                 sync_native_theme,
@@ -246,6 +249,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             change(|a| a.add_menu_open = false);
             let mut p = new_profile(&a.folder, a.default_engine());
             p["id"] = json!(local_id());
+            p["name"] = json!(next_profile_name(&a.profiles));
             open_editor(p).await;
         }
         "edit" => {
@@ -306,7 +310,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 let on = v.contains(&signal.to_owned());
                 if act == "timezone-manual" || on && act == "ip" {
                     v.retain(|v| v != signal);
-                } else if ed.draft["proxy"].is_object() && !on {
+                } else if !on {
                     v.push(signal.into());
                 }
                 ed.draft["ipBased"] = json!(v);

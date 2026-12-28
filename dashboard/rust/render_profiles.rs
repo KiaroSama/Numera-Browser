@@ -85,9 +85,9 @@ pub fn profiles(a: &App) -> String {
                 let checked = a.profile_columns.iter().any(|k| k == key);
                 let _ = write!(
                     o,
-                    r#"<button type="button" role="checkbox" aria-checked="{checked}" class="gl-col-item{}" data-action="toggle-column" data-id="{key}"><span class="ps-keep-box">{}</span><span>{label}</span></button>"#,
+                    r#"<button type="button" role="checkbox" aria-checked="{checked}" class="gl-col-item{}" data-action="toggle-column" data-id="{key}"><span class="gl-col-eye">{}</span><span>{label}</span></button>"#,
                     if checked { " on" } else { "" },
-                    if checked { "✓" } else { "" }
+                    icon_at(if checked { "eye" } else { "eye-off" }, 14)
                 );
             }
             o.push_str("</div>");
@@ -319,6 +319,25 @@ pub fn profiles(a: &App) -> String {
                 if running { "Stop" } else { "Run" }
             );
             let note_first = s(p, "notes").lines().next().unwrap_or("").trim();
+            let note_cell = if a.editing_note_profile == id {
+                format!(
+                    r#"<div class="gl-note-edit"><input class="ps-in" type="text" data-scope="inline-note" data-field="note" value="{}" aria-label="Edit note for {}">{}</div>"#,
+                    e(&a.form["inlineNote"]),
+                    escape(&pname),
+                    button("commit-note", id, "Save", "ps-btn primary sm", false)
+                )
+            } else {
+                format!(
+                    r#"<button type="button" class="gl-note-btn" data-action="edit-note" data-id="{}" title="{}">{}</button>"#,
+                    escape(id),
+                    e(&p["notes"]),
+                    if note_first.is_empty() {
+                        "Add note".into()
+                    } else {
+                        escape(note_first)
+                    }
+                )
+            };
             let proxy_type = if p["proxy"].is_object() {
                 let ty = s(&p["proxy"], "type").to_ascii_lowercase();
                 let co = s(&p["proxy"], "country");
@@ -330,28 +349,48 @@ pub fn profiles(a: &App) -> String {
             } else {
                 "Direct".into()
             };
-            let proxy_loc = if p["proxy"].is_object() {
+            let proxy_label = if p["proxy"].is_object() {
                 let host = s(&p["proxy"], "host");
                 if host.is_empty() {
-                    "—".into()
+                    "Configure proxy".into()
                 } else {
                     escape(host)
                 }
             } else {
-                "—".into()
+                "Without proxy".into()
             };
+            let mut proxy_cell = format!(
+                r#"<div class="gl-proxy-cell-wrap"><button type="button" class="gl-proxy-trigger" data-action="quick-proxy" data-id="{}" aria-expanded="{}">{proxy_label}{}</button>"#,
+                escape(id),
+                a.quick_proxy_profile == id,
+                icon_at("chevron-down", 12)
+            );
+            if a.quick_proxy_profile == id {
+                proxy_cell.push_str(r#"<div class="gl-quick-proxy-pop" role="menu" aria-label="Quick proxy selector">"#);
+                proxy_cell.push_str(&format!(
+                    r#"<button type="button" role="menuitem" data-action="apply-quick-proxy" data-id="{}|"><span>Without proxy</span><span>Direct</span></button>"#,
+                    escape(id)
+                ));
+                for px in &a.pool {
+                    let pid = s(px, "id");
+                    let _ = write!(
+                        proxy_cell,
+                        r#"<button type="button" role="menuitem" data-action="apply-quick-proxy" data-id="{}|{}"><span>{}</span><span>{}</span></button>"#,
+                        escape(id),
+                        escape(pid),
+                        escape(s(px, "host")),
+                        escape(s(px, "type"))
+                    );
+                }
+                proxy_cell.push_str("</div>");
+            }
+            proxy_cell.push_str("</div>");
             let _ = write!(
                 o,
-                r#"<td class="gl-col-state"><span class="gl-state-cell"><span class="ps-status {}" title="{status_label}"></span><span>{status_label}</span></span></td><td class="gl-col-notes" title="{}">{}</td><td class="gl-col-ptype">{}</td><td class="gl-col-ploc">{}</td>"#,
-                escape(status_raw),
-                e(&p["notes"]),
-                if note_first.is_empty() {
-                    "".into()
-                } else {
-                    escape(note_first)
-                },
+                r#"<td class="gl-col-state"><span class="gl-state-cell"><span class="gl-state-dot{}" title="{status_label}"></span><span>{}</span></span></td><td class="gl-col-notes">{note_cell}</td><td class="gl-col-ptype">{}</td><td class="gl-col-ploc">{proxy_cell}</td>"#,
+                if running { " running" } else { "" },
+                if running { "running" } else { "ready" },
                 escape(&proxy_type),
-                proxy_loc,
             );
             if show_env {
                 let _ = write!(
@@ -400,39 +439,47 @@ pub fn profiles(a: &App) -> String {
                     e(&p["lastActive"]),
                 );
             }
+            let menu_open = a.row_menu_profile == id;
             let _ = write!(
                 o,
-                r#"<td class="gl-col-actions"><div class="ps-actions gl-hover-actions"><button type="button" class="gl-inline-settings" data-action="drawer" data-id="{}" aria-label="Quick settings for {}" title="Quick settings">{}</button>"#,
+                r#"<td class="gl-col-actions"><div class="ps-actions gl-hover-actions"><button type="button" class="gl-inline-settings" data-action="drawer" data-id="{}" aria-label="Quick settings for {}" title="Settings">Settings {}</button><div class="gl-row-menu-wrap"><button type="button" class="gl-icon-btn" data-action="row-menu" data-id="{}" aria-label="More actions for {}" aria-expanded="{menu_open}">{}</button>"#,
                 escape(id),
                 escape(&pname),
-                icon_at("settings", 13),
+                icon_at("chevron-right", 12),
+                escape(id),
+                escape(&pname),
+                icon_at("more", 15),
             );
-            for (act, title, ic) in [
-                ("audit-profile", "Audit fingerprint", "shield"),
-                ("edit", "Edit", "edit"),
-                ("clone", "Clone", "clone"),
-                ("delete-profile", "Delete", "delete"),
-            ] {
-                o.push_str(&action_labeled(
-                    act,
-                    id,
-                    title,
-                    &format!("{title} {pname}"),
-                    ic,
-                    a.busy,
-                ));
+            if menu_open {
+                let ip_item = if a.live() {
+                    format!(
+                        r#"<button type="button" role="menuitem" data-action="profile-ip-check" data-id="{}">{} Check IP</button>"#,
+                        escape(id),
+                        icon_at("search", 13)
+                    )
+                } else {
+                    String::new()
+                };
+                let _ = write!(
+                    o,
+                    r#"<div class="gl-row-menu" role="menu" aria-label="Profile actions"><button type="button" role="menuitem" data-action="edit" data-id="{}">{} Settings</button><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{}|overview">{} Folders</button><button type="button" role="menuitem" data-action="clone" data-id="{}">{} Clone</button><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{}|cookies">{} Cookies</button><button type="button" role="menuitem" data-action="audit-profile" data-id="{}">{} Audit</button>{ip_item}<button type="button" role="menuitem" data-action="copy-profile-id" data-id="{}">{} Copy ID</button><button type="button" role="menuitem" class="danger" data-action="delete-profile" data-id="{}">{} Delete</button></div>"#,
+                    escape(id),
+                    icon_at("settings", 13),
+                    escape(id),
+                    icon_at("folder", 13),
+                    escape(id),
+                    icon_at("clone", 13),
+                    escape(id),
+                    icon_at("cookie", 13),
+                    escape(id),
+                    icon_at("shield", 13),
+                    escape(id),
+                    icon_at("copy", 13),
+                    escape(id),
+                    icon_at("trash", 13),
+                );
             }
-            if a.live() {
-                o.push_str(&action_labeled(
-                    "profile-ip-check",
-                    id,
-                    "Check IP readiness",
-                    &format!("Check IP readiness for {pname}"),
-                    "search",
-                    a.busy,
-                ));
-            }
-            o.push_str("</div>");
+            o.push_str("</div></div>");
             if let Some(result) = a.ip_checks.get(id) {
                 o.push_str(&release::ip_readiness(result));
             }
@@ -530,9 +577,35 @@ pub fn summary(p: &Value) -> String {
         ("Browser", browser_text, false),
         ("User-Agent", text(&p["userAgent"]), true),
         ("Resolution", text(&p["screen"]), true),
-        ("Languages", text(&p["locale"]), false),
-        ("Timezone", text(&p["timezone"]), true),
-        ("Geolocation", text(&p["geo"]), true),
+        (
+            "Languages",
+            if strings(&p["ipBased"]).contains(&"languages".into()) {
+                "based on ip".into()
+            } else {
+                text(&p["locale"])
+            },
+            false,
+        ),
+        (
+            "Timezone",
+            if strings(&p["ipBased"]).contains(&"timezone".into()) {
+                "based on ip".into()
+            } else {
+                text(&p["timezone"])
+            },
+            true,
+        ),
+        (
+            "Geolocation",
+            if s(p, "geo").eq_ignore_ascii_case("block") {
+                "block".into()
+            } else if strings(&p["ipBased"]).contains(&"geolocation".into()) {
+                format!("{} (based on ip)", s(p, "geo"))
+            } else {
+                text(&p["geo"])
+            },
+            true,
+        ),
         ("WebRTC", text(&p["webrtc"]), true),
         ("Canvas", text(&p["canvas"]), true),
         (
@@ -545,7 +618,16 @@ pub fn summary(p: &Value) -> String {
             p["webglImage"].as_str().unwrap_or("noise").into(),
             true,
         ),
-        ("WebGL Vendor", text(&p["webglVendor"]), true),
+        (
+            "WebGL Vendor",
+            if s(p, "_webglMetaMode").eq_ignore_ascii_case("real") || s(p, "webglVendor").is_empty()
+            {
+                "real".into()
+            } else {
+                text(&p["webglVendor"])
+            },
+            true,
+        ),
         ("Audio Context", text(&p["audio"]), true),
         (
             "Fonts",

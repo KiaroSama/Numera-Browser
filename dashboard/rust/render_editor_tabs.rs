@@ -5,43 +5,35 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
     let mut o = String::with_capacity(3072);
     match tab {
         "overview" => {
-            o.push_str(&select(
-                "editor",
-                "osPreset",
-                "Device preset (6 OS targets)",
-                &p["osPreset"],
-                std::iter::once((String::new(), "Custom / match OS".into()))
-                    .chain(
-                        OS_PRESETS
-                            .iter()
-                            .filter(|(_, _, base)| !camoufox || *base != "Android")
-                            .map(|(id, label, _)| ((*id).into(), (*label).into())),
-                    )
-                    .collect(),
+            let active_preset = os_preset_for(p);
+            o.push_str(
+                r#"<div class="ps-field"><span class="ps-flabel">Operating System</span><div class="ps-seg gl-os-pills" role="group" aria-label="Operating System">"#,
+            );
+            for (id, label, base_os) in OS_PRESETS {
+                let short = if id == "mac-arm" { "Mac ARM" } else { label };
+                let disabled = camoufox && base_os == "Android";
+                o.push_str(&button(
+                    "pick",
+                    &format!("editor|osPreset|{id}"),
+                    short,
+                    if active_preset == id { "on" } else { "" },
+                    disabled,
+                ));
+            }
+            o.push_str("</div></div>");
+            o.push_str(
+                r#"<p class="gl-overview-hint">It's recommended to use the same operating system as yours to make the fingerprint more consistent and reliable.</p>"#,
+            );
+            o.push_str(&button(
+                "regen-fingerprint",
+                "",
+                "New Fingerprint",
+                "ps-btn gl-btn-outline-accent",
                 false,
             ));
-            o.push_str(&row(seg(
-                "editor",
-                "os",
-                "Operating system",
-                s(p, "os"),
-                if camoufox { &OS[..3] } else { &OS },
-            ) + &input(
-                "editor",
-                "browserVersion",
-                "Browser version",
-                &p["browserVersion"],
-                "text",
-                "128.0.0.0",
-            )));
-            o.push_str(&textarea(
-                "editor",
-                "userAgent",
-                "User-Agent",
-                &p["userAgent"],
-                2,
-                "",
-            ));
+            o.push_str(
+                r#"<details class="gl-extra-details"><summary>Launch engine, tags &amp; notes</summary><div class="gl-extra-body">"#,
+            );
             o.push_str(&select(
                 "editor",
                 "engine",
@@ -80,6 +72,7 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                 3,
                 "Notes about this profile…",
             ));
+            o.push_str("</div></details>");
             let needs_migration = p["_new"] != true
                 && ed.capabilities.as_ref().is_some_and(|res| {
                     res.as_ref().is_ok_and(|c| {
@@ -92,7 +85,9 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
         }
         "proxy" => {
             let has_proxy = p["proxy"].is_object();
-            o.push_str(r#"<div class="gl-proxy-mode-row"><div class="gl-proxy-pills" role="group" aria-label="Proxy mode">"#);
+            o.push_str(
+                r#"<div class="gl-proxy-mode-row"><div class="gl-proxy-pills" role="group" aria-label="Proxy mode">"#,
+            );
             o.push_str(&button(
                 if has_proxy { "noop" } else { "toggle-proxy" },
                 "",
@@ -101,108 +96,126 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                 false,
             ));
             o.push_str(&button(
-                if has_proxy { "toggle-proxy" } else { "noop" },
+                if !has_proxy { "noop" } else { "toggle-proxy" },
                 "",
                 "Without proxy",
                 if !has_proxy { "on" } else { "" },
                 false,
             ));
-            o.push_str("</div>");
-            o.push_str(&button(
-                "paste-proxy",
-                "",
-                &icon_at("clone", 14),
-                "gl-proxy-paste",
-                false,
-            ).replacen("<button ", r#"<button title="Paste proxy string (host:port:user:pass)" aria-label="Paste proxy" "#, 1));
-            o.push_str("</div>");
-            if p["proxy"].is_object() {
-                if !a.pool.is_empty() {
-                    let pick = a.pool.iter().find(|x| {
-                        x["host"] == p["proxy"]["host"]
-                            && text(&x["port"]) == text(&p["proxy"]["port"])
-                    });
-                    let mut options = vec![(String::new(), "— manual entry —".into())];
-                    options.extend(a.pool.iter().map(|x| {
-                        (
-                            s(x, "id").into(),
-                            format!(
-                                "{}:{} · {}",
-                                s(x, "host"),
-                                text(&x["port"]),
-                                s(x, "country")
-                            ),
-                        )
-                    }));
-                    o.push_str(&select(
-                        "form",
-                        "poolPick",
-                        "Saved proxy",
-                        &pick.map(|p| p["id"].clone()).unwrap_or(Value::Null),
-                        options,
-                        false,
-                    ));
+            o.push_str(&format!(
+                r#"</div><button type="button" class="gl-proxy-paste" data-action="paste-proxy" title="Paste proxy from clipboard" aria-label="Paste proxy from clipboard">{}</button></div>"#,
+                icon_at("clipboard", 15)
+            ));
+            if has_proxy {
+                let mut saved_opts = vec![(String::new(), "Select saved proxy".into())];
+                for px in &a.pool {
+                    let pid = s(px, "id");
+                    let label = format!(
+                        "{}://{}:{} ({})",
+                        s(px, "type").to_lowercase(),
+                        s(px, "host"),
+                        text(&px["port"]),
+                        if s(px, "country").is_empty() {
+                            "—"
+                        } else {
+                            s(px, "country")
+                        }
+                    );
+                    saved_opts.push((pid.into(), label));
                 }
-                let mut countries = COUNTRIES.to_vec();
-                let country = s(&p["proxy"], "country");
-                if !country.is_empty() && !countries.contains(&country) {
-                    countries.insert(0, country);
+                o.push_str(r#"<div class="gl-narrow-field">"#);
+                o.push_str(&select(
+                    "editor-saved-proxy",
+                    "savedProxy",
+                    "Choose saved proxy",
+                    &Value::Null,
+                    saved_opts,
+                    a.pool.is_empty(),
+                ));
+                o.push_str("</div>");
+                o.push_str(
+                    r#"<hr class="gl-proxy-sep"><div class="gl-subsec">Add or edit proxy</div>"#,
+                );
+                let cur_type = s(&p["proxy"], "type").to_ascii_uppercase();
+                o.push_str(r#"<div class="ps-field"><span class="ps-flabel">Proxy Type, Host and Port</span><div class="gl-proxy-combined">"#);
+                o.push_str(
+                    r#"<select id="editor-proxy-type" class="ps-in gl-proxy-type" data-scope="editor" data-field="proxy.type" aria-label="Proxy type">"#,
+                );
+                for (val, label) in [
+                    ("HTTP", "HTTP Proxy"),
+                    ("SOCKS5", "SOCKS5"),
+                    ("SOCKS4", "SOCKS4"),
+                    ("HTTPS", "HTTPS"),
+                ] {
+                    let sel = if cur_type == val || (cur_type.is_empty() && val == "HTTP") {
+                        " selected"
+                    } else {
+                        ""
+                    };
+                    let _ = write!(o, r#"<option value="{val}"{sel}>{label}</option>"#);
                 }
-                o.push_str(&row(select(
+                let _ = write!(
+                    o,
+                    r#"</select><input id="editor-proxy-host" class="ps-in gl-proxy-host" type="text" data-scope="editor" data-field="proxy.host" value="{}" placeholder="IP Address" aria-label="Proxy host"><input id="editor-proxy-port" class="ps-in gl-proxy-port mono" type="text" data-scope="editor" data-field="proxy.port" value="{}" placeholder="port" aria-label="Proxy port"><button type="button" class="gl-proxy-clear" data-action="clear-proxy" title="Clear proxy fields" aria-label="Clear proxy fields">{}</button></div></div>"#,
+                    e(&p["proxy"]["host"]),
+                    e(&p["proxy"]["port"]),
+                    icon_at("trash", 15)
+                );
+                o.push_str(r#"<div class="gl-narrow-field">"#);
+                o.push_str(&input(
                     "editor",
-                    "proxy.type",
-                    "Proxy type",
-                    &p["proxy"]["type"],
-                    opts(&["HTTP", "HTTPS", "SOCKS5"]),
-                    false,
-                ) + &select(
+                    "proxy.user",
+                    "Login",
+                    &p["proxy"]["user"],
+                    "text",
+                    "Proxy Username",
+                ));
+                let _ = write!(
+                    o,
+                    r#"<div class="ps-field"><label class="ps-flabel" for="editor-proxy-pass">Password</label><div class="gl-pass-wrap"><input id="editor-proxy-pass" class="ps-in mono" type="{}" data-scope="editor" data-field="proxy.pass" value="{}" placeholder="Proxy Password"><button type="button" class="gl-pass-eye" data-action="toggle-pass-vis" aria-label="{}">{}</button></div></div>"#,
+                    if a.show_proxy_pass {
+                        "text"
+                    } else {
+                        "password"
+                    },
+                    e(&p["proxy"]["pass"]),
+                    if a.show_proxy_pass {
+                        "Hide password"
+                    } else {
+                        "Show password"
+                    },
+                    icon_at(if a.show_proxy_pass { "eye-off" } else { "eye" }, 15)
+                );
+                let mut countries = vec![(String::new(), "Auto / unspecified".into())];
+                countries.extend(COUNTRIES.iter().map(|c| ((*c).into(), (*c).into())));
+                let cur_co = s(&p["proxy"], "country");
+                if !cur_co.is_empty() && !COUNTRIES.contains(&cur_co) {
+                    countries.push((cur_co.into(), cur_co.into()));
+                }
+                o.push_str(&select(
                     "editor",
                     "proxy.country",
                     "Country",
                     &p["proxy"]["country"],
-                    opts(&countries),
+                    countries,
                     false,
-                )));
-                o.push_str(&row(input(
-                    "editor",
-                    "proxy.host",
-                    "Host",
-                    &p["proxy"]["host"],
-                    "text",
-                    "host.proxy.io",
-                ) + &input(
-                    "editor",
-                    "proxy.port",
-                    "Port",
-                    &p["proxy"]["port"],
-                    "text",
-                    "8080",
-                )));
-                o.push_str(&row(input(
-                    "editor",
-                    "proxy.user",
-                    "Username",
-                    &p["proxy"]["user"],
-                    "text",
-                    "",
-                ) + &input(
-                    "editor",
-                    "proxy.pass",
-                    "Password",
-                    &p["proxy"]["pass"],
-                    "password",
-                    "",
-                )));
+                ));
+                o.push_str("</div>");
                 o.push_str(r#"<div class="gl-inline-actions">"#);
-                for (k, l) in [("proxy-test", "Check proxy"), ("dns", "DNS leak test")] {
-                    o.push_str(&button(
-                        "probe",
-                        k,
-                        l,
-                        "ps-btn ghost sm",
-                        !a.live() || p["_new"] == true || a.busy,
-                    ));
-                }
+                o.push_str(&button(
+                    "probe",
+                    "proxy-test",
+                    "Check Proxy",
+                    "ps-btn primary sm",
+                    !a.live() || p["_new"] == true || a.busy,
+                ));
+                o.push_str(&button(
+                    "probe",
+                    "dns",
+                    "DNS leak test",
+                    "ps-btn ghost sm",
+                    !a.live() || p["_new"] == true || a.busy,
+                ));
                 o.push_str("</div>");
                 o.push_str(&probe(&ed.probe));
             } else {
@@ -214,67 +227,127 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
         "timezone" => {
             let (zones, valid) = parity::browser_zones(s(p, "timezone"));
             o.push_str(&timezone(p, &zones, valid));
-            o.push_str(
-                r#"<div class="gl-switch-row"><span class="gl-switch-label">Fill language based on the external IP</span>"#,
-            );
-            o.push_str(&ip_switch(p, "languages"));
-            o.push_str("</div>");
-            o.push_str(&select(
-                "editor",
-                "locale",
-                "Locale & languages",
-                &p["locale"],
-                LOCALES.map(|(v, _)| (v.into(), v.into())).to_vec(),
-                strings(&p["ipBased"]).contains(&"languages".into()),
-            ));
-            let _ = write!(
-                o,
-                r#"<div class="ps-lang-preview"><span>Accept-Language</span><code>{}</code></div>"#,
-                escape(&accept_language(s(p, "locale")))
-            );
         }
         "extensions" => {
-            o.push_str(&textarea(
-                "editor",
-                "extensions",
-                "Unpacked extension folders (one per line)",
-                &p["extensions"],
-                6,
-                "C:\\tools\\metamask\n/home/me/ext/ublock",
+            let lines: Vec<String> = s(p, "extensions")
+                .lines()
+                .map(str::trim)
+                .filter(|l| !l.is_empty())
+                .map(str::to_owned)
+                .collect();
+            let open = p["_extEditOpen"] == true || !lines.is_empty();
+            o.push_str(&button(
+                "toggle-ext-editor",
+                "",
+                "Add extensions",
+                "ps-btn primary sm",
+                false,
             ));
+            if !lines.is_empty() {
+                o.push_str(r#"<div class="gl-ext-chips">"#);
+                for (idx, line) in lines.iter().enumerate() {
+                    let short = line.rsplit(['\\', '/']).next().unwrap_or(line);
+                    let _ = write!(
+                        o,
+                        r#"<span class="gl-ext-chip" title="{}">{}<button type="button" data-action="remove-ext-line" data-id="{idx}" aria-label="Remove {}">×</button></span>"#,
+                        escape(line),
+                        escape(short),
+                        escape(short)
+                    );
+                }
+                o.push_str("</div>");
+            }
+            if open {
+                o.push_str(r#"<div style="margin-top:14px;max-width:480px">"#);
+                o.push_str(&textarea(
+                    "editor",
+                    "extensions",
+                    "Unpacked extension folders (one per line)",
+                    &p["extensions"],
+                    5,
+                    "C:\\tools\\ublock\n/home/me/ext/ublock",
+                ));
+                o.push_str("</div>");
+            } else {
+                o.push_str(&hint(
+                    "No extensions added yet. Select Add extensions to attach unpacked folders.",
+                ));
+            }
         }
         "bookmarks" => {
+            o.push_str(r#"<div style="max-width:480px">"#);
             o.push_str(&textarea(
                 "editor",
                 "bookmarks",
                 "Edit Bookmarks",
                 &p["bookmarks"],
                 10,
-                "One per line — Name | https://url, or just the URL",
+                "Example: Docs | https://example.org",
             ));
+            o.push_str(&hint(
+                "Enter one bookmark per line as Title | https://url, or just the URL.",
+            ));
+            o.push_str("</div>");
         }
         "geolocation" => {
-            o.push_str(&seg(
-                "editor",
-                "geo",
-                "Geolocation",
-                if s(p, "geo").is_empty() {
-                    "Prompt"
-                } else {
-                    s(p, "geo")
-                },
-                &["Prompt", "Allow", "Block"],
-            ));
-            o.push_str(
-                r#"<div class="gl-switch-row"><span class="gl-switch-label">Fill geolocation based on the external IP</span>"#,
-            );
-            o.push_str(&ip_switch(p, "geolocation"));
+            let mode = if s(p, "geo").is_empty() {
+                "Prompt"
+            } else {
+                s(p, "geo")
+            };
+            let is_block = mode.eq_ignore_ascii_case("block");
+            let auto = strings(&p["ipBased"]).contains(&"geolocation".into());
+            o.push_str(r#"<div class="gl-pill-info-row"><div class="ps-seg" role="group" aria-label="Geolocation">"#);
+            for opt in ["Prompt", "Allow", "Block"] {
+                o.push_str(&button(
+                    "pick",
+                    &format!("editor|geo|{opt}"),
+                    opt,
+                    if mode.eq_ignore_ascii_case(opt) {
+                        "on"
+                    } else {
+                        ""
+                    },
+                    false,
+                ));
+            }
             o.push_str("</div>");
-            let acc = p["geoAccuracy"].as_u64().unwrap_or(50).clamp(10, 100);
-            let _ = write!(
-                o,
-                r#"<div class="ps-field"><label class="ps-flabel" for="editor-geoAccuracy">Accuracy ({acc} m)</label><input id="editor-geoAccuracy" class="ps-geo-slider" type="range" min="10" max="100" step="5" value="{acc}" data-scope="editor" data-field="geoAccuracy"></div>"#
-            );
+            o.push_str(&info_tip("Prompt asks before sharing location; Allow returns IP or custom coordinates; Block denies access."));
+            if !is_block && !auto {
+                let _ = write!(
+                    o,
+                    r#"<span class="gl-warn-ico" title="Manual coordinates may not match your proxy IP">{}</span>"#,
+                    icon_at("warning", 15)
+                );
+            }
+            o.push_str("</div>");
+            if !is_block {
+                let _ = write!(
+                    o,
+                    r#"<div class="gl-switch-line"><div class="gl-switch-row"><span class="gl-switch-label">Fill geolocation based on the external IP</span>{}</div></div>"#,
+                    ip_switch(p, "geolocation")
+                );
+                if !auto {
+                    let acc = p["_geoAccuracy"].as_u64().unwrap_or(100).clamp(10, 5000);
+                    let zero = json!("0");
+                    let lat = if p["_geoLat"].is_null() {
+                        &zero
+                    } else {
+                        &p["_geoLat"]
+                    };
+                    let lon = if p["_geoLon"].is_null() {
+                        &zero
+                    } else {
+                        &p["_geoLon"]
+                    };
+                    let _ = write!(
+                        o,
+                        r#"<div class="gl-narrow-field">{}{}<div class="ps-field"><label class="ps-flabel" for="editor-geoAccuracy">Accuracy (meters) {acc}</label><input id="editor-geoAccuracy" class="gl-acc-slider" type="range" min="10" max="5000" step="10" value="{acc}" data-scope="editor" data-field="_geoAccuracy"></div></div>"#,
+                        input("editor", "_geoLat", "Latitude", lat, "text", "51.5074"),
+                        input("editor", "_geoLon", "Longitude", lon, "text", "-0.1278"),
+                    );
+                }
+            }
         }
         "cookies" => {
             if a.live() && p["_new"] != true {
@@ -295,332 +368,25 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                         a.busy,
                     ));
                 }
+                o.push_str("</div>");
                 o.push_str(&toggle(
                     "replace-cookies",
                     "",
-                    "Replace existing",
+                    "Replace existing cookies on import",
                     a.form["replaceCookies"] == true,
                     false,
                 ));
-                o.push_str("</div>");
             } else {
-                o.push_str(&hint(
-                    "Save this profile first and connect the engine to import or export cookies.",
-                ));
-            }
-            o.push_str(
-                r#"<div class="ps-field"><span class="ps-flabel">Clear on each launch</span>"#,
-            );
-            o.push_str(&keep(
-                p,
-                "clearOnStart",
-                &[
-                    ("cookies", "Cookies"),
-                    ("localStorage", "Local storage"),
-                    ("indexedDb", "IndexedDB"),
-                    ("sessions", "Open tabs"),
-                    ("history", "History"),
-                    ("passwords", "Saved passwords"),
-                    ("extensionData", "Extension data"),
-                    ("bookmarks", "Bookmarks"),
-                ],
-            ));
-            o.push_str("</div>");
-        }
-        "advanced" => {
-            if owns_identity(s(p, "engine")) {
-                o.push_str(&hint("Camoufox builds its own Firefox fingerprint from a persisted seed. Values below are stored for Chromium engines."));
-            }
-            o.push_str(&section("Hardware"));
-            let mut resolutions = vec![s(p, "screen")];
-            resolutions.extend(screens(s(p, "os")));
-            o.push_str(&row(select(
-                "editor",
-                "screen",
-                "Screen resolution",
-                &p["screen"],
-                current_options(&p["screen"], opts(&resolutions)),
-                false,
-            ) + &select(
-                "editor",
-                "cores",
-                "CPU cores",
-                &p["cores"],
-                current_options(
-                    &p["cores"],
-                    cores(s(p, "os"))
-                        .iter()
-                        .map(|v| (v.to_string(), v.to_string()))
-                        .collect(),
-                ),
-                false,
-            ) + &select(
-                "editor",
-                "memory",
-                "Memory (GB)",
-                &p["memory"],
-                current_options(
-                    &p["memory"],
-                    ram(s(p, "os"))
-                        .iter()
-                        .map(|v| (v.to_string(), v.to_string()))
-                        .collect(),
-                ),
-                false,
-            )));
-            let mut gpu = vec![s(p, "webglRenderer")];
-            gpu.extend(gpus(s(p, "os")));
-            o.push_str(&select(
-                "editor",
-                "webglRenderer",
-                "WebGL renderer (GPU)",
-                &p["webglRenderer"],
-                current_options(&p["webglRenderer"], opts(&gpu)),
-                false,
-            ));
-            o.push_str(
-                &input(
-                    "editor",
-                    "webglVendor",
-                    "WebGL vendor",
-                    &p["webglVendor"],
-                    "text",
-                    "Google Inc. (NVIDIA)",
-                )
-                .replace(
-                    "id=\"editor-webglVendor\"",
-                    "id=\"editor-webglVendor\" list=\"numera-webgl-vendors\"",
-                ),
-            );
-            o.push_str(r#"<datalist id="numera-webgl-vendors"><option value="Google Inc. (NVIDIA)"></option><option value="Google Inc. (AMD)"></option><option value="Google Inc. (Intel)"></option><option value="Google Inc. (Apple)"></option><option value="Google Inc. (Qualcomm)"></option><option value="Google Inc. (ARM)"></option></datalist>"#);
-            o.push_str(&section("Masking & Noise"));
-            for (k, l, options, default) in [
-                ("canvas", "Canvas", vec!["Noise", "Block", "Real"], "Noise"),
-                (
-                    "webrtc",
-                    "WebRTC",
-                    vec!["Altered", "Disabled", "Real"],
-                    "Altered",
-                ),
-                ("audio", "Audio context", vec!["Noise", "Real"], "Noise"),
-                ("fonts", "Fonts", vec!["Masked", "Real"], "Masked"),
-                (
-                    "clientRects",
-                    "Client rects",
-                    vec!["Noise", "Real"],
-                    "Noise",
-                ),
-                ("webglImage", "WebGL image", vec!["Noise", "Real"], "Noise"),
-                (
-                    "mediaDevices",
-                    "Media devices",
-                    vec!["Masked", "Real"],
-                    "Masked",
-                ),
-            ] {
-                o.push_str(&seg(
-                    "editor",
-                    k,
-                    l,
-                    if s(p, k).is_empty() { default } else { s(p, k) },
-                    &options,
-                ));
-            }
-            if !s(p, "fonts").eq_ignore_ascii_case("real") {
-                o.push_str(&textarea(
-                    "editor",
-                    "fontList",
-                    "Font list (one per line)",
-                    &p["fontList"],
-                    5,
-                    "Leave empty to use the OS default set",
-                ));
-                o.push_str(&hint(&format!(
-                    "Typical {} fonts: {}",
-                    s(p, "os"),
-                    font_hints(s(p, "os")).join(", ")
-                )));
-            }
-            o.push_str(&section("Network identity & Navigator"));
-            o.push_str(&seg(
-                "editor",
-                "mac_address_mode",
-                "MAC address",
-                if s(p, "mac_address_mode").is_empty() {
-                    "off"
-                } else {
-                    s(p, "mac_address_mode")
-                },
-                &["off", "manual", "generate", "noise"],
-            ));
-            o.push_str(&row(input(
-                "editor",
-                "mac_address",
-                "MAC address (AA:BB:CC:DD:EE:FF)",
-                &p["mac_address"],
-                "text",
-                "02:1A:2B:3C:4D:5E",
-            ) + &input(
-                "editor",
-                "device_name",
-                "Device name",
-                &p["device_name"],
-                "text",
-                "DESKTOP-NUMERA",
-            )));
-            o.push_str(&row(input(
-                "editor",
-                "mediaVideo",
-                "Cameras",
-                &p["mediaVideo"],
-                "number",
-                "",
-            ) + &input(
-                "editor",
-                "mediaAudio",
-                "Microphones",
-                &p["mediaAudio"],
-                "number",
-                "",
-            ) + &input(
-                "editor",
-                "mediaSpeakers",
-                "Speakers",
-                &p["mediaSpeakers"],
-                "number",
-                "",
-            )));
-            o.push_str(r#"<div class="ps-field" role="group" aria-label="Do Not Track"><span class="ps-flabel">Do Not Track</span>"#);
-            o.push_str(&toggle(
-                "dnt",
-                "",
-                if p["dnt"] == true { "On" } else { "Off" },
-                p["dnt"] == true,
-                false,
-            ));
-            o.push_str("</div>");
-            o.push_str(&section("Launch & DNS"));
-            o.push_str(&textarea(
-                "editor",
-                "startupUrls",
-                "Startup URLs (one per line)",
-                &p["startupUrls"],
-                2,
-                "https://example.org",
-            ));
-            o.push_str(&textarea(
-                "editor",
-                "launchArgs",
-                "Extra Chromium arguments (one per line)",
-                &p["launchArgs"],
-                2,
-                "--mute-audio",
-            ));
-            o.push_str(&keep(
-                p,
-                "switchedOff",
-                &[
-                    ("googleServices", "Google services"),
-                    ("systemExtensions", "Built-in Chromium extensions"),
-                ],
-            ));
-            o.push_str(&select(
-                "editor",
-                "dns",
-                "DNS resolver",
-                &if ["", "1.1.1.1", "8.8.8.8", "9.9.9.9", "94.140.14.14"].contains(&s(p, "dns")) {
-                    p["dns"].clone()
-                } else {
-                    json!("custom")
-                },
-                vec![
-                    ("".into(), "System default".into()),
-                    ("1.1.1.1".into(), "Cloudflare — 1.1.1.1".into()),
-                    ("8.8.8.8".into(), "Google — 8.8.8.8".into()),
-                    ("9.9.9.9".into(), "Quad9 — 9.9.9.9".into()),
-                    ("94.140.14.14".into(), "AdGuard — 94.140.14.14".into()),
-                    ("custom".into(), "Custom DoH endpoint…".into()),
-                ],
-                false,
-            ));
-            if !["", "1.1.1.1", "8.8.8.8", "9.9.9.9", "94.140.14.14"].contains(&s(p, "dns")) {
-                o.push_str(&input(
-                    "editor",
-                    "dns",
-                    "DoH endpoint URL",
-                    &p["dns"],
-                    "text",
-                    "https://doh.example.net/dns-query",
-                ));
-            }
-            o.push_str(&section("Warm-up"));
-            o.push_str(&select(
-                "form",
-                "preset",
-                "Vertical (sites to browse)",
-                &a.form["preset"],
-                PRESETS.map(|(v, l)| (v.into(), l.into())).to_vec(),
-                false,
-            ));
-            o.push_str(r#"<div class="gl-inline-actions">"#);
-            o.push_str(&button(
-                "warm-now",
-                "",
-                "Warm up 5 min",
-                "ps-btn ghost sm",
-                !a.live() || p["_new"] == true || a.busy,
-            ));
-            o.push_str(&toggle(
-                "schedule",
-                "",
-                "Schedule recurring warm-up",
-                a.schedule.is_object(),
-                !a.live() || p["_new"] == true || a.busy,
-            ));
-            o.push_str("</div>");
-            if a.schedule.is_object() {
-                o.push_str(&row(input(
-                    "schedule",
-                    "everyHours",
-                    "Every (hours)",
-                    &a.schedule["everyHours"],
-                    "number",
-                    "",
-                )
-                .replace(
-                    "type=\"number\"",
-                    &format!(
-                        "type=\"number\" min=\"0.25\" max=\"720\" step=\"0.25\" {}",
-                        if a.busy { "disabled" } else { "" }
-                    ),
-                ) + &select(
-                    "schedule",
-                    "preset",
-                    "Vertical",
-                    &a.schedule["preset"],
-                    PRESETS.map(|(v, l)| (v.into(), l.into())).to_vec(),
-                    a.busy,
-                )));
-            }
-            o.push_str(&section("Trust check"));
-            o.push_str(r#"<div class="gl-inline-actions">"#);
-            for (k, l) in [
-                ("trust", "Run trust check"),
-                ("tls", "Check TLS / JA3"),
-                ("align", "Auto-adjust"),
-            ] {
                 o.push_str(&button(
-                    "probe",
-                    k,
-                    l,
-                    "ps-btn ghost sm",
-                    !a.live() || p["_new"] == true || a.busy,
+                    "noop",
+                    "",
+                    "Import Cookies",
+                    "ps-btn gl-btn-outline-accent sm",
+                    true,
                 ));
-            }
-            o.push_str("</div>");
-            o.push_str(&probe(&ed.probe));
-            if p["_new"] != true {
-                o.push_str(&parity::profile_metadata(a, ed));
+                o.push_str(&hint(
+                    "Create this profile first to import or export JSON and Netscape cookies.",
+                ));
             }
         }
         _ => {}

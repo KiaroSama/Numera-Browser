@@ -18,12 +18,26 @@ pub fn start() -> Result<(), JsValue> {
                 .flatten()
                 .unwrap_or_default()
         });
-        state.theme = storage
+        state.theme_pref = storage
             .get_item("ps-theme")
             .ok()
             .flatten()
             .filter(|theme| theme == "light" || theme == "dark")
-            .unwrap_or_else(|| "dark".into());
+            .unwrap_or_else(|| "system".into());
+        state.theme = if state.theme_pref == "system" {
+            if window()
+                .match_media("(prefers-color-scheme: dark)")
+                .ok()
+                .flatten()
+                .is_some_and(|mq| mq.matches())
+            {
+                "dark".into()
+            } else {
+                "light".into()
+            }
+        } else {
+            state.theme_pref.clone()
+        };
         if let Ok(Some(raw)) = storage.get_item("numera.profileColumns") {
             state.profile_columns = raw
                 .split(',')
@@ -230,11 +244,38 @@ pub fn start() -> Result<(), JsValue> {
                 restore_last_focus();
             }
         } else if key.key() == "Escape" {
-            let had_overlay = !snapshot().audit_target.is_empty()
-                || !snapshot().modal.is_empty()
-                || snapshot().editor.is_some()
-                || !snapshot().update_approval.is_null();
+            let snap = snapshot();
+            let had_overlay = !snap.row_menu_profile.is_empty()
+                || !snap.quick_proxy_profile.is_empty()
+                || !snap.editing_note_profile.is_empty()
+                || snap.columns_open
+                || snap.profiles_more_open
+                || snap.add_menu_open
+                || !snap.drawer_profile.is_empty()
+                || !snap.audit_target.is_empty()
+                || !snap.modal.is_empty()
+                || snap.editor.is_some()
+                || !snap.update_approval.is_null();
             change(|a| {
+                if !a.row_menu_profile.is_empty()
+                    || !a.quick_proxy_profile.is_empty()
+                    || !a.editing_note_profile.is_empty()
+                    || a.columns_open
+                    || a.profiles_more_open
+                    || a.add_menu_open
+                {
+                    a.row_menu_profile.clear();
+                    a.quick_proxy_profile.clear();
+                    a.editing_note_profile.clear();
+                    a.columns_open = false;
+                    a.profiles_more_open = false;
+                    a.add_menu_open = false;
+                    return;
+                }
+                if !a.drawer_profile.is_empty() {
+                    a.drawer_profile.clear();
+                    return;
+                }
                 if !a.audit_target.is_empty() {
                     a.audit_target.clear();
                     return;

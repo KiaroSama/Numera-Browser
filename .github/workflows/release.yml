@@ -203,7 +203,12 @@ jobs:
             debs=(release-input/*.deb); images=(release-input/*.AppImage)
             test "${#debs[@]}" -eq 1 && test "${#images[@]}" -eq 1
             appimage_arch=x86_64
-            if [[ "$PLATFORM" == linux-arm64 ]]; then appimage_arch=aarch64; fi
+            if [[ "$PLATFORM" == linux-arm64 ]]; then
+              appimage_arch=aarch64
+              appimagetool_sha=f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158
+            else
+              appimagetool_sha=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+            fi
             appimage_name="Numera_Browser-$RELEASE_VERSION-$appimage_arch.AppImage"
             cp -- "${debs[0]}" "dist/$base.deb"
             cp -- "${images[0]}" "dist/$appimage_name"
@@ -214,6 +219,22 @@ jobs:
             image="$PWD/dist/$appimage_name"
             mkdir "$RUNNER_TEMP/numera-appimage-icon"
             (cd "$RUNNER_TEMP/numera-appimage-icon"; "$image" --appimage-extract .DirIcon; test -e squashfs-root/.DirIcon || test -L squashfs-root/.DirIcon)
+            # Embed AppImageUpdate info and emit a matching .zsync file for delta updates.
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends zsync
+            appimagetool="$RUNNER_TEMP/appimagetool-$appimage_arch.AppImage"
+            curl -fsSL "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-$appimage_arch.AppImage" -o "$appimagetool"
+            printf '%s  %s\n' "$appimagetool_sha" "$appimagetool" | sha256sum --check --strict
+            chmod +x "$appimagetool"
+            repack="$RUNNER_TEMP/numera-appimage-repack"
+            mkdir -p "$repack"
+            (cd "$repack" && "$image" --appimage-extract > /dev/null)
+            update_info="gh-releases-zsync|KiaroSama|Numera-Browser|latest|Numera_Browser-*-${appimage_arch}.AppImage.zsync"
+            (cd dist && ARCH="$appimage_arch" APPIMAGE_EXTRACT_AND_RUN=1 "$appimagetool" --no-appstream -u "$update_info" "$repack/squashfs-root" "$appimage_name")
+            test -s "dist/$appimage_name.zsync"
+            grep -q "^Filename: $appimage_name$" "dist/$appimage_name.zsync"
+            chmod +x "dist/$appimage_name"
+            readelf -p .upd_info "dist/$appimage_name" | grep -Fq "$update_info"
           fi
           cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci release-portable-archive "$stage" "dist/$base-portable.zip"
           cargo run --manifest-path tools/xtask/Cargo.toml --locked -- cli-package --target "$PLATFORM" --version "$RELEASE_VERSION" --bin-dir "$stage/engine" --out dist
@@ -263,15 +284,15 @@ jobs:
             cli="numera-browser-cli-$version-$platform"
             case "$platform" in
               windows-*) extras=("$base.msi" "$cli.zip") ;;
-              linux-x64) extras=("Numera_Browser-$version-x86_64.AppImage" "$base.deb" "$cli.tar.gz") ;;
-              linux-arm64) extras=("Numera_Browser-$version-aarch64.AppImage" "$base.deb" "$cli.tar.gz") ;;
+              linux-x64) extras=("Numera_Browser-$version-x86_64.AppImage" "Numera_Browser-$version-x86_64.AppImage.zsync" "$base.deb" "$cli.tar.gz") ;;
+              linux-arm64) extras=("Numera_Browser-$version-aarch64.AppImage" "Numera_Browser-$version-aarch64.AppImage.zsync" "$base.deb" "$cli.tar.gz") ;;
             esac
             for file in "$base-portable.zip" "$base-source.zip" "${extras[@]}"; do
               test -s "$file"
               test -s "$file.sig"
             done
           done
-          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 36
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 40
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
         with:
           toolchain: 1.101.0

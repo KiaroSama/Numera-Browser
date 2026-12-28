@@ -1,6 +1,9 @@
 use super::*;
 use ferrav::{Avatar, ColorOptions};
 
+#[path = "render_drawer_gologin.rs"]
+mod gologin;
+
 /// GoLogin-style right-hand Quick Profile Settings side drawer.
 pub fn quick_drawer(a: &App) -> String {
     let Some(p) = a.profiles.iter().find(|p| s(p, "id") == a.drawer_profile) else {
@@ -38,7 +41,7 @@ pub fn quick_drawer(a: &App) -> String {
     let mut o = String::with_capacity(2048);
     let _ = write!(
         o,
-        r#"<div class="gl-drawer-scrim" data-action="close-drawer" aria-hidden="true"></div><aside class="ps-drawer gl-quick-drawer" role="dialog" aria-modal="false" aria-label="Quick profile settings"><header class="gl-drawer-head"><span class="ps-identicon" style="width:36px;height:36px" aria-hidden="true">{avatar}</span><div class="gl-drawer-title-wrap"><h2 class="gl-drawer-title">{}</h2><span class="gl-drawer-sub">{} · {}</span></div>{}</header><div class="ps-drawer-body gl-drawer-body">"#,
+        r#"<div class="gl-drawer-scrim" data-action="close-drawer" aria-hidden="true"></div><aside class="ps-drawer gl-quick-drawer" role="dialog" aria-modal="false" aria-label="Quick profile settings"><header class="gl-drawer-head"><span class="ps-identicon" style="width:36px;height:36px" aria-hidden="true">{avatar}</span><div class="gl-drawer-title-wrap"><h2 class="gl-drawer-title">{}</h2><span class="gl-drawer-sub">{} · {} · {score}%</span></div>{}</header><div class="ps-drawer-body gl-drawer-body">"#,
         escape(name),
         escape(s(p, "folder")),
         if running { "Running" } else { "Ready" },
@@ -62,44 +65,10 @@ pub fn quick_drawer(a: &App) -> String {
             },
             a.busy
         ),
-        button("edit", id, "Edit profile", "ps-btn ghost sm", a.busy),
+        button("edit", id, "Open full editor", "ps-btn ghost sm", a.busy),
         button("audit-profile", id, "Audit", "ps-btn ghost sm", a.busy),
     );
-    o.push_str(&format!(
-        r#"<div class="gl-drawer-card"><div class="gl-drawer-card-h"><span>Profile summary</span><span class="gl-score">{score}%</span></div><dl class="gl-sum-dl">"#
-    ));
-    for (k, v) in [
-        ("OS", format!("{} ({})", s(p, "os"), s(p, "browserVersion"))),
-        ("Engine", engine_label(s(p, "engine")).into()),
-        ("Proxy", proxy_label),
-        ("Timezone", s(p, "timezone").into()),
-        ("Language", s(p, "locale").into()),
-        ("Screen", s(p, "screen").into()),
-        (
-            "Hardware",
-            format!("{} CPU · {} GB RAM", text(&p["cores"]), text(&p["memory"])),
-        ),
-        ("WebGL", s(p, "webglRenderer").into()),
-        ("WebRTC", s(p, "webrtc").into()),
-        ("Canvas", s(p, "canvas").into()),
-        ("Audio", s(p, "audio").into()),
-        ("Fonts", s(p, "fonts").into()),
-    ] {
-        let _ = write!(
-            o,
-            r#"<div class="gl-sum-row"><dt>{}</dt><dd>{}</dd></div>"#,
-            escape(k),
-            escape(if v.is_empty() { "Default" } else { &v })
-        );
-    }
-    o.push_str("</dl></div>");
-    if !s(p, "notes").is_empty() {
-        let _ = write!(
-            o,
-            r#"<div class="gl-drawer-card"><div class="gl-drawer-card-h"><span>Notes</span></div><p class="gl-drawer-note">{}</p></div>"#,
-            escape(s(p, "notes"))
-        );
-    }
+    o.push_str(&gologin::body_sections(a, p, id, &proxy_label));
     if !issues.is_empty() {
         let _ = write!(
             o,

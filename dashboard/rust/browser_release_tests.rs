@@ -40,6 +40,7 @@ async fn readiness_and_stop_are_scoped_to_the_clicked_or_selected_profile() {
         p["status"] = json!("running");
     }
     let h = mount(engine, false).await;
+    click("[data-action=row-menu][data-id=alpha]").await;
     click("[data-action=profile-ip-check][data-id=alpha]").await;
     until(|| visible().contains("IP check: ready")).await;
     assert!(visible().contains("192.0.2.1"));

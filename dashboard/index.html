@@ -15,7 +15,11 @@
          app - the hardcoded value that used to live here could never follow a
          theme switch. Repeated from app.css on purpose: this must work with
          no JS at all, so it cannot read from the bundle. */
-      :root { --boot-bg: #1e1f2b; color-scheme: dark; }
+      :root { --boot-bg: #ffffff; color-scheme: light; }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) { --boot-bg: #1e1f2b; color-scheme: dark; }
+      }
+      :root[data-theme="dark"] { --boot-bg: #1e1f2b; color-scheme: dark; }
       :root[data-theme="light"] { --boot-bg: #ffffff; color-scheme: light; }
       html, body, #root { margin: 0; padding: 0; height: 100vh; max-height: 100vh; overflow: hidden; background: var(--boot-bg); }
     </style>
@@ -26,6 +30,7 @@
     <link rel="stylesheet" href="/assets/v050.css" />
     <link rel="stylesheet" href="/assets/gl-base.css" />
     <link rel="stylesheet" href="/assets/gl-forms.css" />
+    <link rel="stylesheet" href="/assets/gl-controls.css" />
     <link rel="stylesheet" href="/assets/gl-profiles.css" />
     <link rel="stylesheet" href="/assets/gl-editor.css" />
     <link rel="stylesheet" href="/assets/gl-pages.css" />
