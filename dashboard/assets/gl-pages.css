@@ -1,0 +1,233 @@
+/* GoLogin 4.61.0 pixel-spec Settings, Proxies, API & MCP, and Numera-only pages (Engines, Automation, Workflows, Health, Folders, Help). */
+
+.ps-settings-wrap,
+.ps-page-pad {
+  padding: 31px 86px 40px;
+  box-sizing: border-box;
+  background: var(--surface-panel);
+  color: var(--text);
+  font-family: var(--gl-font-ui);
+}
+
+/* Page headers inside inset panel */
+.ps-view-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 24px 34px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-panel);
+}
+.ps-view-title {
+  margin: 0;
+  font: 400 20px/24px var(--gl-font-ui);
+  letter-spacing: 0;
+  color: var(--text);
+}
+.ps-view-sub {
+  margin: 6px 0 0;
+  font: 400 13px/18px var(--gl-font-ui);
+  color: var(--text-muted);
+}
+
+/* Settings cards styled calmly like GoLogin Settings (no loud gradients/borders) */
+.ps-scroll > .ps-set-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  max-width: 1160px;
+  padding: 24px 34px 40px;
+  align-items: start;
+}
+.ps-set-card,
+.ps-card,
+.ps-cdp {
+  max-width: 760px;
+  margin: 0 0 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface-panel);
+  box-shadow: none;
+}
+.ps-set-grid > .ps-set-card,
+.ps-set-grid > .ps-card {
+  margin: 0;
+  max-width: none;
+}
+.gl-proxies-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  min-height: 52px;
+  padding: 4px 16px 4px 20px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-panel);
+}
+.gl-settings-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 760px;
+  padding-bottom: 40px;
+}
+.gl-settings-content > .ps-set-card,
+.gl-settings-content > div > .ps-set-card {
+  max-width: none;
+  margin: 0 0 18px;
+}
+.ps-set-h,
+.ps-card-h,
+.ps-cdp-h {
+  margin: 0 0 12px;
+  font: 400 16px/20px var(--gl-font-ui);
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+/* Settings inner 2-column nav (GoLogin 239px wide, 40px items) */
+.gl-settings-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 31px 86px 0;
+  gap: 65px;
+  background: var(--surface-panel);
+}
+.gl-settings-nav {
+  flex: 0 0 239px;
+  width: 239px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.gl-settings-nav a,
+.gl-settings-nav button {
+  display: block;
+  height: 40px;
+  padding: 0 16px 0 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ctl-text);
+  font: 400 14px/40px var(--gl-font-ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.gl-settings-nav a:hover,
+.gl-settings-nav button:hover {
+  color: var(--gl-set-active-fg);
+}
+.gl-settings-nav a.active,
+.gl-settings-nav button.active {
+  background: var(--gl-set-active-bg);
+  color: var(--gl-set-active-fg);
+}
+
+/* Scrapling & metadata definition grids */
+.ps-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  max-width: 720px;
+  margin: 12px 0 16px;
+}
+.ps-meta-row dt {
+  font: 400 12px/18px var(--gl-font-ui);
+  color: var(--text-muted);
+}
+.ps-meta-row dd {
+  margin: 2px 0 0;
+  font: 400 13px/18px var(--gl-font-ui);
+  color: var(--text);
+}
+
+/* Real code / CLI snippets keep monospace font */
+.ps-code,
+pre.ps-code,
+code.ps-code {
+  font-family: var(--gl-font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--surface-sunk);
+  color: var(--text);
+  overflow-x: auto;
+}
+
+/* Engines / Automation / Workflows / Health / Folders / Help container spacing */
+.ps-scroll > .ps-view-head,
+.ps-scroll > .ps-hint,
+.ps-scroll > .ps-set-card,
+.ps-scroll > .ps-card,
+.ps-scroll > .ps-cdp,
+.ps-scroll > .ps-meta-grid {
+  margin-left: 34px;
+  margin-right: 34px;
+}
+.ps-scroll > .ps-view-head {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 34px;
+  padding-right: 34px;
+}
+.ps-scroll > .ps-hint {
+  max-width: 760px;
+}
+
+/* Donate wallets list (preserve exact addresses in clean Roboto rows) */
+.ps-wallet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font: 400 13px/18px var(--gl-font-ui);
+}
+.ps-wallet-addr {
+  font-family: var(--gl-font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+/* Responsive inset panel margins on 1920px and below */
+@media (max-width: 1400px) {
+  .ps-settings-wrap,
+  .ps-page-pad {
+    padding: 24px 34px 32px;
+  }
+}
+
+/* GoLogin 4.61.0 fixed-column Proxies table */
+.ps-table.gl-proxies-table {
+  table-layout: fixed;
+}
+.ps-table.gl-proxies-table .gl-col-chk { width: 34px; padding-right: 0; }
+.ps-table.gl-proxies-table .gl-px-name { width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-table.gl-proxies-table .gl-px-state { width: 150px; }
+.ps-table.gl-proxies-table .gl-px-prof { width: 120px; }
+.ps-table.gl-proxies-table .gl-px-country { width: 120px; }
+.ps-table.gl-proxies-table .gl-px-host { width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-table.gl-proxies-table .gl-px-port { width: 90px; }
+.ps-table.gl-proxies-table .gl-px-type { width: 130px; }
+.ps-table.gl-proxies-table .gl-px-login { width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-table.gl-proxies-table .gl-px-pass { width: 130px; }
+.gl-proxy-chip.ps-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-card);
+  color: var(--tx-row);
+  font: 400 12px/16px var(--gl-font-ui);
+}

@@ -32,9 +32,10 @@ async fn timezone_auto_manual_and_unknown_zone_work_in_chromium() {
     let _h = mount(Engine::default(), false).await;
     open().await;
     click("[data-action=tab][data-id=timezone]").await;
-    click("[data-action=timezone-auto]").await;
-    assert!(node("#editor-timezone").has_attribute("disabled"));
-    click("[data-action=timezone-manual]").await;
+    click("[data-action=ip][data-id=timezone]").await;
+    assert!(!exists("#editor-timezone"));
+    click("[data-action=ip][data-id=timezone]").await;
+    assert!(exists("#editor-timezone"));
     assert!(!node("#editor-timezone").has_attribute("disabled"));
     input("#editor-timezone", "Mars/Olympus");
     assert_eq!(

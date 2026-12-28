@@ -333,7 +333,50 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
         "select" => change(|a| App::toggle_set(&mut a.selected, id.into())),
         "select-all" => change(App::toggle_all),
         "clear-selection" => change(|a| a.selected.clear()),
-        "filters" => change(|a| a.filter_open = !a.filter_open),
+        "filters" => change(|a| {
+            a.filter_open = !a.filter_open;
+            if a.filter_open {
+                a.columns_open = false;
+                a.profiles_more_open = false;
+            }
+        }),
+        "toggle-columns" => change(|a| {
+            a.columns_open = !a.columns_open;
+            if a.columns_open {
+                a.filter_open = false;
+                a.profiles_more_open = false;
+            }
+        }),
+        "toggle-more-profiles" => change(|a| {
+            a.profiles_more_open = !a.profiles_more_open;
+            if a.profiles_more_open {
+                a.filter_open = false;
+                a.columns_open = false;
+            }
+        }),
+        "toggle-column" => {
+            if matches!(id, "environment" | "engine" | "audit" | "lastActive") {
+                change(|a| {
+                    if let Some(pos) = a.profile_columns.iter().position(|k| k == id) {
+                        a.profile_columns.remove(pos);
+                    } else {
+                        a.profile_columns.push(id.into());
+                    }
+                    if let Ok(Some(storage)) = window().local_storage() {
+                        let _ =
+                            storage.set_item("numera.profileColumns", &a.profile_columns.join(","));
+                    }
+                });
+            }
+        }
+        "focus-profile-search" => {
+            if let Some(el) = document()
+                .get_element_by_id("profile-search")
+                .and_then(|el| el.dyn_into::<HtmlElement>().ok())
+            {
+                let _ = el.focus();
+            }
+        }
         "filter" => {
             if let Some((key, value)) = id.split_once('|') {
                 change(|a| {
@@ -472,7 +515,10 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             change(|a| a.say(msg, false));
         }
         "import-profiles" => {
-            change(|a| a.add_menu_open = false);
+            change(|a| {
+                a.add_menu_open = false;
+                a.profiles_more_open = false;
+            });
             if !a.live() {
                 change(|a| {
                     a.say(
@@ -485,6 +531,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             }
         }
         "bulk" => change(|a| {
+            a.profiles_more_open = false;
             a.add_menu_open = false;
             a.modal = "bulk".into();
             a.batch = Batch::default();

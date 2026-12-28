@@ -53,6 +53,8 @@ fn storage_caches_card_shows_measured_size_and_clean_button() {
 fn gologin_saturn_tokens_meet_wcag_aa_contrast() {
     let app_css = include_str!("../assets/app.css");
     let v050_css = include_str!("../assets/v050.css");
+    let gl_base_css = include_str!("../assets/gl-base.css");
+    let gl_editor_css = include_str!("../assets/gl-editor.css");
     let splash = include_str!("../../desktop/ui/index.html");
     for token in [
         "--bg-rail: #191a24",
@@ -92,7 +94,9 @@ fn gologin_saturn_tokens_meet_wcag_aa_contrast() {
     assert!(!app_css.contains("max-width: 1500px"));
     assert!(v050_css.contains("@media (prefers-reduced-motion: reduce)"));
     assert!(v050_css.contains("tabular-nums"));
-    assert!(v050_css.contains(".gl-side-add"));
+    assert!(gl_base_css.contains(".gl-side-add"));
+    assert!(gl_base_css.contains("@font-face"));
+    assert!(gl_editor_css.contains(".gl-summary-card"));
     assert!(splash.contains("#1e1f2b") && splash.contains("#191a23") && splash.contains("#6d5ce8"));
 
     // Verify >= 4.5:1 WCAG 2.2 AA contrast on dark and light GoLogin Saturn purple panels
@@ -235,6 +239,7 @@ fn profile_audit_pills_and_drawer_show_findings_read_only() {
     let mut a = App {
         profiles: vec![bad],
         audit_target: "bad-1".into(),
+        profile_columns: vec!["audit".into()],
         ..App::default()
     };
     let list_html = render::profiles(&a);
@@ -266,7 +271,7 @@ fn trash_tab_renders_entries_actions_and_errors() {
         ..App::default()
     };
     let html = render::profiles(&a);
-    assert!(html.contains(r#"<nav class="ps-view-tabs" aria-label="Profile lists">"#));
+    assert!(html.contains(r#"<nav class="ps-view-tabs gl-pill-tabs" aria-label="Profile lists">"#));
     assert!(html.contains(r#"aria-current="page""#));
     assert!(html.contains("Archived Profile"));
     assert!(html.contains("Vault secret preserved"));
@@ -399,7 +404,7 @@ fn fast_path_filtered_and_summary_benchmark() {
     }
     let sum_us = start_sum.elapsed().as_micros();
     eprintln!(
-        "BENCH v0.80.0: filtered(500x200)={filter_us}us ({:.1}us/call), summary(200)={sum_us}us ({:.1}us/call)",
+        "BENCH v0.90.0: filtered(500x200)={filter_us}us ({:.1}us/call), summary(200)={sum_us}us ({:.1}us/call)",
         filter_us as f64 / 200.0,
         sum_us as f64 / 200.0
     );

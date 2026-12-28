@@ -1,0 +1,341 @@
+/* GoLogin 4.61.0 pixel-spec New/Edit Browser Profile workspace + floating Profile Summary + fixed 58px bottom bar. */
+
+.ps-editor.gl-editor-page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-panel);
+  overflow: hidden;
+  animation: none;
+}
+
+.gl-editor-left {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-panel);
+}
+
+/* GoLogin editor header: 86px left, 31px top inside inset panel */
+.gl-editor-head {
+  padding: 31px 32px 0 86px;
+  border: 0;
+  background: var(--surface-panel);
+  flex: 0 0 auto;
+}
+
+.gl-editor-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.gl-editor-h1 {
+  margin: 0;
+  padding: 0;
+  font: 400 20px/23px var(--gl-font-ui);
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+/* Compact inline Name + Folder: fixed 270 x 32px each, gap 20px */
+.gl-editor-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px;
+  margin: 0 0 28px;
+  max-width: 700px;
+}
+.gl-editor-identity .ps-field {
+  margin: 0;
+  flex: 0 0 270px;
+  width: 270px;
+}
+.gl-editor-identity .ps-flabel {
+  /* Hide label visually only if GoLogin shows placeholder-only, keep accessible for screen readers */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.gl-editor-identity .ps-in,
+.gl-editor-identity .ps-select {
+  width: 270px;
+  height: 32px;
+  min-height: 32px;
+  padding: 4px 11px;
+  font: 400 14px/21px var(--gl-font-ctl);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-panel);
+  color: var(--ctl-text);
+}
+
+/* Tab bar: h=38px, fits all 8 GoLogin tabs cleanly without clipping, 2px active underline */
+.ps-tabs.gl-editor-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  height: 38px;
+  min-height: 38px;
+  max-width: 720px;
+  margin: 0 0 0 86px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-panel);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 0 0 38px;
+}
+.ps-tabs.gl-editor-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ps-tabs.gl-editor-tabs .ps-tab {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ctl-text);
+  font: 400 14px/22px var(--gl-font-ui);
+  letter-spacing: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ps-tabs.gl-editor-tabs .ps-tab:hover {
+  color: var(--violet);
+}
+.ps-tabs.gl-editor-tabs .ps-tab.active {
+  color: var(--violet);
+  border-bottom-color: var(--violet);
+  background: transparent;
+}
+
+/* Narrow scrollable form column (max-width 700px, starts at panel left + 86px) */
+.ps-editor-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 22px 320px 32px 86px;
+  background: var(--surface-panel);
+}
+.gl-switch-row {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.gl-switch-label {
+  font: 400 13px/20px var(--gl-font-ui);
+  color: var(--text);
+}
+.gl-btn-outline-accent {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--violet);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--violet);
+  font: 400 12px/18px var(--gl-font-ui);
+}
+.gl-btn-outline-accent:hover:not(:disabled) {
+  background: var(--violetDim);
+}
+.gl-cookie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.ps-editor-body {
+  flex: 0 0 auto;
+  overflow: visible;
+  padding: 0;
+  max-width: 700px;
+  width: 100%;
+  column-count: auto;
+  columns: auto;
+}
+.ps-editor-body .ps-seclabel {
+  margin: 24px 0 14px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line-soft);
+  font: 400 16px/19px var(--gl-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+.ps-editor-body .ps-seclabel:first-child {
+  margin-top: 0;
+}
+.ps-editor-body .ps-secline {
+  display: none;
+}
+.ps-editor-body .ps-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Floating Profile Summary card: sits 86px from panel right edge, 31px from top */
+.ps-summary.gl-profile-summary {
+  position: absolute;
+  top: 31px;
+  right: 86px;
+  width: 220px;
+  max-height: calc(100% - 110px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  z-index: 10;
+  pointer-events: auto;
+}
+.ps-summary.gl-profile-summary .ps-summary-h {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  margin: 0 0 10px;
+  border: 0;
+  background: transparent;
+  font: 400 12px/14px var(--gl-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+.gl-summary-card {
+  width: 220px;
+  box-sizing: border-box;
+  padding: 20px 25px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-card);
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
+}
+.ps-summary-list {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.ps-summary-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 4px;
+  padding: 5px 0;
+  margin: 0;
+  border: 0;
+  font: 400 11px/15px var(--gl-font-ui);
+  color: var(--text);
+}
+.ps-summary-row dt {
+  flex: 0 0 auto;
+  margin: 0;
+  font: 400 11px/15px var(--gl-font-ui);
+  color: var(--text);
+}
+.ps-summary-row dt::after {
+  content: ":";
+}
+.ps-summary-row dd {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: 400 11px/15px var(--gl-font-ui);
+  color: var(--summary-value);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-summary-iss {
+  margin-top: 10px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(225, 29, 72, 0.12);
+  color: var(--rose);
+  font: 400 11px/14px var(--gl-font-ui);
+}
+
+/* Fixed 58px bottom action bar with single compact Create Profile button */
+.gl-editor-foot {
+  flex: 0 0 58px;
+  height: 58px;
+  min-height: 58px;
+  padding: 14px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  background: var(--surface-panel);
+  border: 0;
+  box-shadow: var(--bar-shadow);
+  z-index: 15;
+}
+.gl-editor-foot .ps-btn.primary {
+  height: 30px;
+  padding: 0 15px;
+  border-radius: 4px;
+  font: 400 12px/18px var(--gl-font-ui);
+}
+
+.ps-save-status {
+  padding: 6px 86px;
+  font: 400 12px/18px var(--gl-font-ui);
+  color: var(--text-muted);
+  background: var(--surface-panel);
+}
+
+/* Responsive fallback for narrower viewports (e.g. 1280px) */
+@media (max-width: 1180px) {
+  .gl-editor-head {
+    padding-left: 32px;
+  }
+  .ps-tabs.gl-editor-tabs {
+    margin-left: 32px;
+  }
+  .ps-editor-main {
+    padding: 20px 32px 28px;
+  }
+  .ps-summary.gl-profile-summary {
+    display: none;
+  }
+}

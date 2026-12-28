@@ -3,24 +3,102 @@ use ferrav::{Avatar, ColorOptions};
 pub fn profiles(a: &App) -> String {
     let mut o = String::with_capacity(8192);
     let is_trash = a.profile_tab == "trash";
+    let filtered = a.filtered();
+    let active_filters = a.filters.values().filter(|value| !value.is_empty()).count();
+    let filter_label = if active_filters == 0 {
+        "Filter".into()
+    } else {
+        format!("Filter · {active_filters}")
+    };
+    let show_env = a.profile_columns.iter().any(|k| k == "environment");
+    let show_eng = a.profile_columns.iter().any(|k| k == "engine");
+    let show_aud = a.profile_columns.iter().any(|k| k == "audit");
+    let show_last = a.profile_columns.iter().any(|k| k == "lastActive");
     let _ = write!(
         o,
-        r#"<div class="ps-profiles-head gl-profiles-head"><div class="gl-profiles-title"><h1 class="ps-view-title">{}</h1><nav class="ps-view-tabs" aria-label="Profile lists"><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="active">Active <span class="ps-view-tab-count">{}</span></button><button type="button" aria-current="{}" class="ps-view-tab{}" data-action="profile-tab" data-id="trash">Trash <span class="ps-view-tab-count">{}</span></button></nav></div><div class="gl-head-actions"><button type="button" class="ps-btn ghost sm" data-action="import-profiles">{} Import</button><button type="button" class="ps-btn ghost sm" data-action="bulk">{} Bulk create</button></div></div>"#,
+        r#"<div class="ps-profiles-head gl-profiles-head"><h1 class="ps-sr-only">{}</h1><div class="gl-head-left">"#,
         escape(&a.folder),
+    );
+    if !is_trash {
+        let _ = write!(
+            o,
+            r#"<div class="gl-search-inline{}"><button type="button" class="gl-icon-btn" data-action="focus-profile-search" aria-label="Search profiles" title="Search profiles">{}</button><input id="profile-search" aria-label="Search profiles and tags" placeholder="Search…" data-scope="app" data-field="query" value="{}"></div>"#,
+            if a.query.is_empty() { "" } else { " has-query" },
+            icon_at("search", 15),
+            escape(&a.query),
+        );
+    }
+    let _ = write!(
+        o,
+        r#"<nav class="ps-view-tabs gl-pill-tabs" aria-label="Profile lists"><button type="button" aria-current="{}" class="ps-view-tab gl-pill-tab{}" data-action="profile-tab" data-id="active">All profiles <span class="ps-view-tab-count">{}</span></button><button type="button" aria-current="{}" class="ps-view-tab gl-pill-tab{}" data-action="profile-tab" data-id="trash">Trash <span class="ps-view-tab-count">{}</span></button></nav>"#,
         if is_trash { "false" } else { "page" },
         if is_trash { "" } else { " active" },
         a.profiles.len(),
         if is_trash { "page" } else { "false" },
         if is_trash { " active" } else { "" },
         a.trash.len(),
+    );
+    let _ = write!(
+        o,
+        r#"<div class="gl-more-wrap"><button type="button" class="gl-icon-btn" data-action="toggle-more-profiles" aria-label="More profile actions" aria-expanded="{}" title="More actions">{}</button><div class="gl-more-menu{}" role="menu"><button type="button" role="menuitem" data-action="import-profiles">{} Import</button><button type="button" role="menuitem" data-action="bulk">{} Bulk create</button></div></div></div>"#,
+        a.profiles_more_open,
+        icon_at("more", 15),
+        if a.profiles_more_open { " open" } else { "" },
         icon_at("download", 13),
         icon_at("boxes", 13),
     );
+    if !is_trash {
+        let _ = write!(
+            o,
+            r#"<div class="gl-head-right"><div class="ps-filter-wrap">{}</div>"#,
+            button(
+                "filters",
+                "",
+                &format!("{} {filter_label}", icon_at("filter", 14)),
+                if active_filters > 0 {
+                    "gl-icon-btn has-badge active"
+                } else {
+                    "gl-icon-btn"
+                },
+                false
+            )
+        );
+        let _ = write!(
+            o,
+            r#"<div class="gl-col-wrap"><button type="button" class="gl-icon-btn{}" data-action="toggle-columns" aria-label="Table columns" aria-expanded="{}" title="Customize columns">{}</button>"#,
+            if a.columns_open || !a.profile_columns.is_empty() {
+                " active"
+            } else {
+                ""
+            },
+            a.columns_open,
+            icon_at("columns", 15)
+        );
+        if a.columns_open {
+            o.push_str(r#"<div class="ps-filter-pop gl-col-pop" role="dialog" aria-label="Table columns"><div class="ps-filter-head"><span>Columns</span></div>"#);
+            for (key, label) in [
+                ("environment", "Environment"),
+                ("engine", "Engine"),
+                ("audit", "Audit"),
+                ("lastActive", "Last active"),
+            ] {
+                let checked = a.profile_columns.iter().any(|k| k == key);
+                let _ = write!(
+                    o,
+                    r#"<button type="button" role="checkbox" aria-checked="{checked}" class="gl-col-item{}" data-action="toggle-column" data-id="{key}"><span class="ps-keep-box">{}</span><span>{label}</span></button>"#,
+                    if checked { " on" } else { "" },
+                    if checked { "✓" } else { "" }
+                );
+            }
+            o.push_str("</div>");
+        }
+        o.push_str("</div></div>");
+    }
+    o.push_str("</div>");
     if is_trash {
         o.push_str(&trash::trash_view(a));
         return o;
     }
-    let filtered = a.filtered();
     let selected = a.selected_profiles();
     if !selected.is_empty() {
         let _ = write!(
@@ -80,33 +158,8 @@ pub fn profiles(a: &App) -> String {
         }
         o.push_str("</ul></div>");
     }
-    let active_filters = a.filters.values().filter(|value| !value.is_empty()).count();
-    let filter_label = if active_filters == 0 {
-        "Filter".into()
-    } else {
-        format!("Filter · {active_filters}")
-    };
-    let _ = write!(
-        o,
-        r#"<div class="ps-toolbar"><div class="ps-search">{}<input id="profile-search" aria-label="Search profiles and tags" placeholder="Search profiles, tags…" data-scope="app" data-field="query" value="{}"></div><div class="ps-crumb">{} {}</div><div style="flex:1"></div><div class="ps-filter-wrap">{}"#,
-        icon_at("search", 15),
-        escape(&a.query),
-        icon_at("folder-tree", 13),
-        escape(&a.folder),
-        button(
-            "filters",
-            "",
-            &format!("{} {filter_label}", icon_at("filter", 13)),
-            if active_filters > 0 {
-                "ps-btn ghost sm active"
-            } else {
-                "ps-btn ghost sm"
-            },
-            false
-        )
-    );
     if a.filter_open {
-        o.push_str(r#"<div class="ps-filter-pop"><div class="ps-filter-head"><span>Filter profiles</span>"#);
+        o.push_str(r#"<div class="ps-filter-pop gl-filter-pop-anchor"><div class="ps-filter-head"><span>Filter profiles</span>"#);
         if active_filters > 0 {
             o.push_str(&button(
                 "clear-filters",
@@ -166,7 +219,7 @@ pub fn profiles(a: &App) -> String {
         }
         o.push_str("</div>");
     }
-    o.push_str(r#"</div></div><div class="ps-scroll">"#);
+    o.push_str(r#"<div class="ps-scroll">"#);
     if filtered.is_empty() {
         o.push_str(r#"<div class="ps-empty">"#);
         if !a.profiles.is_empty() && (active_filters > 0 || !a.query.is_empty()) {
@@ -193,22 +246,33 @@ pub fn profiles(a: &App) -> String {
         let all = filtered.iter().all(|p| a.selected.contains(s(p, "id")));
         let _ = write!(
             o,
-            r#"<table class="ps-table"><thead><tr><th scope="col"><label class="ps-check-hit"><input type="checkbox" data-action="select-all" aria-label="Select every profile" {}></label></th><th scope="col">Profile</th><th scope="col">Environment</th><th scope="col">Engine</th><th scope="col">Proxy</th><th scope="col">Audit</th><th scope="col">Last active</th><th scope="col">Actions</th></tr></thead><tbody>"#,
+            r#"<table class="ps-table gl-profiles-table"><thead><tr><th scope="col" class="gl-col-chk"><label class="ps-check-hit"><input type="checkbox" data-action="select-all" aria-label="Select every profile" {}></label></th><th scope="col" class="gl-col-name">Name</th><th scope="col" class="gl-col-state">State</th><th scope="col" class="gl-col-notes">Notes</th><th scope="col" class="gl-col-ptype">Proxy Type</th><th scope="col" class="gl-col-ploc">Proxy &amp; Location</th>"#,
             if all { "checked" } else { "" }
         );
+        if show_env {
+            o.push_str(r#"<th scope="col" class="gl-col-opt">Environment</th>"#);
+        }
+        if show_eng {
+            o.push_str(r#"<th scope="col" class="gl-col-opt">Engine</th>"#);
+        }
+        if show_aud {
+            o.push_str(r#"<th scope="col" class="gl-col-opt">Audit</th>"#);
+        }
+        if show_last {
+            o.push_str(r#"<th scope="col" class="gl-col-opt">Last active</th>"#);
+        }
+        o.push_str(r#"<th scope="col" class="gl-col-actions" aria-label="Actions"></th></tr></thead><tbody>"#);
         let page = a.page.min(filtered.len().saturating_sub(1) / 100);
         for p in filtered.iter().skip(page * 100).take(100) {
             let id = s(p, "id");
             let report = a.audit_for(p);
             let status_raw = s(p, "status");
-            let status_label = if status_raw == "running" {
-                "Running"
-            } else {
-                "Stopped"
-            };
+            let running = status_raw == "running";
+            let status_label = if running { "running" } else { "ready" };
+            let pname = text(&p["name"]);
             let _ = write!(
                 o,
-                r#"<tr class="{}"><td><label class="ps-check-hit"><input type="checkbox" data-action="select" data-id="{}" aria-label="Select {}" {}></label></td><td><div class="ps-name"><span class="ps-status {}" title="{status_label}"></span><span class="ps-sr-only">{status_label}</span>{}<div>"#,
+                r#"<tr class="{}"><td class="gl-col-chk"><label class="ps-check-hit"><input type="checkbox" data-action="select" data-id="{}" aria-label="Select {}" {}></label></td><td class="gl-col-name"><div class="gl-name-cell"><div class="ps-name">{}<div class="gl-name-text">"#,
                 if a.selected.contains(id) { "sel" } else { "" },
                 escape(id),
                 e(&p["name"]),
@@ -217,7 +281,6 @@ pub fn profiles(a: &App) -> String {
                 } else {
                     ""
                 },
-                escape(status_raw),
                 identicon(id)
             );
             if a.rename == id {
@@ -247,57 +310,102 @@ pub fn profiles(a: &App) -> String {
             }
             let _ = write!(
                 o,
-                r#"</div><button type="button" class="gl-inline-settings" data-action="drawer" data-id="{}" aria-label="Quick settings for {}">Settings {}</button></div></div></td><td><div class="ps-env"><span class="ps-os">{}</span><span class="ps-mono{}">{}</span>{}</div></td><td><span class="ps-engine-chip">{}</span></td><td><div class="ps-proxy{}">{}</div></td><td>{}</td><td class="ps-mono dim">{}</td><td><div class="ps-actions">"#,
-                escape(id),
-                e(&p["name"]),
-                icon_at("chevron-right", 11),
-                e(&p["os"]),
-                if owns_identity(s(p, "engine")) {
-                    " dim"
-                } else {
-                    ""
-                },
-                if owns_identity(s(p, "engine")) {
-                    "Firefox · generated".into()
-                } else {
-                    format!(
-                        "{} {}",
-                        e(&p["browser"]),
-                        escape(s(p, "browserVersion").split('.').next().unwrap_or(""))
-                    )
-                },
-                if owns_identity(s(p, "engine")) {
-                    String::new()
-                } else {
-                    format!(r#"<span class="ps-mono dim">{}</span>"#, e(&p["screen"]))
-                },
-                escape(engine_label(s(p, "engine"))),
-                if p["proxy"].is_object() { "" } else { " off" },
-                if p["proxy"].is_object() {
-                    format!(
-                        r#"<span style="color:var(--mint)">{}</span><span class="ps-mono">{}</span><span class="ps-mono dim">{}</span>"#,
-                        icon_at("wifi", 13),
-                        e(&p["proxy"]["country"]),
-                        e(&p["proxy"]["type"])
-                    )
-                } else {
-                    format!("{} Direct", icon_at("wifi-off", 13))
-                },
-                audit::audit_badge(&report, id, &text(&p["name"])),
-                e(&p["lastActive"])
-            );
-            let pname = text(&p["name"]);
-            let running = s(p, "status") == "running";
-            let _ = write!(
-                o,
-                r#"<button type="button" class="gl-run-btn{}" data-action="run" data-id="{}" aria-label="{} {}" {}>{} {}</button>"#,
+                r#"</div></div></div><button type="button" class="gl-run-btn{}" data-action="run" data-id="{}" aria-label="{} {}" {}>{}</button></div></td>"#,
                 if running { " stop" } else { "" },
                 escape(id),
                 if running { "Stop" } else { "Run" },
                 escape(&pname),
                 if a.busy { "disabled" } else { "" },
-                icon_at(if running { "stop" } else { "run" }, 11),
                 if running { "Stop" } else { "Run" }
+            );
+            let note_first = s(p, "notes").lines().next().unwrap_or("").trim();
+            let proxy_type = if p["proxy"].is_object() {
+                let ty = s(&p["proxy"], "type").to_ascii_lowercase();
+                let co = s(&p["proxy"], "country");
+                if co.is_empty() {
+                    ty
+                } else {
+                    format!("{ty} · {co}")
+                }
+            } else {
+                "Direct".into()
+            };
+            let proxy_loc = if p["proxy"].is_object() {
+                let host = s(&p["proxy"], "host");
+                if host.is_empty() {
+                    "—".into()
+                } else {
+                    escape(host)
+                }
+            } else {
+                "—".into()
+            };
+            let _ = write!(
+                o,
+                r#"<td class="gl-col-state"><span class="gl-state-cell"><span class="ps-status {}" title="{status_label}"></span><span>{status_label}</span></span></td><td class="gl-col-notes" title="{}">{}</td><td class="gl-col-ptype">{}</td><td class="gl-col-ploc">{}</td>"#,
+                escape(status_raw),
+                e(&p["notes"]),
+                if note_first.is_empty() {
+                    "".into()
+                } else {
+                    escape(note_first)
+                },
+                escape(&proxy_type),
+                proxy_loc,
+            );
+            if show_env {
+                let _ = write!(
+                    o,
+                    r#"<td class="gl-col-opt"><div class="ps-env"><span class="ps-os">{}</span><span class="ps-mono{}">{}</span>{}</div></td>"#,
+                    e(&p["os"]),
+                    if owns_identity(s(p, "engine")) {
+                        " dim"
+                    } else {
+                        ""
+                    },
+                    if owns_identity(s(p, "engine")) {
+                        "Firefox · generated".into()
+                    } else {
+                        format!(
+                            "{} {}",
+                            e(&p["browser"]),
+                            escape(s(p, "browserVersion").split('.').next().unwrap_or(""))
+                        )
+                    },
+                    if owns_identity(s(p, "engine")) {
+                        String::new()
+                    } else {
+                        format!(r#"<span class="ps-mono dim">{}</span>"#, e(&p["screen"]))
+                    },
+                );
+            }
+            if show_eng {
+                let _ = write!(
+                    o,
+                    r#"<td class="gl-col-opt"><span class="ps-engine-chip">{}</span></td>"#,
+                    escape(engine_label(s(p, "engine"))),
+                );
+            }
+            if show_aud {
+                let _ = write!(
+                    o,
+                    r#"<td class="gl-col-opt">{}</td>"#,
+                    audit::audit_badge(&report, id, &pname),
+                );
+            }
+            if show_last {
+                let _ = write!(
+                    o,
+                    r#"<td class="gl-col-opt ps-mono dim">{}</td>"#,
+                    e(&p["lastActive"]),
+                );
+            }
+            let _ = write!(
+                o,
+                r#"<td class="gl-col-actions"><div class="ps-actions gl-hover-actions"><button type="button" class="gl-inline-settings" data-action="drawer" data-id="{}" aria-label="Quick settings for {}" title="Quick settings">{}</button>"#,
+                escape(id),
+                escape(&pname),
+                icon_at("settings", 13),
             );
             for (act, title, ic) in [
                 ("audit-profile", "Audit fingerprint", "shield"),
@@ -392,7 +500,7 @@ pub fn summary(p: &Value) -> String {
     let mut o = String::with_capacity(3072);
     let _ = write!(
         o,
-        r#"<aside class="ps-summary gl-profile-summary" aria-label="Profile summary"><div class="ps-summary-h"><span>Profile summary</span><span>{score}%</span></div>"#
+        r#"<aside class="ps-summary gl-profile-summary" aria-label="Profile summary"><div class="ps-summary-h"><span>Profile Summary</span></div><div class="gl-summary-card">"#
     );
     if built {
         o.push_str(r#"<div class="ps-summary-note">Camoufox builds its own Firefox fingerprint from a persisted seed, OS, language and proxy. Marked values are stored Manager settings that are not applied by Camoufox. The capability report explains each field's support.</div>"#);
@@ -532,6 +640,10 @@ pub fn summary(p: &Value) -> String {
             }
         );
     }
+    let _ = write!(
+        o,
+        r#"<div class="ps-summary-row"><dt>Fingerprint coherence</dt><dd>{score}%</dd></div>"#
+    );
     o.push_str("</dl>");
     if !issues.is_empty() {
         let _ = write!(
@@ -541,18 +653,6 @@ pub fn summary(p: &Value) -> String {
             escape(&issues.join(" · "))
         );
     }
-    let (coherence_class, coherence_msg) = if issues.is_empty() {
-        (
-            "ps-coh-ok",
-            "All signals agree — this identity reads like one real device.".into(),
-        )
-    } else {
-        ("ps-coh-iss", escape(&issues.join(" · ")))
-    };
-    let _ = write!(
-        o,
-        r#"<div class="ps-coh"><div class="ps-coh-top"><span class="ps-coh-h">Fingerprint coherence</span><span class="ps-coh-score">{score}%</span></div><div class="{coherence_class}">{coherence_msg}</div></div>"#
-    );
-    o.push_str("</aside>");
+    o.push_str("</div></aside>");
     o
 }

@@ -7,12 +7,8 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Numera Browser</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/assets/fonts/roboto-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/roboto-500.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       /* The pre-paint background, before WebAssembly or the app stylesheet exist.
          It has to be a token or the light theme leaves a dark page behind the
@@ -28,6 +24,11 @@
     <div id="root"></div>
     <link rel="stylesheet" href="/assets/app.css" />
     <link rel="stylesheet" href="/assets/v050.css" />
+    <link rel="stylesheet" href="/assets/gl-base.css" />
+    <link rel="stylesheet" href="/assets/gl-forms.css" />
+    <link rel="stylesheet" href="/assets/gl-profiles.css" />
+    <link rel="stylesheet" href="/assets/gl-editor.css" />
+    <link rel="stylesheet" href="/assets/gl-pages.css" />
     <div id="dashboard-startup-error" class="ps-root" hidden>
       <div class="ps-locked">
         <div class="ps-locked-card">

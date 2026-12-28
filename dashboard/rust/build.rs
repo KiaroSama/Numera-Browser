@@ -22,21 +22,35 @@ fn build() -> Result<(), String> {
     } else {
         env::current_dir().map_err(|e| e.to_string())?.join(target)
     };
-    run(
-        Command::new(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
-            .args([
-                "build",
-                "--locked",
-                "--lib",
-                "--release",
-                "--target",
-                "wasm32-unknown-unknown",
-                "--manifest-path",
-            ])
-            .arg(root.join("Cargo.toml"))
-            .arg("--target-dir")
-            .arg(&target),
-    )?;
+    let cargo = match env::var_os("CARGO") {
+        Some(value) => {
+            let path = PathBuf::from(&value);
+            let allowed_name =
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| {
+                        name.eq_ignore_ascii_case("cargo") || name.eq_ignore_ascii_case("cargo.exe")
+                    });
+            if !allowed_name || !path.is_file() {
+                return Err("CARGO must point to an existing cargo executable".into());
+            }
+            value
+        }
+        None => "cargo".into(),
+    };
+    run(Command::new(cargo)
+        .args([
+            "build",
+            "--locked",
+            "--lib",
+            "--release",
+            "--target",
+            "wasm32-unknown-unknown",
+            "--manifest-path",
+        ])
+        .arg(root.join("Cargo.toml"))
+        .arg("--target-dir")
+        .arg(&target))?;
     let out = root.join(".dist-rust-pending");
     if out.exists() {
         fs::remove_dir_all(&out).map_err(|e| e.to_string())?;
@@ -56,9 +70,29 @@ fn build() -> Result<(), String> {
     for name in ["logo-512.png", "favicon.ico", "apple-touch-icon.png"] {
         fs::copy(root.join("public").join(name), out.join(name)).map_err(|e| e.to_string())?;
     }
-    fs::copy(root.join("assets/app.css"), out.join("assets/app.css")).map_err(|e| e.to_string())?;
-    fs::copy(root.join("assets/v050.css"), out.join("assets/v050.css"))
+    let fonts_out = out.join("assets/fonts");
+    fs::create_dir_all(&fonts_out).map_err(|e| e.to_string())?;
+    for entry in fs::read_dir(root.join("public/fonts")).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if entry.file_type().map_err(|e| e.to_string())?.is_file() {
+            fs::copy(entry.path(), fonts_out.join(entry.file_name())).map_err(|e| e.to_string())?;
+        }
+    }
+    for name in [
+        "app.css",
+        "v050.css",
+        "gl-base.css",
+        "gl-forms.css",
+        "gl-profiles.css",
+        "gl-editor.css",
+        "gl-pages.css",
+    ] {
+        fs::copy(
+            root.join("assets").join(name),
+            out.join("assets").join(name),
+        )
         .map_err(|e| e.to_string())?;
+    }
     let source = fs::read_to_string(root.join("index.html")).map_err(|e| e.to_string())?;
     fs::write(out.join("index.html"), source).map_err(|e| e.to_string())?;
     let source_sha = env::var("GITHUB_SHA")

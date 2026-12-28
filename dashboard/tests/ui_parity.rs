@@ -53,7 +53,7 @@ fn failed_editor_can_close_without_losing_the_view() {
     assert!(html.contains("This profile couldn't be opened"));
     assert!(html.contains(r#"aria-modal="true""#));
     assert!(html.contains(r#"data-action="close-editor""#));
-    assert!(html.contains(r#"class="ps-table""#));
+    assert!(html.contains("ps-table"));
     assert!(!html.contains(r#"id="editor-name""#));
 }
 

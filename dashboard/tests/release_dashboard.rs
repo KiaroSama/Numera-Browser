@@ -35,8 +35,8 @@ fn saved_profile_exposes_both_cookie_formats_and_ip_check() {
     let mut ed = Editor::new(p);
     ed.tab = "cookies".into();
     let html = render::editor_view(&a, &ed);
-    assert!(html.contains("Export cookies (JSON)"));
-    assert!(html.contains("Export cookies (Netscape)"));
+    assert!(html.contains("Export JSON"));
+    assert!(html.contains("Export Netscape"));
     assert!(render::profiles(&a).contains("Check IP readiness"));
 }
 

@@ -17,34 +17,27 @@ const GOLOGIN_TABS: [(&str, &str); 8] = [
 pub fn timezone(p: &Value, zones: &[String], valid: bool) -> String {
     let auto = strings(&p["ipBased"]).contains(&"timezone".into());
     let proxy = p["proxy"].is_object();
+    let auto_active = auto && proxy;
     let mut o = format!(
-        r#"<div class="ps-field"><label class="ps-flabel" for="editor-timezone">Timezone</label><div class="ps-seg">{}{}</div><input id="editor-timezone" class="ps-in mono" data-scope="editor" data-field="timezone" value="{}" list="numera-timezones" placeholder="Region/City" spellcheck="false" {} {}><datalist id="numera-timezones">"#,
-        button(
-            "timezone-auto",
-            "",
-            "Auto",
-            if auto { "on" } else { "" },
-            !proxy
-        ),
-        button(
-            "timezone-manual",
-            "",
-            "Manual",
-            if !auto { "on" } else { "" },
-            false
-        ),
-        e(&p["timezone"]),
-        if valid { "" } else { r#"aria-invalid="true""# },
-        if auto && proxy { "disabled" } else { "" }
+        r#"<div class="gl-switch-row"><span class="gl-switch-label">Fill timezone based on the external IP</span>{}</div>"#,
+        ip_switch(p, "timezone")
     );
-    for z in zones {
-        let _ = write!(o, r#"<option value="{}"></option>"#, escape(z));
+    if !auto_active {
+        let _ = write!(
+            o,
+            r#"<div class="ps-field"><label class="ps-flabel" for="editor-timezone">Timezone</label><input id="editor-timezone" class="ps-in mono" data-scope="editor" data-field="timezone" value="{}" list="numera-timezones" placeholder="Region/City" spellcheck="false" {}><datalist id="numera-timezones">"#,
+            e(&p["timezone"]),
+            if valid { "" } else { r#"aria-invalid="true""# },
+        );
+        for z in zones {
+            let _ = write!(o, r#"<option value="{}"></option>"#, escape(z));
+        }
+        o.push_str("</datalist>");
+        if !valid && !s(p, "timezone").is_empty() {
+            o.push_str(&hint("Not a zone this browser knows."));
+        }
+        o.push_str("</div>");
     }
-    o.push_str("</datalist>");
-    if !auto && !valid && !s(p, "timezone").is_empty() {
-        o.push_str(&hint("Not a zone this browser knows."));
-    }
-    o.push_str("</div>");
     o
 }
 
@@ -147,7 +140,7 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
     }
     let _ = write!(
         o,
-        r#"<footer class="gl-editor-foot">{}{}</footer></div>{}</section>"#,
+        r#"<footer class="gl-editor-foot">{}</footer></div>{}</section>"#,
         primary(
             "save",
             if ed.saving {
@@ -159,7 +152,6 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
             },
             !ed.editable() || text(&p["name"]).is_empty() || camoufox && mobile
         ),
-        button("close-editor", "", "Cancel", "ps-btn ghost", ed.saving),
         summary(p)
     );
     o
@@ -167,12 +159,11 @@ pub fn editor_view(a: &App, ed: &Editor) -> String {
 
 fn ip_switch(p: &Value, signal: &str) -> String {
     let on = strings(&p["ipBased"]).contains(&signal.into());
-    button(
-        "ip",
-        signal,
-        if on { "Auto (IP)" } else { "Manual" },
-        if on { "ps-ipsw on" } else { "ps-ipsw" },
-        !p["proxy"].is_object(),
+    let disabled = !p["proxy"].is_object();
+    format!(
+        r#"<button type="button" role="switch" aria-checked="{on}" aria-label="Fill {signal} based on the external IP" data-action="ip" data-id="{signal}" class="ps-toggle{}"{}><span class="ps-toggle-track"><span class="ps-toggle-thumb"></span></span></button>"#,
+        if on { " on" } else { "" },
+        if disabled { " disabled" } else { "" }
     )
 }
 

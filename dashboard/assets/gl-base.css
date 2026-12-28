@@ -1,0 +1,637 @@
+/* GoLogin 4.61.0 pixel-spec base: bundled Roboto @font-face, theme tokens (Numera Purple), and shell geometry. */
+
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/assets/fonts/roboto-300.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/roboto-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/assets/fonts/roboto-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/roboto-700.woff2") format("woff2");
+}
+
+:root {
+  --gl-font-ui: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --gl-font-ctl: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --gl-font-mono: ui-monospace, Consolas, "SFMono-Regular", Menlo, monospace;
+  --gl-tb-h: 48px;
+  --gl-side-w: 246px;
+  --gl-side-rail-w: 60px;
+
+  /* GoLogin 4.61.0 Dark surfaces + Numera Purple accent */
+  --bg: #191a24;
+  --surface-page: #191a24;
+  --surface-chrome: #191a23;
+  --surface-side: #191a24;
+  --surface-panel: #1e1f2b;
+  --surface-card: #2c2d3d;
+  --surface-elev: #262736;
+  --surface-hover: #2d2e3c;
+  --surface-sunk: #191a23;
+  --panel-bg: #1e1f2b;
+  --panel-border: #4c4f6b;
+  --panel-shadow: 0 4px 7px 0 rgba(0, 0, 0, 0.18);
+  --bar-shadow: 0 -4px 15px 0 rgba(0, 0, 0, 0.28);
+
+  --line: #4c4f6b;
+  --line-soft: #2e3044;
+  --line-strong: #5a5d7d;
+  --border: #4c4f6b;
+  --border-subtle: #2e3044;
+
+  --text: #cfd1e2;
+  --text-primary: #cfd1e2;
+  --tx-1: #d9dbf2;
+  --tx-row: #c3c5db;
+  --text-muted: #8a8da8;
+  --tx-2: #8a8da8;
+  --tx-th: #8587a3;
+  --summary-muted: #9ca0bb;
+  --summary-value: #e8e9f6;
+  --ctl-text: #cfd1e2;
+
+  /* Numera Purple (replaces GoLogin green) */
+  --gl-cta: #6d5ce8;
+  --gl-cta-hover: #5d4cd9;
+  --gl-cta-active: #4f3ec9;
+  --gl-cta-fg: #ffffff;
+  --violet: #a599ff;
+  --violetDim: rgba(124, 106, 255, 0.16);
+  --lilac: #b7bcff;
+  --accent: #a599ff;
+  --gl-run-fg: #b7bcff;
+  --gl-run-bd: rgba(124, 106, 255, 0.48);
+  --gl-set-active-bg: #2c2d3d;
+  --gl-set-active-fg: #a599ff;
+  --mint: #16a34a;
+  --amber: #d97706;
+  --rose: #e11d48;
+}
+
+:root[data-theme="light"] {
+  /* GoLogin 4.61.0 Light surfaces + Numera Purple accent */
+  --bg: #fafafa;
+  --surface-page: #fafafa;
+  --surface-chrome: #fafafa;
+  --surface-side: #fafafa;
+  --surface-panel: #ffffff;
+  --surface-card: #f6f6f6;
+  --surface-elev: #e9e9e9;
+  --surface-hover: #e9e9e9;
+  --surface-sunk: #f3f3f4;
+  --panel-bg: #ffffff;
+  --panel-border: #e5e5e6;
+  --panel-shadow: 0 4px 7px 0 rgba(0, 0, 0, 0.06);
+  --bar-shadow: 0 -4px 15px 0 rgba(0, 0, 0, 0.10);
+
+  --line: #d9d9d9;
+  --line-soft: #ebebed;
+  --line-strong: #c8c8cc;
+  --border: #d9d9d9;
+  --border-subtle: #ebebed;
+
+  --text: #222222;
+  --text-primary: #222222;
+  --tx-1: #212121;
+  --tx-row: #2b2b31;
+  --text-muted: #5f5f5f;
+  --tx-2: #5f5f5f;
+  --tx-th: #6e6e77;
+  --summary-muted: #55555d;
+  --summary-value: #5b46e5;
+  --ctl-text: rgba(0, 0, 0, 0.65);
+
+  --gl-cta: #5b46e5;
+  --gl-cta-hover: #4c38d4;
+  --gl-cta-active: #3f2dc0;
+  --gl-cta-fg: #ffffff;
+  --violet: #5b46e5;
+  --violetDim: rgba(91, 70, 229, 0.10);
+  --lilac: #4c38d4;
+  --accent: #5b46e5;
+  --gl-run-fg: #5b46e5;
+  --gl-run-bd: rgba(91, 70, 229, 0.42);
+  --gl-set-active-bg: rgba(91, 70, 229, 0.09);
+  --gl-set-active-fg: #5b46e5;
+}
+
+/* Root reset matching GoLogin Electron Chrome 142 */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--gl-font-ui);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ps-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--gl-font-ui);
+  font-size: 16px;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom 48px titlebar (GoLogin --electron-title-bar-height: 48px) */
+.gl-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 var(--gl-tb-h);
+  height: var(--gl-tb-h);
+  min-height: var(--gl-tb-h);
+  padding: 0;
+  background: var(--surface-chrome);
+  border: 0;
+  color: var(--text-muted);
+  user-select: none;
+  z-index: 40;
+}
+
+.gl-tb-left {
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  gap: 8px;
+  min-width: 180px;
+}
+
+.gl-tb-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  font-family: var(--gl-font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0.25px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gl-tb-sep {
+  opacity: 0.55;
+  padding: 0 2px;
+}
+
+.gl-tb-page {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.gl-tb-crumb {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  font: 400 14px/20px var(--gl-font-ui);
+  letter-spacing: 0.25px;
+  cursor: pointer;
+}
+.gl-tb-crumb:hover {
+  color: var(--tx-1);
+  background: var(--surface-hover);
+}
+.gl-tb-crumb:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+
+.gl-tb-right {
+  display: flex;
+  align-items: center;
+  height: var(--gl-tb-h);
+  padding: 0;
+  gap: 2px;
+}
+
+.gl-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--summary-muted);
+  cursor: pointer;
+}
+.gl-tb-btn:hover {
+  color: var(--tx-1);
+  background: var(--surface-hover);
+}
+
+.gl-tb-cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  margin-right: 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 400 12px/16px var(--gl-font-ui);
+  cursor: pointer;
+}
+.gl-tb-cmd:hover {
+  color: var(--tx-1);
+  border-color: var(--line);
+}
+.gl-tb-cmd .ps-kbd {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: 400 11px/1 var(--gl-font-ui);
+  color: var(--text-muted);
+}
+
+/* Flush 46x48 window controls (Item #34 corner close preserved) */
+.gl-tb-win {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--gl-font-ui);
+  font-size: 13px;
+  cursor: pointer;
+}
+.gl-tb-win:hover {
+  background: var(--surface-hover);
+  color: var(--tx-1);
+}
+.gl-tb-win.close:hover {
+  background: #e81123;
+  color: #ffffff;
+}
+
+/* Outer shell: 246px sidebar + inset rounded content panel */
+.ps-shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-side);
+}
+
+.ps-side {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--gl-side-w);
+  width: var(--gl-side-w);
+  min-width: var(--gl-side-w);
+  height: auto;
+  min-height: 0;
+  padding: 0 8px 8px;
+  box-sizing: border-box;
+  background: var(--surface-side);
+  border: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: static;
+}
+
+.ps-shell.gl-collapsed .ps-side {
+  flex: 0 0 var(--gl-side-rail-w);
+  width: var(--gl-side-rail-w);
+  min-width: var(--gl-side-rail-w);
+  padding: 0 8px 8px;
+  align-items: center;
+}
+
+/* Top-left brand slot matching GoLogin workspace selector (~y=48..96) */
+.ps-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 4px;
+  margin: 0;
+  box-sizing: border-box;
+}
+.ps-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ps-logo img {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+.ps-brand-name {
+  font-family: var(--gl-font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  color: var(--tx-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ps-shell.gl-collapsed .ps-brand {
+  justify-content: center;
+  padding: 0;
+}
+.ps-shell.gl-collapsed .ps-brand-text {
+  display: none;
+}
+
+/* Split "Add profile | v" button: 198 + 32 = 230 x 40px at y=96 */
+.gl-side-add {
+  position: relative;
+  display: flex;
+  width: 230px;
+  height: 40px;
+  min-height: 40px;
+  margin: 0 0 8px;
+  border-radius: 4px;
+  overflow: visible;
+}
+.gl-side-add .gl-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 198px;
+  height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 4px 0 0 4px;
+  background: var(--gl-cta);
+  color: var(--gl-cta-fg);
+  font: 400 14px/20px var(--gl-font-ui);
+  letter-spacing: 0.25px;
+  cursor: pointer;
+}
+.gl-side-add .gl-add-btn:hover {
+  background: var(--gl-cta-hover);
+}
+.gl-side-add .gl-add-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 40px;
+  padding: 8px;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0 4px 4px 0;
+  background: var(--gl-cta);
+  color: var(--gl-cta-fg);
+  cursor: pointer;
+}
+.gl-side-add .gl-add-caret:hover {
+  background: var(--gl-cta-hover);
+}
+.ps-shell.gl-collapsed .gl-side-add {
+  width: 44px;
+  height: 40px;
+}
+.ps-shell.gl-collapsed .gl-side-add .gl-add-btn {
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border-radius: 8px;
+}
+.ps-shell.gl-collapsed .gl-side-add .gl-add-label,
+.ps-shell.gl-collapsed .gl-side-add .gl-add-caret {
+  display: none;
+}
+
+.gl-split-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 230px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-panel);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gl-split-menu button {
+  text-align: left;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tx-1);
+  font: 400 13px/20px var(--gl-font-ui);
+  cursor: pointer;
+}
+.gl-split-menu button:hover {
+  background: var(--surface-hover);
+}
+
+/* Sidebar navigation items: 230 x 34px, r=4px, Roboto 14px/24.5px w=400 ls=0.4px */
+.ps-nav,
+.gl-side-util {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+}
+.ps-navitem,
+.ps-navlink,
+.ps-folder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 230px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tx-1);
+  font: 400 14px/24.5px var(--gl-font-ui);
+  letter-spacing: 0.4px;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+.ps-navitem:hover,
+.ps-navlink:hover,
+.ps-folder:hover,
+.ps-navitem.active,
+.ps-folder.active {
+  background: var(--surface-hover);
+  color: var(--tx-1);
+}
+.ps-navitem svg,
+.ps-navlink svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+.ps-navitem.active svg {
+  color: var(--tx-1);
+}
+.ps-shell.gl-collapsed .ps-navitem,
+.ps-shell.gl-collapsed .ps-navlink {
+  width: 44px;
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+}
+.ps-shell.gl-collapsed .gl-nav-label,
+.ps-shell.gl-collapsed .ps-folders,
+.ps-shell.gl-collapsed .ps-count {
+  display: none;
+}
+
+.ps-folders {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ps-folders-h {
+  display: flex;
+  align-items: center;
+  padding: 4px 10px;
+  font: 500 11px/16px var(--gl-font-ui);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.ps-folders-manage {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: 400 11px/16px var(--gl-font-ui);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--violet);
+  cursor: pointer;
+}
+.ps-count {
+  font: 400 12px/16px var(--gl-font-ui);
+  color: var(--text-muted);
+}
+
+.gl-side-util {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.ps-side-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  margin-top: 6px;
+  font: 400 12px/16px var(--gl-font-ui);
+  color: var(--text-muted);
+}
+.ps-foot-ver {
+  margin-left: auto;
+  font: 400 12px/16px var(--gl-font-ui);
+}
+.ps-shell.gl-collapsed .ps-side-foot {
+  justify-content: center;
+  padding: 0;
+}
+
+/* Inset rounded content panel (GoLogin x=254, right gap 16px, r=8px 8px 0 0) */
+.ps-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 16px 0 8px;
+  background: var(--surface-panel);
+  border: 1px solid var(--panel-border);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+}
+.ps-shell.gl-collapsed .ps-main {
+  margin: 0 16px 0 0;
+}
+#main-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  outline: none;
+}
+
+/* Keep focus rings visible everywhere (WCAG 2.2 AA) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}

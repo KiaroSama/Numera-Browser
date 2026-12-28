@@ -1,0 +1,442 @@
+/* GoLogin 4.61.0 pixel-spec Profiles list, pill tabs, table rows, Run button, bulk bar, and drawer. */
+
+.ps-view,
+.ps-profiles {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-panel);
+}
+
+/* Profiles top header bar: h=52px, single line matching GoLogin 4.61.0 */
+.ps-top,
+.gl-profiles-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 52px;
+  min-height: 52px;
+  padding: 4px 16px 4px 20px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-panel);
+}
+.gl-head-left,
+.gl-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.gl-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 400 13px/18px var(--gl-font-ui);
+  cursor: pointer;
+}
+.gl-icon-btn:hover,
+.gl-icon-btn.active {
+  background: var(--surface-elev);
+  color: var(--tx-row);
+}
+.gl-search-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  border-radius: 6px;
+  transition: background-color 0.14s ease, width 0.16s ease;
+}
+.gl-search-inline #profile-search {
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/20px var(--gl-font-ctl);
+  transition: width 0.16s ease, opacity 0.12s ease, padding 0.16s ease;
+}
+.gl-search-inline:focus-within,
+.gl-search-inline.has-query {
+  background: var(--surface-elev);
+  padding-right: 8px;
+}
+.gl-search-inline:focus-within #profile-search,
+.gl-search-inline.has-query #profile-search {
+  width: 180px;
+  padding: 0 4px;
+  opacity: 1;
+  outline: none;
+}
+.gl-more-wrap,
+.gl-col-wrap {
+  position: relative;
+}
+.gl-more-menu {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 25;
+  min-width: 168px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-panel);
+  box-shadow: var(--panel-shadow);
+  flex-direction: column;
+  gap: 2px;
+}
+.gl-more-menu.open {
+  display: flex;
+}
+.gl-more-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tx-row);
+  font: 400 13px/18px var(--gl-font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.gl-more-menu button:hover {
+  background: var(--surface-elev);
+}
+.gl-filter-pop-anchor {
+  position: absolute;
+  right: 16px;
+  top: 48px;
+  z-index: 25;
+}
+.gl-col-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 210px;
+  z-index: 25;
+}
+.gl-col-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tx-row);
+  font: 400 13px/18px var(--gl-font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.gl-col-item:hover {
+  background: var(--surface-elev);
+}
+.gl-col-item.on .ps-keep-box {
+  background: var(--violetDim);
+  border-color: var(--violet);
+  color: var(--violet);
+}
+
+/* Active pill tab: All profiles / Trash (h=32px, r=8px, 14px/16px w=400) */
+.ps-view-tabs.gl-pill-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ps-view-tab.gl-pill-tab,
+.gl-pill-tab,
+.ps-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 400 14px/16px var(--gl-font-ui);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ps-view-tab.gl-pill-tab.active,
+.gl-pill-tab.active,
+.ps-pill.active {
+  background: var(--surface-elev);
+  color: var(--tx-row);
+}
+.ps-view-tab-count {
+  font: 400 12px/16px var(--gl-font-ui);
+  color: var(--text-muted);
+}
+
+.ps-scroll,
+.ps-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--surface-panel);
+}
+
+/* Table geometry matching GoLogin: starts 34px from panel left */
+.ps-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface-panel);
+  font-family: var(--gl-font-ui);
+}
+.ps-table thead th {
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-panel);
+  color: var(--tx-th);
+  font: 400 14px/20px var(--gl-font-ui);
+  letter-spacing: 0.25px;
+  text-transform: none;
+  text-align: left;
+  white-space: nowrap;
+}
+.ps-table thead th:first-child,
+.ps-table tbody td:first-child {
+  padding-left: 16px;
+}
+.ps-table thead th:last-child,
+.ps-table tbody td:last-child {
+  padding-right: 16px;
+  text-align: left;
+}
+.ps-table.gl-profiles-table {
+  table-layout: fixed;
+}
+.ps-table.gl-profiles-table .gl-col-chk {
+  width: 40px;
+  padding-right: 0;
+}
+.ps-table.gl-profiles-table .gl-col-name {
+  width: 337px;
+}
+.ps-table.gl-profiles-table .gl-col-state {
+  width: 200px;
+}
+.ps-table.gl-profiles-table .gl-col-notes {
+  width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-table.gl-profiles-table .gl-col-ptype {
+  width: 166px;
+  white-space: nowrap;
+}
+.ps-table.gl-profiles-table .gl-col-ploc {
+  width: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-table.gl-profiles-table .gl-col-opt {
+  width: 140px;
+}
+.ps-table .gl-col-actions {
+  width: 168px;
+  text-align: right;
+  white-space: nowrap;
+}
+.gl-name-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.gl-name-cell .ps-name {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.gl-name-text {
+  min-width: 0;
+  overflow: hidden;
+}
+.gl-state-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tx-row);
+}
+.ps-table tbody tr .gl-hover-actions {
+  opacity: 0;
+  pointer-events: none;
+  justify-content: flex-end;
+  transition: opacity 0.12s ease;
+}
+.ps-table tbody tr:hover .gl-hover-actions,
+.ps-table tbody tr:focus-within .gl-hover-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ps-table tbody tr {
+  height: 52px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-panel);
+}
+.ps-table tbody tr:hover {
+  background: rgba(124, 106, 255, 0.04);
+}
+:root[data-theme="light"] .ps-table tbody tr:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+.ps-table tbody td {
+  padding: 8px 12px;
+  color: var(--tx-row);
+  font: 400 14px/20px var(--gl-font-ui);
+  letter-spacing: 0.25px;
+  vertical-align: middle;
+}
+
+.ps-pname,
+.ps-name-btn {
+  color: var(--tx-row);
+  font: 500 14px/20px var(--gl-font-ui);
+  letter-spacing: 0.25px;
+}
+
+/* GoLogin Run button: h=24px, min-w=46px, 12px/16px w=400 ls=0.2px, r=4px, purple outline */
+.ps-actions .gl-run-btn,
+.ps-actions button.gl-run-btn,
+.gl-run-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 46px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--gl-run-bd);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--gl-run-fg);
+  font: 400 12px/16px var(--gl-font-ui);
+  letter-spacing: 0.2px;
+  cursor: pointer;
+}
+.ps-actions .gl-run-btn:hover:not(:disabled),
+.ps-actions button.gl-run-btn:hover:not(:disabled),
+.gl-run-btn:hover:not(:disabled) {
+  background: var(--gl-cta);
+  border-color: var(--gl-cta);
+  color: #ffffff;
+  transform: none;
+}
+
+/* Quiet bulk bar and drawer */
+.ps-bulk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 34px;
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--line-soft);
+  font: 400 13px/18px var(--gl-font-ui);
+}
+
+.gl-drawer-scrim {
+  position: fixed;
+  inset: 48px 0 0 0;
+  z-index: 39;
+  background: rgba(0, 0, 0, 0.28);
+}
+.ps-drawer,
+.ps-drawer.gl-quick-drawer {
+  position: fixed;
+  top: 48px;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  max-width: 94vw;
+  height: auto;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line-soft);
+  background: var(--surface-panel);
+  color: var(--text);
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+  padding: 0;
+  box-sizing: border-box;
+  animation: none;
+}
+.gl-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-panel);
+}
+.gl-drawer-title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.gl-drawer-title,
+.ps-drawer-title {
+  margin: 0;
+  font: 500 16px/22px var(--gl-font-ui);
+  letter-spacing: 0;
+  color: var(--tx-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gl-drawer-sub {
+  display: block;
+  font: 400 12px/16px var(--gl-font-ui);
+  color: var(--text-muted);
+}
+.gl-drawer-body,
+.ps-drawer-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 18px 20px 24px;
+}
+.gl-drawer-card-h {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.gl-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}

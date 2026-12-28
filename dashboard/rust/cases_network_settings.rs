@@ -193,38 +193,21 @@ mod timezone_auto_or_searchable {
     });
     case!(auto_manual_are_distinct_buttons, {
         let _h = field().await;
-        assert_eq!(
-            node("[data-action=timezone-auto]").text_content().unwrap(),
-            "Auto"
-        );
-        assert_eq!(
-            node("[data-action=timezone-manual]")
-                .text_content()
-                .unwrap(),
-            "Manual"
-        );
-        assert!(
-            node("[data-action=timezone-manual]")
-                .get_attribute("class")
-                .unwrap()
-                .contains("on")
-        );
-        assert!(
-            !node("[data-action=timezone-auto]")
-                .get_attribute("class")
-                .unwrap()
-                .contains("on")
-        );
+        let sw = node("[data-action=ip][data-id=timezone]");
+        assert_eq!(sw.get_attribute("role"), Some("switch".into()));
+        assert_eq!(sw.get_attribute("aria-checked"), Some("false".into()));
+        assert!(!sw.get_attribute("class").unwrap().contains("on"));
+        assert!(exists("#editor-timezone"));
     });
     case!(auto_signal_does_not_remove_language_signal, {
         let _h = field().await;
         click("[data-action=ip][data-id=languages]").await;
-        click("[data-action=timezone-auto]").await;
+        click("[data-action=ip][data-id=timezone]").await;
         assert_eq!(
             snapshot().editor.unwrap().draft["ipBased"],
             json!(["languages", "timezone"])
         );
-        click("[data-action=timezone-manual]").await;
+        click("[data-action=ip][data-id=timezone]").await;
         assert_eq!(
             snapshot().editor.unwrap().draft["ipBased"],
             json!(["languages"])
@@ -237,7 +220,9 @@ mod timezone_auto_or_searchable {
         let h = mount(e, false).await;
         open().await;
         click("[data-action=tab][data-id=timezone]").await;
-        assert!(node("[data-action=timezone-auto]").has_attribute("disabled"));
+        assert!(
+            node("[data-action=ip][data-id=timezone]").has_attribute("disabled")
+        );
         assert!(!node("#editor-timezone").has_attribute("disabled"));
         drop(h);
         let mut e = Engine::default();

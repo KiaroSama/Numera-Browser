@@ -5,7 +5,6 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
     let mut o = String::with_capacity(3072);
     match tab {
         "overview" => {
-            o.push_str(&section("Operating System"));
             o.push_str(&select(
                 "editor",
                 "osPreset",
@@ -81,8 +80,15 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                 3,
                 "Notes about this profile…",
             ));
-            o.push_str(&parity::profile_metadata(a, ed));
-            o.push_str(&hint("Use the tabs above to adjust Proxy, Timezone, Extensions, Bookmarks, Geolocation, Cookies, and Advanced hardware settings."));
+            let needs_migration = p["_new"] != true
+                && ed.capabilities.as_ref().is_some_and(|res| {
+                    res.as_ref().is_ok_and(|c| {
+                        c["compatible"] == false || c["migration_status"] == "requires_migration"
+                    })
+                });
+            if needs_migration {
+                o.push_str(&parity::profile_metadata(a, ed));
+            }
         }
         "proxy" => {
             let has_proxy = p["proxy"].is_object();
@@ -206,11 +212,10 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
             }
         }
         "timezone" => {
-            o.push_str(&section("Timezone & Language"));
             let (zones, valid) = parity::browser_zones(s(p, "timezone"));
             o.push_str(&timezone(p, &zones, valid));
             o.push_str(
-                r#"<div class="gl-switch-row"><span>Fill language based on external IP</span>"#,
+                r#"<div class="gl-switch-row"><span class="gl-switch-label">Fill language based on the external IP</span>"#,
             );
             o.push_str(&ip_switch(p, "languages"));
             o.push_str("</div>");
@@ -229,7 +234,6 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
             );
         }
         "extensions" => {
-            o.push_str(&section("Profile Extensions"));
             o.push_str(&textarea(
                 "editor",
                 "extensions",
@@ -238,33 +242,22 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                 6,
                 "C:\\tools\\metamask\n/home/me/ext/ublock",
             ));
-            o.push_str(&hint(
-                "Manage shared extensions in the Extensions view from the left sidebar.",
-            ));
         }
         "bookmarks" => {
-            o.push_str(&section("Bookmarks bar"));
             o.push_str(&textarea(
                 "editor",
                 "bookmarks",
-                "One per line — “Name | https://url”, or just the URL",
+                "Edit Bookmarks",
                 &p["bookmarks"],
                 10,
-                "Gmail | https://mail.google.com\nhttps://github.com",
+                "One per line — Name | https://url, or just the URL",
             ));
-            o.push_str(&hint("Merged into this profile's Chromium bookmarks before launch. Existing browser bookmarks stay intact."));
         }
         "geolocation" => {
-            o.push_str(&section("Geolocation"));
-            o.push_str(
-                r#"<div class="gl-switch-row"><span>Fill geolocation based on external IP</span>"#,
-            );
-            o.push_str(&ip_switch(p, "geolocation"));
-            o.push_str("</div>");
             o.push_str(&seg(
                 "editor",
                 "geo",
-                "Permission mode",
+                "Geolocation",
                 if s(p, "geo").is_empty() {
                     "Prompt"
                 } else {
@@ -272,6 +265,11 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                 },
                 &["Prompt", "Allow", "Block"],
             ));
+            o.push_str(
+                r#"<div class="gl-switch-row"><span class="gl-switch-label">Fill geolocation based on the external IP</span>"#,
+            );
+            o.push_str(&ip_switch(p, "geolocation"));
+            o.push_str("</div>");
             let acc = p["geoAccuracy"].as_u64().unwrap_or(50).clamp(10, 100);
             let _ = write!(
                 o,
@@ -279,28 +277,24 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
             );
         }
         "cookies" => {
-            o.push_str(&section("Session cookies"));
             if a.live() && p["_new"] != true {
-                o.push_str(r#"<div class="gl-inline-actions">"#);
-                for (format, label) in [
-                    ("json", "Export cookies (JSON)"),
-                    ("netscape", "Export cookies (Netscape)"),
-                ] {
+                o.push_str(r#"<div class="gl-inline-actions gl-cookie-actions">"#);
+                o.push_str(&button(
+                    "import-cookies",
+                    "",
+                    "Import Cookies",
+                    "ps-btn gl-btn-outline-accent sm",
+                    a.busy,
+                ));
+                for (format, label) in [("json", "Export JSON"), ("netscape", "Export Netscape")] {
                     o.push_str(&button(
                         "export-cookies",
                         format,
                         label,
-                        "ps-btn ghost sm",
+                        "ps-btn gl-btn-outline-accent sm",
                         a.busy,
                     ));
                 }
-                o.push_str(&button(
-                    "import-cookies",
-                    "",
-                    "Import cookies",
-                    "ps-btn ghost sm",
-                    a.busy,
-                ));
                 o.push_str(&toggle(
                     "replace-cookies",
                     "",
@@ -309,13 +303,14 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                     false,
                 ));
                 o.push_str("</div>");
-                o.push_str(&hint("Accepts Cookie-Editor / EditThisCookie JSON, Playwright storage state, and Netscape cookies.txt. Stop the profile before importing."));
             } else {
                 o.push_str(&hint(
                     "Save this profile first and connect the engine to import or export cookies.",
                 ));
             }
-            o.push_str(&section("Persistence between launches"));
+            o.push_str(
+                r#"<div class="ps-field"><span class="ps-flabel">Clear on each launch</span>"#,
+            );
             o.push_str(&keep(
                 p,
                 "clearOnStart",
@@ -330,6 +325,7 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                     ("bookmarks", "Bookmarks"),
                 ],
             ));
+            o.push_str("</div>");
         }
         "advanced" => {
             if owns_identity(s(p, "engine")) {
@@ -623,7 +619,9 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
             }
             o.push_str("</div>");
             o.push_str(&probe(&ed.probe));
-            o.push_str(&parity::profile_metadata(a, ed));
+            if p["_new"] != true {
+                o.push_str(&parity::profile_metadata(a, ed));
+            }
         }
         _ => {}
     }

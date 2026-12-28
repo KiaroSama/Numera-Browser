@@ -75,6 +75,8 @@ fn icon_at(name: &str, size: u8) -> String {
         "arrow-left" => "M19 12H5m6-6-6 6 6 6",
         "chevron-down" => "m6 9 6 6 6-6",
         "chevron-right" => "m9 6 6 6-6 6",
+        "more" => "M5 12h.01M12 12h.01M19 12h.01",
+        "columns" => "M4 5h16v14H4zM9 5v14M15 5v14",
         "win-min" => "M6 12h12",
         "win-max" => "M6 6h12v12H6z",
         "win-close" => "m7 7 10 10M7 17 17 7",
@@ -321,11 +323,11 @@ pub fn app(a: &App) -> String {
     let editor_error = a.editor.as_ref().is_some_and(|ed| !ed.draft.is_object());
     let inert = if editor_error { " inert" } else { "" };
     let page_title = if a.editor.as_ref().is_some_and(|ed| ed.draft["_new"] == true) {
-        "All profiles › New Browser Profile"
+        r#"<button type="button" class="gl-tb-crumb" data-action="close-editor">All profiles</button><span class="gl-tb-sep" aria-hidden="true">›</span><span class="gl-tb-page">New Browser Profile</span>"#.into()
     } else if a.editor.is_some() {
-        "All profiles › Edit Browser Profile"
+        r#"<button type="button" class="gl-tb-crumb" data-action="close-editor">All profiles</button><span class="gl-tb-sep" aria-hidden="true">›</span><span class="gl-tb-page">Edit Browser Profile</span>"#.into()
     } else {
-        match a.view.as_str() {
+        let lbl = match a.view.as_str() {
             "profiles" => "All profiles",
             "proxies" => "Proxies",
             "extensions" => "Extensions",
@@ -337,7 +339,8 @@ pub fn app(a: &App) -> String {
             "settings" => "Settings",
             "help" => "Help & Donate",
             _ => "Workspace",
-        }
+        };
+        format!(r#"<span class="gl-tb-page">{lbl}</span>"#)
     };
     let collapsed_cls = if a.sidebar_collapsed {
         " gl-collapsed"
@@ -347,7 +350,7 @@ pub fn app(a: &App) -> String {
     let mut o = String::with_capacity(12288);
     let _ = write!(
         o,
-        r##"<div class="ps-root"><a class="ps-skip-link" href="#main-content">Skip to main content</a><header class="gl-titlebar" data-window-drag="true" aria-label="Window title bar"><div class="gl-tb-left"><button type="button" class="gl-tb-btn" data-action="toggle-sidebar" aria-label="Toggle sidebar" title="Toggle sidebar">{}</button></div><div class="gl-tb-center" data-window-drag="true"><span>Numera Browser</span><span class="gl-tb-sep" aria-hidden="true">›</span><span class="gl-tb-page">{page_title}</span></div><div class="gl-tb-right"><button type="button" class="gl-tb-cmd" data-action="commands" aria-label="Command palette (Ctrl+K)" title="Command palette (Ctrl+K)">{}<kbd class="ps-kbd">Ctrl K</kbd></button><button type="button" class="gl-tb-btn" data-action="theme" aria-label="Switch theme" title="Switch theme">{}</button><button type="button" class="gl-tb-win" data-action="window-min" aria-label="Minimize window" title="Minimize">{}</button><button type="button" class="gl-tb-win" data-action="window-max" aria-label="Maximize or restore window" title="Maximize / Restore">{}</button><button type="button" class="gl-tb-win close" data-action="window-close" aria-label="Close window" title="Close">{}</button></div></header><div class="ps-shell{collapsed_cls}"{inert}><aside class="ps-side"><div class="ps-brand"><div class="ps-logo"><img src="/logo-512.png" alt="" width="24" height="24"></div><div class="ps-brand-text"><div class="ps-brand-name">Numera Browser</div></div></div><div class="gl-split-btn gl-side-add"><button type="button" class="ps-btn primary gl-add-btn" data-action="new" title="Add profile">{}<span class="gl-add-label">Add profile</span></button><button type="button" class="ps-btn primary gl-add-caret" data-action="add-menu" aria-label="More create options" aria-expanded="{}">{}</button>{}</div><nav class="ps-nav" aria-label="Primary navigation">"##,
+        r##"<div class="ps-root"><a class="ps-skip-link" href="#main-content">Skip to main content</a><header class="gl-titlebar" data-window-drag="true" aria-label="Window title bar"><div class="gl-tb-left"><button type="button" class="gl-tb-btn" data-action="toggle-sidebar" aria-label="Toggle sidebar" title="Toggle sidebar">{}</button></div><div class="gl-tb-center" data-window-drag="true"><span>Numera Browser</span><span class="gl-tb-sep" aria-hidden="true">›</span>{page_title}</div><div class="gl-tb-right"><button type="button" class="gl-tb-cmd" data-action="commands" aria-label="Command palette (Ctrl+K)" title="Command palette (Ctrl+K)">{}<kbd class="ps-kbd">Ctrl K</kbd></button><button type="button" class="gl-tb-btn" data-action="theme" aria-label="Switch theme" title="Switch theme">{}</button><button type="button" class="gl-tb-win" data-action="window-min" aria-label="Minimize window" title="Minimize">{}</button><button type="button" class="gl-tb-win" data-action="window-max" aria-label="Maximize or restore window" title="Maximize / Restore">{}</button><button type="button" class="gl-tb-win close" data-action="window-close" aria-label="Close window" title="Close">{}</button></div></header><div class="ps-shell{collapsed_cls}"{inert}><aside class="ps-side"><div class="ps-brand"><div class="ps-logo"><img src="/logo-512.png" alt="" width="24" height="24"></div><div class="ps-brand-text"><div class="ps-brand-name">Numera Browser</div></div></div><div class="gl-split-btn gl-side-add"><button type="button" class="ps-btn primary gl-add-btn" data-action="new" title="Add profile">{}<span class="gl-add-label">Add profile</span></button><button type="button" class="ps-btn primary gl-add-caret" data-action="add-menu" aria-label="More create options" aria-expanded="{}">{}</button>{}</div><nav class="ps-nav" aria-label="Primary navigation">"##,
         icon_at("panel-left", 15),
         icon_at("search", 13),
         icon_at(if a.theme == "light" { "moon" } else { "theme" }, 14),

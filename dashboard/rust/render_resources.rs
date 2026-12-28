@@ -10,9 +10,11 @@ pub(crate) fn engine_install_command(id: &str) -> Option<&'static str> {
 }
 
 pub(super) fn engines(a: &App) -> String {
-    let mut o = String::from(
-        r#"<div class="ps-scroll"><div class="ps-eng-hero"><div class="ps-eng-hero-badge">Browser backends</div><h1 class="ps-eng-title">Manage profiles in Numera.<br><span class="grad">Launch them in a browser.</span></h1><p class="ps-eng-lead">Numera stores your profile settings and manages each session. The selected backend connects the manager to a compatible browser that opens your pages.</p><div class="ps-eng-flow"><span class="ps-flow-node">Profile manager</span> → <span class="ps-flow-node">Runtime adapter</span> → <span class="ps-flow-node">Browser</span></div></div>"#,
-    );
+    let mut o = String::from(r#"<div class="ps-scroll">"#);
+    o.push_str(&head(
+        "Engines & Scrapling",
+        "Manage browser backends, updates, and authorized extraction.",
+    ));
     o.push_str(&update_panel(a));
     o.push_str(&parity::integrations(a));
     o.push_str(&cloak(a));
@@ -162,9 +164,11 @@ pub fn cloak(a: &App) -> String {
     o
 }
 pub(super) fn extensions(a: &App) -> String {
-    let mut o = String::from(
-        r#"<div class="ps-scroll"><div class="ps-eng-hero"><div class="ps-eng-hero-badge">Extensions</div><h1 class="ps-eng-title">One set of extensions,<br><span class="grad">on every new profile.</span></h1><p class="ps-eng-lead">Numera loads unpacked Chromium extensions from folders on this machine. Anything listed here is added to each profile you create from now on.</p></div>"#,
-    );
+    let mut o = String::from(r#"<div class="ps-scroll">"#);
+    o.push_str(&head(
+        "Extensions",
+        "Default unpacked Chromium extensions added to every new profile.",
+    ));
     o.push_str(&section("Default set"));
     o.push_str(&input(
         "form",
@@ -239,11 +243,11 @@ fn proxy_keep(p: &Value, tab: &str) -> bool {
 }
 pub fn proxies(a: &App) -> String {
     let mut o = String::from(r#"<div class="ps-scroll">"#);
-    o.push_str(&head(
-        "Proxy pool",
-        "Import a list, test which are live, then assign proxies round-robin across profiles.",
-    ));
     if !a.live() {
+        o.push_str(&head(
+            "Proxies",
+            "Start the engine to import, test, and assign proxies.",
+        ));
         o.push_str(&hint("Start the engine (Numera-Browser-cli serve) to import, test and assign a real proxy pool. Showing proxies in use by current profiles."));
         o.push_str(&hint(&format!(
             "Supported import formats (8): {}",
@@ -271,6 +275,26 @@ pub fn proxies(a: &App) -> String {
         o.push_str("</tbody></table></div>");
         return o;
     }
+    o.push_str(r#"<h1 class="ps-sr-only">Proxies</h1><div class="gl-proxies-head"><div class="gl-pill-tabs" role="tablist" aria-label="Proxy lists">"#);
+    for (key, label) in [
+        ("all", "All proxies"),
+        ("errors", "Errors"),
+        ("archive", "Archive"),
+    ] {
+        let n = a.pool.iter().filter(|p| proxy_keep(p, key)).count();
+        o.push_str(&button(
+            "proxy-tab",
+            key,
+            &format!(r#"{label} <span class="ps-view-tab-count">{n}</span>"#),
+            if a.pool_tab == key {
+                "gl-pill-tab active"
+            } else {
+                "gl-pill-tab"
+            },
+            false,
+        ));
+    }
+    o.push_str(r#"</div><div class="gl-head-right">"#);
     for (act, label) in [
         ("test-all-proxies", "Test all"),
         ("export-all-proxies", "Export"),
@@ -285,22 +309,7 @@ pub fn proxies(a: &App) -> String {
             a.busy || (a.pool.is_empty() && act != "import-proxies"),
         ));
     }
-    o.push_str(r#"<div class="ps-tabs">"#);
-    for (key, label) in [("all", "All"), ("errors", "Errors"), ("archive", "Archive")] {
-        let n = a.pool.iter().filter(|p| proxy_keep(p, key)).count();
-        o.push_str(&button(
-            "proxy-tab",
-            key,
-            &format!("{label} {n}"),
-            if a.pool_tab == key {
-                "ps-tab active"
-            } else {
-                "ps-tab"
-            },
-            false,
-        ));
-    }
-    o.push_str("</div>");
+    o.push_str("</div></div>");
     if !a.pool_selected.is_empty() {
         let _ = write!(
             o,
@@ -337,7 +346,7 @@ pub fn proxies(a: &App) -> String {
         let all = rows.iter().all(|p| a.pool_selected.contains(s(p, "id")));
         let _ = write!(
             o,
-            r#"<table class="ps-table"><thead><tr><th><input type="checkbox" aria-label="Select every proxy" data-action="select-all-proxies" {}></th><th>Name</th><th>Status</th><th>Country</th><th>Profiles</th><th>Type</th><th>Host</th><th>Port</th><th>Login</th><th>Password</th><th>Actions</th></tr></thead><tbody>"#,
+            r#"<table class="ps-table gl-proxies-table"><thead><tr><th class="gl-col-chk"><input type="checkbox" aria-label="Select every proxy" data-action="select-all-proxies" {}></th><th class="gl-px-name">Name</th><th class="gl-px-state">State</th><th class="gl-px-prof">Connected profiles</th><th class="gl-px-country">Country</th><th class="gl-px-host">Host</th><th class="gl-px-port">Port</th><th class="gl-px-type">Connection type</th><th class="gl-px-login">Login</th><th class="gl-px-pass">Password</th><th class="gl-col-actions" aria-label="Actions"></th></tr></thead><tbody>"#,
             if all { "checked" } else { "" }
         );
         for p in rows {
@@ -357,7 +366,7 @@ pub fn proxies(a: &App) -> String {
             };
             let _ = write!(
                 o,
-                r#"<tr><td><input type="checkbox" data-action="select-proxy" data-id="{}" aria-label="Select {}" {}></td><td>{}</td><td><span class="ps-pill {}" title="{}">{}</span></td><td>{}</td><td>{}</td><td>{}</td><td class="ps-mono">{}</td><td>{}</td><td>{}</td><td><span class="ps-secret"><code>{secret}</code>{}{}</span></td><td><div class="ps-actions">{}{}{}{}{}</div></td></tr>"#,
+                r#"<tr><td class="gl-col-chk"><input type="checkbox" data-action="select-proxy" data-id="{}" aria-label="Select {}" {}></td><td class="gl-px-name">{}</td><td class="gl-px-state"><span class="gl-proxy-chip ps-pill {}" title="{}">{}</span></td><td class="gl-px-prof">{}</td><td class="gl-px-country">{}</td><td class="gl-px-host ps-mono">{}</td><td class="gl-px-port">{}</td><td class="gl-px-type">{}</td><td class="gl-px-login">{}</td><td class="gl-px-pass"><span class="ps-secret"><code>{secret}</code>{}{}</span></td><td class="gl-col-actions"><div class="ps-actions gl-hover-actions">{}{}{}{}{}</div></td></tr>"#,
                 escape(id),
                 escape(label),
                 if a.pool_selected.contains(id) {
@@ -383,11 +392,11 @@ pub fn proxies(a: &App) -> String {
                     "skipped" => "N/A".into(),
                     _ => "Untested".into(),
                 },
-                release::country_badge(&p["lastCheck"]),
                 number(p, "profiles"),
-                e(&p["type"]),
+                release::country_badge(&p["lastCheck"]),
                 e(&p["host"]),
                 e(&p["port"]),
+                e(&p["type"]),
                 e(&p["user"]),
                 action(
                     "reveal-proxy",

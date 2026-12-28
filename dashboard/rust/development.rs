@@ -88,6 +88,8 @@ pub fn serve_connection(mut client: TcpStream, root: &Path, api_origin: &str) ->
         Some("css") => "text/css",
         Some("png") => "image/png",
         Some("ico") => "image/x-icon",
+        Some("woff2") => "font/woff2",
+        Some("txt") => "text/plain; charset=utf-8",
         _ => "text/html",
     };
     write!(

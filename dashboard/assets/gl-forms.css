@@ -1,0 +1,298 @@
+/* GoLogin 4.61.0 pixel-spec forms, controls, tabs, segmented pills, switches, buttons, and modals. */
+
+.ps-flabel {
+  display: block;
+  margin: 0 0 6px;
+  font: 400 12px/18.8px var(--gl-font-ui);
+  letter-spacing: 0;
+  color: var(--text);
+  text-transform: none;
+}
+
+.ps-field {
+  margin-bottom: 18px;
+}
+
+/* GoLogin uses system stack (Segoe UI on Windows) for form controls */
+.ps-in,
+.ps-select,
+.ps-textarea,
+select.ps-in,
+input.ps-in,
+textarea.ps-in {
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  padding: 4px 11px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-panel);
+  color: var(--ctl-text);
+  font: 400 14px/21px var(--gl-font-ctl);
+  transition: border-color 0.15s ease;
+}
+textarea.ps-in,
+.ps-textarea {
+  height: auto;
+  min-height: 64px;
+  padding: 6px 11px;
+  resize: vertical;
+}
+.ps-in:hover,
+.ps-select:hover,
+.ps-textarea:hover {
+  border-color: var(--line-strong);
+}
+.ps-in:focus,
+.ps-select:focus,
+.ps-textarea:focus {
+  outline: none;
+  border-color: var(--violet);
+  box-shadow: 0 0 0 2px var(--violetDim);
+}
+.ps-in:disabled,
+.ps-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ps-in.mono,
+.ps-textarea.mono {
+  font-family: var(--gl-font-ctl);
+  font-size: 14px;
+}
+
+/* Buttons matching GoLogin 30px primary / 32px secondary antd buttons */
+.ps-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-panel);
+  color: var(--ctl-text);
+  font: 400 14px/21px var(--gl-font-ctl);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.02);
+}
+.ps-btn:hover:not(:disabled) {
+  border-color: var(--violet);
+  color: var(--violet);
+}
+.ps-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ps-btn.primary {
+  height: 30px;
+  padding: 0 15px;
+  border: 1px solid var(--gl-cta);
+  border-radius: 4px;
+  background: var(--gl-cta);
+  color: var(--gl-cta-fg);
+  font: 400 12px/18px var(--gl-font-ui);
+  box-shadow: none;
+}
+.ps-btn.primary:hover:not(:disabled) {
+  background: var(--gl-cta-hover);
+  border-color: var(--gl-cta-hover);
+  color: var(--gl-cta-fg);
+}
+.ps-btn.ghost {
+  background: var(--surface-panel);
+  border-color: var(--border);
+  color: var(--ctl-text);
+}
+.ps-btn.sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* Segmented pills (GoLogin Proxy / OS selector): h=32px, 12px/30px w=400, p=0 15px */
+.ps-seg,
+.gl-proxy-pills {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.ps-seg button,
+.gl-proxy-pills button {
+  height: 32px;
+  padding: 0 15px;
+  margin-left: -1px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface-panel);
+  color: var(--ctl-text);
+  font: 400 12px/30px var(--gl-font-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+}
+.ps-seg button:first-child,
+.gl-proxy-pills button:first-child {
+  margin-left: 0;
+  border-radius: 4px 0 0 4px;
+}
+.ps-seg button:last-child,
+.gl-proxy-pills button:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.ps-seg button.on,
+.gl-proxy-pills button.on {
+  border-color: var(--violet);
+  color: var(--violet);
+  background: var(--surface-panel);
+  z-index: 1;
+}
+.ps-seg button:hover:not(.on),
+.gl-proxy-pills button:hover:not(.on) {
+  color: var(--violet);
+}
+
+/* GoLogin 44x22 pill switch */
+.ps-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/20px var(--gl-font-ui);
+  cursor: pointer;
+}
+.ps-toggle-track {
+  position: relative;
+  width: 44px;
+  height: 22px;
+  flex: 0 0 44px;
+  border-radius: 100px;
+  background: rgba(130, 131, 156, 0.38);
+  transition: background-color 0.16s ease;
+}
+:root[data-theme="light"] .ps-toggle-track {
+  background: rgba(0, 0, 0, 0.25);
+}
+.ps-toggle.on .ps-toggle-track {
+  background: var(--gl-cta);
+}
+.ps-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.16s ease;
+}
+.ps-toggle.on .ps-toggle-thumb {
+  transform: translateX(22px);
+}
+
+/* Editor & modal section headings */
+.ps-sec {
+  margin: 24px 0 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font: 400 16px/19px var(--gl-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+.ps-sec:first-child {
+  margin-top: 0;
+}
+
+.ps-hint {
+  margin: 8px 0 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 400 12px/18px var(--gl-font-ui);
+  color: var(--text-muted);
+}
+
+.ps-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+/* Proxy mode row + paste icon */
+.gl-proxy-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.gl-proxy-paste {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.gl-proxy-paste:hover {
+  background: var(--surface-hover);
+  color: var(--tx-1);
+}
+
+/* Modals */
+.ps-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+}
+.ps-modal {
+  background: var(--surface-panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font-family: var(--gl-font-ui);
+}
+.ps-modal-h {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line-soft);
+  font: 500 16px/22px var(--gl-font-ui);
+}
+.ps-modal-b {
+  padding: 16px 20px;
+}
+.ps-modal-f {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ps-inline-actions,
+.gl-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}

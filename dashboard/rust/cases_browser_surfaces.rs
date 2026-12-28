@@ -84,20 +84,23 @@ mod field_names_each_control {
             &["Asia/Tehran".into()],
             true,
         ));
-        assert_eq!(texts("button"), ["Auto", "Manual"]);
+        assert_eq!(
+            node("[data-action=ip][data-id=timezone]")
+                .get_attribute("aria-label"),
+            Some("Fill timezone based on the external IP".into())
+        );
         named("editor-timezone", "Timezone");
-        for selector in [
-            "[data-action=timezone-auto]",
-            "[data-action=timezone-manual]",
-        ] {
-            assert_eq!(
-                Array::from(
-                    &Reflect::get(node(selector).as_ref(), &JsValue::from_str("labels")).unwrap()
+        assert_eq!(
+            Array::from(
+                &Reflect::get(
+                    node("[data-action=ip][data-id=timezone]").as_ref(),
+                    &JsValue::from_str("labels")
                 )
-                .length(),
-                0
-            );
-        }
+                .unwrap()
+            )
+            .length(),
+            0
+        );
     });
     case!(input_named_by_field, {
         let _h = mount(Engine::default(), false).await;

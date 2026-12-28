@@ -93,14 +93,12 @@ pub(super) fn automation(a: &App) -> String {
     o
 }
 pub(super) fn settings(a: &App) -> String {
-    let mut o = String::from(r#"<div class="ps-scroll">"#);
-    o.push_str(&head(
-        "Settings",
-        "Defaults for new profiles, appearance, and where Numera keeps your data.",
-    ));
+    let mut o = String::from(
+        r##"<div class="ps-scroll gl-settings-scroll"><h1 class="ps-sr-only">Settings</h1><div class="gl-settings-layout"><nav class="gl-settings-nav" aria-label="Settings sections"><a href="#set-overview" class="active">Overview</a><a href="#set-updates">Updates</a><a href="#set-api">API &amp; MCP</a><a href="#set-storage">Storage &amp; caches</a><a href="#set-about">About</a></nav><div class="gl-settings-content">"##,
+    );
     let _ = write!(
         o,
-        r#"<div class="ps-set-grid"><div class="ps-set-card"><h2 class="ps-set-h">Appearance</h2><div class="ps-set-row"><div><div class="ps-set-label">Theme</div><div class="ps-set-note">Switch the whole console between light and dark.</div></div>{}</div></div><div class="ps-set-card"><h2 class="ps-set-h">Default launch engine</h2><p class="ps-set-note">Every new profile starts on this engine — you can still change it per profile.</p><div class="ps-seg wrap">"#,
+        r#"<div id="set-overview" class="ps-set-card"><h2 class="ps-set-h">Appearance</h2><div class="ps-set-row"><div><div class="ps-set-label">Theme</div><div class="ps-set-note">Switch the whole console between light and dark.</div></div>{}</div></div><div class="ps-set-card"><h2 class="ps-set-h">Default launch engine</h2><p class="ps-set-note">Every new profile starts on this engine — you can still change it per profile.</p><div class="ps-seg wrap">"#,
         btn(
             "theme",
             "",
@@ -137,8 +135,10 @@ pub(super) fn settings(a: &App) -> String {
             .as_u64()
             .unwrap_or(a.pool.len() as u64)
     );
+    o.push_str(r#"<div id="set-updates">"#);
     o.push_str(&update_panel(a));
     o.push_str(&release::update_controls(a));
+    o.push_str(r#"</div><div id="set-api">"#);
     o.push_str(&release::bridge_status(a));
     o.push_str(r#"<div class="ps-set-card"><h2 class="ps-set-h">API tokens</h2>"#);
     if !a.live() {
@@ -196,7 +196,7 @@ pub(super) fn settings(a: &App) -> String {
     }
     let _ = write!(
         o,
-        r#"</div>{}<div class="ps-set-card"><h2 class="ps-set-h">About</h2><div class="ps-set-row"><div class="ps-set-label">Numera Browser</div><span class="ps-pill">{}</span></div><p class="ps-set-note">Local-first browser-profile manager for authorized testing and automation. {}</p></div></div></div>"#,
+        r#"</div></div><div id="set-storage">{}</div><div id="set-about" class="ps-set-card"><h2 class="ps-set-h">About</h2><div class="ps-set-row"><div class="ps-set-label">Numera Browser</div><span class="ps-pill">{}</span></div><p class="ps-set-note">Local-first browser-profile manager for authorized testing and automation. {}</p></div></div></div></div>"#,
         storage_caches_card(a),
         if s(&a.config, "version").is_empty() {
             "version unknown".into()

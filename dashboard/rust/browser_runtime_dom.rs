@@ -24,6 +24,13 @@ pub fn start() -> Result<(), JsValue> {
             .flatten()
             .filter(|theme| theme == "light" || theme == "dark")
             .unwrap_or_else(|| "dark".into());
+        if let Ok(Some(raw)) = storage.get_item("numera.profileColumns") {
+            state.profile_columns = raw
+                .split(',')
+                .filter(|k| matches!(*k, "environment" | "engine" | "audit" | "lastActive"))
+                .map(str::to_owned)
+                .collect();
+        }
     }
     let bridge = Reflect::get(window().as_ref(), &JsValue::from_str("__NUMERA_UPDATES__"))
         .unwrap_or(JsValue::UNDEFINED);
@@ -232,18 +239,15 @@ pub fn start() -> Result<(), JsValue> {
                     a.audit_target.clear();
                     return;
                 }
-                if a.editor
-                    .as_ref()
-                    .is_some_and(|ed| !ed.draft.is_object() && !ed.saving)
-                {
-                    a.editor = None;
-                    return;
-                } else if !a.update_approval.is_null() {
+                if !a.update_approval.is_null() {
                     a.update_approval = Value::Null;
-                } else if a.modal == "commands" || !a.busy {
+                } else if a.modal == "commands" || !a.modal.is_empty() && !a.busy {
                     a.modal.clear();
                     a.search_results = None;
                     a.search_query_sent.clear();
+                } else if a.editor.as_ref().is_some_and(|ed| !ed.saving) {
+                    a.editor = None;
+                    return;
                 }
                 if !a.rename.is_empty() {
                     a.rename.clear();
