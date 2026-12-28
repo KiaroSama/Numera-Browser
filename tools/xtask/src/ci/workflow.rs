@@ -120,8 +120,8 @@ pub fn native_automatic(workflow: &Value) -> Result<()> {
             != BTreeSet::from([
                 ("windows-x64", "windows-2025"),
                 ("windows-arm64", "windows-11-arm"),
-                ("linux-x64", "ubuntu-24.04"),
-                ("linux-arm64", "ubuntu-24.04-arm"),
+                ("linux-x64", "ubuntu-22.04"),
+                ("linux-arm64", "ubuntu-22.04-arm"),
             ])
     {
         return fail("Automatic native build requires the four approved 64-bit runners");

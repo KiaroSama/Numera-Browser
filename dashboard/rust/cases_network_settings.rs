@@ -230,7 +230,7 @@ mod timezone_auto_or_searchable {
         let _h = mount(e, false).await;
         open().await;
         click("[data-action=tab][data-id=timezone]").await;
-        assert!(node("#editor-timezone").has_attribute("disabled"));
+        assert!(!exists("#editor-timezone"));
     });
     case!(unknown_timezone_is_flagged, {
         timezone_auto_manual_and_unknown_zone_work_in_chromium().await;

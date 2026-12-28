@@ -65,6 +65,7 @@ jobs:
         run: echo 'VSCMD_SKIP_SENDTELEMETRY=1' >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@df37377b3192c40600c03a34012e0a8131f55926
         with:
+          prefix-key: v090-${{ matrix.os }}
           workspaces: |
             engine-rust
             dashboard

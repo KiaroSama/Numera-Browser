@@ -4,6 +4,8 @@ mod engine_built_identity_is_not_claimed {
         let mut e = Engine::default();
         e.profiles[0]["engine"] = json!("camoufox");
         let _h = mount(e, false).await;
+        click("[data-action=toggle-columns]").await;
+        click("[data-action=toggle-column][data-id=environment]").await;
         assert!(visible().contains("Firefox · generated"));
         open().await;
         let summary = node(".ps-summary").text_content().unwrap();

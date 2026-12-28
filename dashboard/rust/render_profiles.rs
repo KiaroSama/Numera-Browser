@@ -642,13 +642,13 @@ pub fn summary(p: &Value) -> String {
     }
     let _ = write!(
         o,
-        r#"<div class="ps-summary-row"><dt>Fingerprint coherence</dt><dd>{score}%</dd></div>"#
+        r#"<div class="ps-summary-row"><dt>Fingerprint coherence</dt><dd class="ps-coh-score">{score}%</dd></div>"#
     );
     o.push_str("</dl>");
     if !issues.is_empty() {
         let _ = write!(
             o,
-            r#"<div class="ps-summary-iss">{} contradiction(s): {}</div>"#,
+            r#"<div class="ps-summary-iss ps-coh-iss">{} contradiction(s): {}</div>"#,
             issues.len(),
             escape(&issues.join(" · "))
         );
