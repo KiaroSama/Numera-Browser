@@ -12,7 +12,8 @@ use std::{
 };
 use windows_sys::Win32::{
     Foundation::{
-        ERROR_NO_MORE_FILES, HANDLE, INVALID_HANDLE_VALUE, WAIT_FAILED, WAIT_OBJECT_0, WAIT_TIMEOUT,
+        ERROR_INVALID_PARAMETER, ERROR_NO_MORE_FILES, HANDLE, INVALID_HANDLE_VALUE, WAIT_FAILED,
+        WAIT_OBJECT_0, WAIT_TIMEOUT,
     },
     System::{
         Diagnostics::ToolHelp::{
@@ -72,6 +73,10 @@ fn cleanup_before(deadline: Instant) -> io::Result<()> {
         Ok(())
     }
 }
+fn is_vanished_process(error: &io::Error) -> bool {
+    error.raw_os_error() == Some(ERROR_INVALID_PARAMETER as i32)
+}
+
 fn process_signaled(process: HANDLE) -> io::Result<bool> {
     // SAFETY: caller retains the process handle; zero timeout never waits.
     match unsafe { WaitForSingleObject(process, 0) } {
@@ -121,7 +126,14 @@ impl CleanupWitnesses {
                 )
             };
             if raw.is_null() {
-                return Err(io::Error::last_os_error());
+                let error = io::Error::last_os_error();
+                if is_vanished_process(&error) {
+                    // Exited descendants can disappear from OpenProcess before the Job's
+                    // process list drains. Keep polling until complete_empty() proves
+                    // an empty Job list and zero active processes.
+                    continue;
+                }
+                return Err(error);
             }
             // SAFETY: successful OpenProcess transfers a CloseHandle owner.
             let handle = unsafe { OwnedHandle::from_raw_handle(raw) };
@@ -354,7 +366,11 @@ impl Job {
                     )
                 };
                 if raw.is_null() {
-                    return Err(io::Error::last_os_error());
+                    let error = io::Error::last_os_error();
+                    if is_vanished_process(&error) {
+                        return Ok(false);
+                    }
+                    return Err(error);
                 }
                 // SAFETY: successful OpenProcess transfers one owned handle.
                 queried = unsafe { OwnedHandle::from_raw_handle(raw) };
