@@ -40,16 +40,28 @@ pub fn timezone(p: &Value, zones: &[String], valid: bool) -> String {
             if valid { "" } else { r#"aria-invalid="true""# },
         );
         for z in zones {
-            let _ = write!(o, r#"<option value="{}"></option>"#, escape(z));
-        }
-        for tz in crate::catalogs::timezones() {
-            if !zones.iter().any(|z| z == &tz.id) {
+            let lbl = crate::catalogs::timezone_label(z);
+            if lbl != *z {
                 let _ = write!(
                     o,
                     r#"<option value="{}" label="{}"></option>"#,
-                    escape(&tz.id),
-                    escape(&crate::catalogs::timezone_label(&tz.id))
+                    escape(z),
+                    escape(&lbl)
                 );
+            } else {
+                let _ = write!(o, r#"<option value="{}"></option>"#, escape(z));
+            }
+        }
+        if zones.len() < 100 {
+            for tz in crate::catalogs::timezones() {
+                if !zones.iter().any(|z| z == &tz.id) {
+                    let _ = write!(
+                        o,
+                        r#"<option value="{}" label="{}"></option>"#,
+                        escape(&tz.id),
+                        escape(&crate::catalogs::timezone_label(&tz.id))
+                    );
+                }
             }
         }
         o.push_str("</datalist>");
