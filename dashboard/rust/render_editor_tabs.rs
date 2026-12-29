@@ -125,8 +125,8 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                 }
                 o.push_str(r#"<div class="gl-narrow-field">"#);
                 o.push_str(&select(
-                    "editor-saved-proxy",
-                    "savedProxy",
+                    "form",
+                    "poolPick",
                     "Choose saved proxy",
                     &Value::Null,
                     saved_opts,

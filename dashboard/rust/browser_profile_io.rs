@@ -49,22 +49,6 @@ pub fn edit(scope: &str, key: &str, value: &str) -> Result<(), String> {
             }
             _ => {}
         },
-        "editor-saved-proxy" => {
-            if let Some(px) = a.pool.iter().find(|x| s(x, "id") == value).cloned()
-                && let Some(ed) = a.editor.as_mut()
-                && ed.editable()
-            {
-                ed.draft["proxy"] = json!({
-                    "type": s(&px, "type"),
-                    "host": s(&px, "host"),
-                    "port": text(&px["port"]),
-                    "user": s(&px, "user"),
-                    "pass": s(&px, "pass"),
-                    "country": s(&px, "country"),
-                });
-                ed.draft["_passwordSet"] = json!(true);
-            }
-        }
         "inline-note" => {
             a.form["inlineNote"] = json!(value);
         }

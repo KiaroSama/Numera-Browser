@@ -240,6 +240,7 @@ mod fingerprint_coherence {
     case!(unnamed_cannot_save, {
         let h = mount(Engine::default(), false).await;
         click("[data-action=new]").await;
+        input("#editor-name", "");
         assert!(node("[data-action=save]").has_attribute("disabled"));
         click("[data-action=save]").await;
         assert!(

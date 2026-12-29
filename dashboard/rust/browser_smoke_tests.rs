@@ -341,8 +341,10 @@ async fn stylesheet_and_event_cleanup_do_not_accumulate_on_remount() {
         before - 1
     );
     let h = mount(Engine::default(), false).await;
+    let before = snapshot().theme;
+    let expected = if before == "light" { "dark" } else { "light" };
     click("[data-action=theme]").await;
-    assert_eq!(snapshot().theme, "light");
+    assert_eq!(snapshot().theme, expected);
     assert!(root.is_connected());
     drop(h);
 }

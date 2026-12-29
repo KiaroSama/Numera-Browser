@@ -37,7 +37,10 @@ fn saved_profile_exposes_both_cookie_formats_and_ip_check() {
     let html = render::editor_view(&a, &ed);
     assert!(html.contains("Export JSON"));
     assert!(html.contains("Export Netscape"));
-    assert!(render::profiles(&a).contains("Check IP readiness"));
+    a.row_menu_profile = "p1".into();
+    let profiles_html = render::profiles(&a);
+    assert!(profiles_html.contains("data-action=\"profile-ip-check\""));
+    assert!(profiles_html.contains("Check IP"));
 }
 
 #[test]

@@ -423,6 +423,32 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
     o.push_str(
         r#"<details class="gl-extra-details"><summary>Warm-up, network identity &amp; trust check</summary><div class="gl-extra-body">"#,
     );
+    o.push_str(&seg(
+        "editor",
+        "mac_address_mode",
+        "MAC address",
+        if s(p, "mac_address_mode").is_empty() {
+            "off"
+        } else {
+            s(p, "mac_address_mode")
+        },
+        &["off", "manual", "generate", "noise"],
+    ));
+    o.push_str(&row(input(
+        "editor",
+        "mac_address",
+        "MAC address (AA:BB:CC:DD:EE:FF)",
+        &p["mac_address"],
+        "text",
+        "02:1A:2B:3C:4D:5E",
+    ) + &input(
+        "editor",
+        "device_name",
+        "Device name",
+        &p["device_name"],
+        "text",
+        "DESKTOP-NUMERA",
+    )));
     o.push_str(&select(
         "form",
         "preset",
@@ -447,6 +473,30 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
         !a.live() || p["_new"] == true || a.busy,
     ));
     o.push_str("</div>");
+    if a.schedule.is_object() {
+        o.push_str(&row(input(
+            "schedule",
+            "everyHours",
+            "Every (hours)",
+            &a.schedule["everyHours"],
+            "number",
+            "",
+        )
+        .replace(
+            "type=\"number\"",
+            &format!(
+                "type=\"number\" min=\"0.25\" max=\"720\" step=\"0.25\" {}",
+                if a.busy { "disabled" } else { "" }
+            ),
+        ) + &select(
+            "schedule",
+            "preset",
+            "Vertical",
+            &a.schedule["preset"],
+            PRESETS.map(|(v, l)| (v.into(), l.into())).to_vec(),
+            a.busy,
+        )));
+    }
     o.push_str(r#"<div class="gl-inline-actions">"#);
     for (k, l) in [
         ("trust", "Run trust check"),

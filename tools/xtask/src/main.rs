@@ -124,7 +124,22 @@ fn build_candidate(root: &Path, output: &Path) -> Result<(), Box<dyn Error>> {
         eprintln!("Candidate source-status diagnostic (bounded and redacted):\n{diagnostic}");
         return Err("candidate packaging requires a clean tracked source tree".into());
     }
-    let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let cargo = match env::var_os("CARGO") {
+        Some(value) => {
+            let path = PathBuf::from(&value);
+            let allowed = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| {
+                    name.eq_ignore_ascii_case("cargo") || name.eq_ignore_ascii_case("cargo.exe")
+                });
+            if !allowed || !path.is_file() {
+                return Err("CARGO must point to an existing cargo executable".into());
+            }
+            value
+        }
+        None => "cargo".into(),
+    };
     let built = Command::new(cargo)
         .env("PLAYWRIGHT_SKIP_DRIVER_DOWNLOAD", "1")
         .args([
@@ -202,7 +217,7 @@ mod tests {
         assert_eq!(config["build"]["frontendDist"], "../ui");
         assert_eq!(config["mainBinaryName"], "Numera Browser");
         assert_eq!(linux["mainBinaryName"], "Numera Browser");
-        assert_eq!(config["app"]["windows"][0]["backgroundColor"], "#191a23");
+        assert!(config["app"]["windows"][0].get("backgroundColor").is_none());
         let splash = std::fs::read_to_string(shell.join("../ui/index.html"))?;
         assert!(
             splash.contains("window.numeraError")
