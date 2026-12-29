@@ -25,7 +25,7 @@
 
 </div>
 
-Numera Browser is a local browser profile manager written in pure Rust (`1.101.0`). Version 0.90.0 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard matching GoLogin 4.61.0 geometry with Numera Purple accents, bundled offline `Roboto` fonts, a logo-free `48px` frameless titlebar with maximized corner-close fix, `246px`/`60px` sidebar with `Add profile` split button, 5-column Profiles table with customizable extra columns, clean 8-tab profile builder with right-side `Profile Summary`, `239px` inner Settings nav, readable Scrapling status grid, and directional ViewTransition theme sweep) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall.exe`, Linux builds Ubuntu 22.04 LTS-compatible AppImages (`glibc <= 2.35`), and all Windows executables carry Authenticode signatures.
+Numera Browser is a local browser profile manager written in pure Rust (`1.101.0`). Version 0.9.1 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard matching GoLogin 4.61.0 geometry and interactive behaviors with Numera Purple accents, bundled offline `Roboto` fonts, OS-matched light/dark default with `System`/`Light`/`Dark` selector, `48px` frameless titlebar with maximized corner-close fix, `246px`/`60px` sidebar with working `Add profile` split button, customizable Profiles table with Quick Proxy popover, inline Notes, `…` row menu and Quick Settings drawer, full 8-tab profile builder with live `Profile Summary` and always-active `44×22` switches, `239px` inner Settings nav, readable Scrapling status grid, and directional ViewTransition theme sweep) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall.exe`, Linux builds Ubuntu 22.04 LTS-compatible AppImages (`glibc <= 2.35`) with AppImageUpdate `.zsync` delta updates, and all Windows executables carry Authenticode signatures.
 
 ## Key features
 
@@ -61,17 +61,17 @@ On Windows, the signed MSI is the primary installer. For example, in PowerShell 
 run this after verifying the matching download:
 
 ```powershell
-$msi = Get-Item -LiteralPath '.\numera-browser-0.90.0-windows-x64.msi'
+$msi = Get-Item -LiteralPath '.\numera-browser-0.9.1-windows-x64.msi'
 msiexec.exe /i $msi.FullName
 ```
 
 On Linux, use the package manager for the DEB, or make the AppImage executable:
 
 ```bash
-sudo apt install ./numera-browser-0.90.0-linux-x64.deb
+sudo apt install ./numera-browser-0.9.1-linux-x64.deb
 # Or, for AppImage:
-chmod +x ./Numera_Browser-0.90.0-x86_64.AppImage
-./Numera_Browser-0.90.0-x86_64.AppImage
+chmod +x ./Numera_Browser-0.9.1-x86_64.AppImage
+./Numera_Browser-0.9.1-x86_64.AppImage
 ```
 
 For a portable ZIP, extract the whole `Numera Browser` directory and leave the

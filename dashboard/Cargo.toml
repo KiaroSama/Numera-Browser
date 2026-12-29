@@ -1,6 +1,6 @@
 [package]
 name = "numera-dashboard"
-version = "0.90.0"
+version = "0.9.1"
 edition = "2024"
 rust-version = "1.101.0"
 license-file = "../LICENSE"
