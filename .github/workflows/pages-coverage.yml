@@ -56,7 +56,7 @@ jobs:
           test -s pages-root/badges/coverage.json
           test -s pages-root/badges/coverage.svg
           python3 -c 'import json, pathlib; d = json.loads(pathlib.Path("pages-root/badges/coverage.json").read_text(encoding="utf-8")); assert d["schemaVersion"] == 1 and d["label"] == "coverage" and d["message"].endswith("%")'
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: pages-root
       - name: Deploy to GitHub Pages
