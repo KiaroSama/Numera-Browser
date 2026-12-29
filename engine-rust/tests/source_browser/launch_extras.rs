@@ -551,10 +551,17 @@ source_test!(
         let keys = editor_keys("switchedOff");
         assert_eq!(
             keys,
-            ["googleServices", "systemExtensions"]
-                .into_iter()
-                .map(str::to_owned)
-                .collect()
+            [
+                "activeSessionLock",
+                "disableImageLoading",
+                "disableVideoAutoplay",
+                "googleServices",
+                "systemExtensions",
+                "vulnerablePlugins",
+            ]
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
         );
         let p = conversion::to_engine(&json!({"id":"p","name":"p","switchedOff":keys}), 1000.0)
             .expect("browser contract");
