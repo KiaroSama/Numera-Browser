@@ -96,10 +96,13 @@ fn component(file: &str) -> (String, &'static str) {
             app.view = "settings".into();
             (render::view(&app), "Settings")
         }
-        "TimezoneField.tsx" => (
-            render::timezone(&app.profiles[0], &["Europe/Berlin".into()], false),
-            "Europe/Berlin",
-        ),
+        "TimezoneField.tsx" => {
+            app.profiles[0]["ipBased"] = json!([]);
+            (
+                render::timezone(&app.profiles[0], &["Europe/Berlin".into()], false),
+                "Europe/Berlin",
+            )
+        }
         "UpdatePanel.tsx" => (render::update_panel(&app), "Software updates"),
         "bulk.tsx" => {
             app.modal = "bulk".into();
@@ -129,20 +132,28 @@ fn engine_reads() -> std::collections::BTreeSet<String> {
 }
 fn editor_controls() -> std::collections::BTreeSet<String> {
     let app = application();
-    let mut editor = Editor::new(app.profiles[0].clone());
+    let default_editor = Editor::new(app.profiles[0].clone());
+    let mut manual_draft = app.profiles[0].clone();
+    manual_draft["ipBased"] = json!([]);
+    manual_draft["_extEditOpen"] = json!(true);
+    manual_draft["_fontsEditOpen"] = json!(true);
+    manual_draft["_startUrlMode"] = json!("specified");
+    let manual_editor = Editor::new(manual_draft);
     let mut html = String::new();
-    for tab in [
-        "overview",
-        "proxy",
-        "timezone",
-        "extensions",
-        "bookmarks",
-        "geolocation",
-        "cookies",
-        "advanced",
-    ] {
-        editor.tab = tab.into();
-        html.push_str(&render::editor_view(&app, &editor));
+    for mut editor in [default_editor, manual_editor] {
+        for tab in [
+            "overview",
+            "proxy",
+            "timezone",
+            "extensions",
+            "bookmarks",
+            "geolocation",
+            "cookies",
+            "advanced",
+        ] {
+            editor.tab = tab.into();
+            html.push_str(&render::editor_view(&app, &editor));
+        }
     }
     let pattern = regex::Regex::new(
         r#"data-field="([\w.]+)"|data-id="editor\|([^|]+)\||data-id="(switchedOff|clearOnStart)\|"#,
@@ -157,10 +168,19 @@ fn editor_controls() -> std::collections::BTreeSet<String> {
                 .map(|m| m.as_str().split('.').next().expect("field").to_owned())
         })
         .collect::<std::collections::BTreeSet<_>>();
-    for (action, field) in [("dnt", "dnt"), ("ip", "ipBased"), ("toggle-proxy", "proxy")] {
+    for (action, field) in [
+        ("dnt", "dnt"),
+        ("ip", "ipBased"),
+        ("toggle-proxy", "proxy"),
+        ("toggle-fonts-mask", "fonts"),
+        ("toggle-media-mask", "mediaDevices"),
+    ] {
         if html.contains(&format!("data-action=\"{action}\"")) {
             fields.insert(field.into());
         }
+    }
+    if html.contains(r#"data-id="editor|osPreset|"#) {
+        fields.insert("os".into());
     }
     fields
 }
