@@ -2,6 +2,7 @@
 //! JSON records retain unknown fields so configuration exports are lossless.
 #[cfg(target_arch = "wasm32")]
 pub mod browser;
+pub mod catalogs;
 pub mod contracts;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod development;

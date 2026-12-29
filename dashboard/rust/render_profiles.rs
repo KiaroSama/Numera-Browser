@@ -75,7 +75,7 @@ pub fn profiles(a: &App) -> String {
             icon_at("columns", 15)
         );
         if a.columns_open {
-            o.push_str(r#"<div class="ps-filter-pop gl-col-pop" role="dialog" aria-label="Table columns"><div class="ps-filter-head"><span>Columns</span></div>"#);
+            o.push_str(r#"<div class="ps-filter-pop gl-col-pop" role="dialog" aria-label="Table columns"><div class="ps-filter-head"><span>Columns</span><button type="button" class="ps-btn ghost sm" data-action="open-columns-modal">All groups</button></div>"#);
             for (key, label) in [
                 ("environment", "Environment"),
                 ("engine", "Engine"),
@@ -125,6 +125,15 @@ pub fn profiles(a: &App) -> String {
                 },
                 a.busy,
             ));
+        }
+        for (modal_id, label) in [
+            ("bulk-folder", "Folder"),
+            ("bulk-tags", "Tags"),
+            ("bulk-extensions", "Extensions"),
+            ("bulk-bookmarks", "Bookmarks"),
+            ("bulk-rename", "Rename"),
+        ] {
+            o.push_str(&button("open-bulk-modal", modal_id, label, "", a.busy));
         }
         if let Some(cancelling) = a.fleet_stop {
             o.push_str(&button(
@@ -261,6 +270,9 @@ pub fn profiles(a: &App) -> String {
         if show_last {
             o.push_str(r#"<th scope="col" class="gl-col-opt">Last active</th>"#);
         }
+        o.push_str(&super::gologin_modals::extra_col_headers(
+            &a.profile_columns,
+        ));
         o.push_str(r#"<th scope="col" class="gl-col-actions" aria-label="Actions"></th></tr></thead><tbody>"#);
         let page = a.page.min(filtered.len().saturating_sub(1) / 100);
         for p in filtered.iter().skip(page * 100).take(100) {
@@ -439,6 +451,10 @@ pub fn profiles(a: &App) -> String {
                     e(&p["lastActive"]),
                 );
             }
+            o.push_str(&super::gologin_modals::extra_col_cells(
+                &a.profile_columns,
+                p,
+            ));
             let menu_open = a.row_menu_profile == id;
             let _ = write!(
                 o,
@@ -462,9 +478,11 @@ pub fn profiles(a: &App) -> String {
                 };
                 let _ = write!(
                     o,
-                    r#"<div class="gl-row-menu" role="menu" aria-label="Profile actions"><button type="button" role="menuitem" data-action="edit" data-id="{}">{} Settings</button><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{}|overview">{} Folders</button><button type="button" role="menuitem" data-action="clone" data-id="{}">{} Clone</button><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{}|cookies">{} Cookies</button><button type="button" role="menuitem" data-action="audit-profile" data-id="{}">{} Audit</button>{ip_item}<button type="button" role="menuitem" data-action="copy-profile-id" data-id="{}">{} Copy ID</button><button type="button" role="menuitem" class="danger" data-action="delete-profile" data-id="{}">{} Delete</button></div>"#,
+                    r#"<div class="gl-row-menu" role="menu" aria-label="Profile actions"><button type="button" role="menuitem" data-action="edit" data-id="{}">{} Settings</button><button type="button" role="menuitem" data-action="pin-profile" data-id="{}">{} Pin / Unpin</button><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{}|overview">{} Folders</button><button type="button" role="menuitem" data-action="clone" data-id="{}">{} Clone</button><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{}|cookies">{} Cookies</button><button type="button" role="menuitem" data-action="audit-profile" data-id="{}">{} Audit</button>{ip_item}<button type="button" role="menuitem" data-action="copy-profile-id" data-id="{}">{} Copy ID</button><button type="button" role="menuitem" class="danger" data-action="delete-profile" data-id="{}">{} Delete</button></div>"#,
                     escape(id),
                     icon_at("settings", 13),
+                    escape(id),
+                    icon_at("star", 13),
                     escape(id),
                     icon_at("folder", 13),
                     escape(id),

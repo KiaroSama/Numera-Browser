@@ -94,7 +94,7 @@ pub(super) fn automation(a: &App) -> String {
 }
 pub(super) fn settings(a: &App) -> String {
     let mut o = String::from(
-        r##"<div class="ps-scroll gl-settings-scroll"><h1 class="ps-sr-only">Settings</h1><div class="gl-settings-layout"><nav class="gl-settings-nav" aria-label="Settings sections"><a href="#set-overview" class="active">Overview</a><a href="#set-updates">Updates</a><a href="#set-api">API &amp; MCP</a><a href="#set-storage">Storage &amp; caches</a><a href="#set-about">About</a></nav><div class="gl-settings-content">"##,
+        r##"<div class="ps-scroll gl-settings-scroll"><h1 class="ps-sr-only">Settings</h1><div class="gl-settings-layout"><nav class="gl-settings-nav" aria-label="Settings sections"><a href="#set-overview" class="active">Overview</a><a href="#set-defaults">Default profile settings</a><a href="#set-updates">Updates</a><a href="#set-api">API &amp; MCP</a><a href="#set-storage">Storage &amp; caches</a><a href="#set-about">About</a></nav><div class="gl-settings-content">"##,
     );
     let _ = write!(
         o,
@@ -151,7 +151,127 @@ pub(super) fn settings(a: &App) -> String {
             .as_u64()
             .unwrap_or(a.pool.len() as u64)
     );
-    o.push_str(r#"<div id="set-updates">"#);
+    o.push_str(r#"<div id="set-defaults" class="ps-set-card">"#);
+    let def_os = if s(&a.form, "defOsPreset").is_empty() {
+        "win11"
+    } else {
+        s(&a.form, "defOsPreset")
+    };
+    let def_ver = if s(&a.form, "defBrowserVersion").is_empty() {
+        "158.0.0.0"
+    } else {
+        s(&a.form, "defBrowserVersion")
+    };
+    let def_screen = if s(&a.form, "defScreen").is_empty() {
+        "1920x1080"
+    } else {
+        s(&a.form, "defScreen")
+    };
+    let def_start = if s(&a.form, "defStartUrlMode").is_empty() {
+        "previous"
+    } else {
+        s(&a.form, "defStartUrlMode")
+    };
+    let presets = crate::catalogs::presets();
+    let _ = write!(
+        o,
+        r#"<div class="ps-set-row"><h2 class="ps-set-h">Default profile settings</h2>{}</div><p class="ps-set-note">Used as the starting template when you create a new browser profile.</p><div class="gl-defaults-grid">{}{}{}{}</div><div style="margin-top:12px">{}{}{}</div><div style="margin-top:10px">{}{}</div><div class="gl-inline-actions" style="margin-top:12px">{}</div></div><div id="set-updates">"#,
+        button(
+            "reset-default-settings",
+            "",
+            "Restore defaults",
+            "ps-btn ghost sm",
+            false
+        ),
+        select(
+            "form",
+            "defOsPreset",
+            "Operating system",
+            &json!(def_os),
+            OS_PRESETS
+                .iter()
+                .map(|(id, label, _)| ((*id).into(), (*label).into()))
+                .collect(),
+            false,
+        ),
+        select(
+            "form",
+            "defBrowserVersion",
+            "Browser version",
+            &json!(def_ver),
+            crate::catalogs::browser_version_options(),
+            false,
+        ),
+        select(
+            "form",
+            "defScreen",
+            "Screen resolution",
+            &json!(def_screen),
+            presets
+                .desktop_resolutions
+                .iter()
+                .map(|r| (r.clone(), r.clone()))
+                .collect(),
+            false,
+        ),
+        select(
+            "form",
+            "defStartUrlMode",
+            "Start URL",
+            &json!(def_start),
+            vec![
+                ("newtab".into(), "Open new tab page".into()),
+                ("previous".into(), "Previously opened tabs".into()),
+                ("specified".into(), "Specified pages".into()),
+            ],
+            false,
+        ),
+        input(
+            "form",
+            "defDns",
+            "Custom DNS",
+            &a.form["defDns"],
+            "text",
+            "1.1.1.1"
+        ),
+        textarea(
+            "form",
+            "defLaunchArgs",
+            "Launch arguments",
+            &a.form["defLaunchArgs"],
+            2,
+            "--disable-gpu"
+        ),
+        textarea(
+            "form",
+            "defBookmarks",
+            "Default bookmarks (Folder::Name::URL)",
+            &a.form["defBookmarks"],
+            3,
+            "Docs::Guide::https://example.org"
+        ),
+        toggle(
+            "toggle-default-flag",
+            "defDisableImages",
+            "Disable image loading",
+            a.form["defDisableImages"] == true,
+            false
+        ),
+        toggle(
+            "toggle-default-flag",
+            "defDisableVideoAutoplay",
+            "Disable video autoplay",
+            a.form["defDisableVideoAutoplay"] == true,
+            false
+        ),
+        button(
+            "save-default-settings",
+            "",
+            "Save defaults",
+            "ps-btn primary sm",
+            false
+        ),
+    );
     o.push_str(&update_panel(a));
     o.push_str(&release::update_controls(a));
     o.push_str(r#"</div><div id="set-api">"#);

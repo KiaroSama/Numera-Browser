@@ -404,7 +404,7 @@ fn fast_path_filtered_and_summary_benchmark() {
     }
     let sum_us = start_sum.elapsed().as_micros();
     eprintln!(
-        "BENCH v0.9.1: filtered(500x200)={filter_us}us ({:.1}us/call), summary(200)={sum_us}us ({:.1}us/call)",
+        "BENCH v0.9.2: filtered(500x200)={filter_us}us ({:.1}us/call), summary(200)={sum_us}us ({:.1}us/call)",
         filter_us as f64 / 200.0,
         sum_us as f64 / 200.0
     );

@@ -612,6 +612,9 @@ pub use settings::{cdp_snippet, update_panel};
 mod modal;
 pub use modal::modal;
 
+#[path = "render_gologin_modals.rs"]
+pub mod gologin_modals;
+
 #[path = "render_release.rs"]
 mod release;
 

@@ -23,6 +23,7 @@
       :root[data-theme="light"] { --boot-bg: #ffffff; color-scheme: light; }
       html, body, #root { margin: 0; padding: 0; height: 100vh; max-height: 100vh; overflow: hidden; background: var(--boot-bg); }
     </style>
+    <script>(function(){try{var t=localStorage.getItem("ps-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}})();</script>
   </head>
   <body>
     <div id="root"></div>
@@ -33,6 +34,7 @@
     <link rel="stylesheet" href="/assets/gl-controls.css" />
     <link rel="stylesheet" href="/assets/gl-profiles.css" />
     <link rel="stylesheet" href="/assets/gl-editor.css" />
+    <link rel="stylesheet" href="/assets/gl-modals.css" />
     <link rel="stylesheet" href="/assets/gl-pages.css" />
     <div id="dashboard-startup-error" class="ps-root" hidden>
       <div class="ps-locked">
@@ -49,6 +51,22 @@
       const retry = document.getElementById("retry-dashboard");
       let attempt = 0;
 
+      function signalDesktopReady() {
+        const send = () => {
+          try {
+            const d = window.__numeraDesktop;
+            if (d && d.endpoint && d.token) {
+              fetch(d.endpoint + "/window", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Numera-Update-Token": d.token },
+                body: JSON.stringify({ action: "ready" }),
+              }).catch(() => {});
+            }
+          } catch {}
+        };
+        requestAnimationFrame(() => requestAnimationFrame(send));
+      }
+
       async function mount() {
         retry.disabled = true;
         let started;
@@ -60,6 +78,7 @@
           root.hidden = false;
           if (!error.hidden) root.querySelector("button")?.focus();
           error.hidden = true;
+          signalDesktopReady();
         } catch (cause) {
           try {
             started?.shutdown();
@@ -69,6 +88,7 @@
           console.error("Numera dashboard startup failed", cause);
           root.hidden = true;
           error.hidden = false;
+          signalDesktopReady();
         } finally {
           retry.disabled = false;
           if (!error.hidden) retry.focus();

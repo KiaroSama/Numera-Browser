@@ -200,6 +200,24 @@ fn bookmarks(v: &Value) -> Vec<Value> {
     lines(v)
         .into_iter()
         .filter_map(|line| {
+            if let Some((rest, url)) = line.rsplit_once("::") {
+                let url = trim(url);
+                if url.is_empty() {
+                    return None;
+                }
+                let parts: Vec<&str> = rest
+                    .split("::")
+                    .map(trim)
+                    .filter(|s| !s.is_empty())
+                    .collect();
+                let name = parts.last().copied().unwrap_or(url);
+                let mut item =
+                    json!({"name": if name.is_empty() { url } else { name }, "url": url});
+                if parts.len() >= 2 {
+                    item["folder"] = json!(parts[..parts.len() - 1].join("/"));
+                }
+                return Some(item);
+            }
             let (name, url) = line
                 .rsplit_once('|')
                 .map_or(("", line.as_str()), |(name, url)| (trim(name), trim(url)));
@@ -433,7 +451,20 @@ pub fn to_engine(d: &Value, now: f64) -> Result<Profile, ConversionError> {
                 "bookmarks",
             ],
         ),
-        switched_off: selected("switchedOff", &["googleServices", "systemExtensions"]),
+        switched_off: selected(
+            "switchedOff",
+            &[
+                "googleServices",
+                "systemExtensions",
+                "disableImageLoading",
+                "disableVideoAutoplay",
+                "activeSessionLock",
+                "vulnerablePlugins",
+                "bookmarkSaving",
+                "historySaving",
+                "passwordSaving",
+            ],
+        ),
         created_at: now,
         updated_at: now,
     })
@@ -467,7 +498,7 @@ pub fn to_dashboard(profile: &Profile) -> Value {
     });
     let mut output = json!({"name":profile.name,"folder":"Facebook Ads","status":"stopped","os":dash_os(&fp.os),"engine":if profile.engine.is_empty(){"playwright"}else{&profile.engine},"browser":"Chrome","browserVersion":fp.chrome_version,"userAgent":fp.user_agent,"screen":format!("{}x{}",fp.screen_width,fp.screen_height),"cores":fp.hardware_concurrency,"memory":fp.device_memory,"webglVendor":fp.webgl_vendor,"webglRenderer":fp.webgl_renderer});
     let signals = json!({"canvas":capitalize(&fp.canvas),"webrtc":capitalize(&fp.webrtc),"audio":capitalize(&fp.audio),"fonts":capitalize(&fp.font_mode),"clientRects":capitalize(&fp.client_rects),"webglImage":capitalize(&fp.webgl_image),"mediaDevices":capitalize(&fp.media_mode),"locale":fp.locale,"timezone":fp.timezone,"geo":capitalize(&fp.geolocation),"mediaVideo":fp.cameras,"mediaAudio":fp.microphones,"mediaSpeakers":fp.speakers,"fontList":fp.fonts.join("\n"),"osVersion":fp.os_version,"deviceModel":fp.device_model,"maxTouchPoints":fp.max_touch_points,"devicePixelRatio":fp.device_pixel_ratio,"seed":fp.seed,"dnt":fp.do_not_track});
-    let extras = json!({"proxy":proxy,"notes":profile.notes,"tags":profile.tags,"startupUrls":profile.startup_urls.join("\n"),"extensions":profile.extensions.join("\n"),"launchArgs":profile.launch_args.join("\n"),"bookmarks":profile.bookmarks.iter().filter(|b|truth(&b["url"])).map(|b|{let url=text(&b["url"],"");let name=text(&b["name"],"");if name.is_empty()||name==url{url}else{format!("{name} | {url}")}}).collect::<Vec<_>>().join("\n"),"dns":profile.dns,"ipBased":profile.ip_based,"clearOnStart":profile.clear_on_start,"switchedOff":profile.switched_off,"lastActive":"never"});
+    let extras = json!({"proxy":proxy,"notes":profile.notes,"tags":profile.tags,"startupUrls":profile.startup_urls.join("\n"),"extensions":profile.extensions.join("\n"),"launchArgs":profile.launch_args.join("\n"),"bookmarks":profile.bookmarks.iter().filter(|b|truth(&b["url"])).map(|b|{let url=text(&b["url"],"");let name=text(&b["name"],"");let folder=text(&b["folder"],"");if !folder.is_empty(){let label=if name.is_empty(){url.clone()}else{name};format!("{folder}::{label}::{url}")}else if name.is_empty()||name==url{url}else{format!("{name} | {url}")}}).collect::<Vec<_>>().join("\n"),"dns":profile.dns,"ipBased":profile.ip_based,"clearOnStart":profile.clear_on_start,"switchedOff":profile.switched_off,"lastActive":"never"});
     if let Some(object) = output.as_object_mut() {
         for block in [signals, extras] {
             if let Value::Object(fields) = block {
@@ -488,4 +519,74 @@ pub fn to_dashboard(profile: &Profile) -> Value {
         }
     }
     output
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bookmarks_parse_folder_syntax_and_round_trip() {
+        let parsed = bookmarks(&json!(
+            "Docs::Guide::https://example.org/guide\nParent::Child::Home::https://example.org\nPlain | https://example.net\nhttps://example.com"
+        ));
+        assert_eq!(parsed.len(), 4);
+        assert_eq!(parsed[0]["folder"], "Docs");
+        assert_eq!(parsed[0]["name"], "Guide");
+        assert_eq!(parsed[0]["url"], "https://example.org/guide");
+        assert_eq!(parsed[1]["folder"], "Parent/Child");
+        assert_eq!(parsed[1]["name"], "Home");
+        assert_eq!(parsed[1]["url"], "https://example.org");
+        assert_eq!(parsed[2]["name"], "Plain");
+        assert_eq!(parsed[2]["url"], "https://example.net");
+        assert!(parsed[2].get("folder").is_none());
+        assert_eq!(parsed[3]["url"], "https://example.com");
+
+        let profile = to_engine(
+            &json!({
+                "id": "p-test-bm",
+                "name": "Bookmark Test",
+                "os": "Windows",
+                "bookmarks": "Docs::Guide::https://example.org/guide\nPlain | https://example.net",
+                "switchedOff": [
+                    "activeSessionLock",
+                    "disableImageLoading",
+                    "disableVideoAutoplay",
+                    "vulnerablePlugins",
+                    "bookmarkSaving",
+                    "historySaving",
+                    "passwordSaving"
+                ]
+            }),
+            1_700_000_000.0,
+        )
+        .expect("profile should convert");
+        let round_trip = to_dashboard(&profile);
+        let bm = round_trip["bookmarks"].as_str().unwrap_or("");
+        assert!(
+            bm.contains("Docs::Guide::https://example.org/guide"),
+            "got: {bm}"
+        );
+        assert!(bm.contains("Plain | https://example.net"), "got: {bm}");
+        let off: Vec<&str> = round_trip["switchedOff"]
+            .as_array()
+            .expect("switchedOff should round-trip as an array")
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        for key in [
+            "activeSessionLock",
+            "disableImageLoading",
+            "disableVideoAutoplay",
+            "vulnerablePlugins",
+            "bookmarkSaving",
+            "historySaving",
+            "passwordSaving",
+        ] {
+            assert!(
+                off.contains(&key),
+                "missing switchedOff key {key} in {off:?}"
+            );
+        }
+    }
 }

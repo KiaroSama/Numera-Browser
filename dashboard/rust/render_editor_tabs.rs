@@ -24,6 +24,26 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
             o.push_str(
                 r#"<p class="gl-overview-hint">It's recommended to use the same operating system as yours to make the fingerprint more consistent and reliable.</p>"#,
             );
+            if active_preset == "mac-arm" {
+                let cur_gen = if s(p, "osVersion").starts_with('M') {
+                    s(p, "osVersion")
+                } else {
+                    "M1"
+                };
+                o.push_str(r#"<div class="gl-mac-gen-wrap">"#);
+                o.push_str(&select(
+                    "editor",
+                    "osVersion",
+                    "Processor generation",
+                    &json!(cur_gen),
+                    crate::catalogs::PROCESSOR_GENS
+                        .iter()
+                        .map(|g| ((*g).into(), (*g).into()))
+                        .collect(),
+                    false,
+                ));
+                o.push_str("</div>");
+            }
             o.push_str(&button(
                 "regen-fingerprint",
                 "",
@@ -328,7 +348,7 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                     ip_switch(p, "geolocation")
                 );
                 if !auto {
-                    let acc = p["_geoAccuracy"].as_u64().unwrap_or(100).clamp(10, 5000);
+                    let acc = p["_geoAccuracy"].as_u64().unwrap_or(100).clamp(10, 100);
                     let zero = json!("0");
                     let lat = if p["_geoLat"].is_null() {
                         &zero
@@ -342,7 +362,7 @@ pub fn render_tab(a: &App, ed: &Editor, tab: &str, camoufox: bool, mobile: bool)
                     };
                     let _ = write!(
                         o,
-                        r#"<div class="gl-narrow-field">{}{}<div class="ps-field"><label class="ps-flabel" for="editor-geoAccuracy">Accuracy (meters) {acc}</label><input id="editor-geoAccuracy" class="gl-acc-slider" type="range" min="10" max="5000" step="10" value="{acc}" data-scope="editor" data-field="_geoAccuracy"></div></div>"#,
+                        r#"<div class="gl-narrow-field">{}{}<div class="ps-field"><label class="ps-flabel" for="editor-geoAccuracy">Accuracy (meters) {acc}</label><input id="editor-geoAccuracy" class="gl-acc-slider" type="range" min="10" max="100" step="10" value="{acc}" data-scope="editor" data-field="_geoAccuracy"></div></div>"#,
                         input("editor", "_geoLat", "Latitude", lat, "text", "51.5074"),
                         input("editor", "_geoLon", "Longitude", lon, "text", "-0.1278"),
                     );

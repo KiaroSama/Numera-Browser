@@ -202,6 +202,19 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 a.drawer_profile.clear();
             } else {
                 a.drawer_profile = id.into();
+                if let Some(obj) = a.form.as_object_mut() {
+                    for key in [
+                        "drawerName",
+                        "drawerNote",
+                        "drawerFolder",
+                        "drawerScreen",
+                        "drawerTimezone",
+                        "drawerLaunchArgs",
+                        "drawerBookmarks",
+                    ] {
+                        obj.remove(key);
+                    }
+                }
             }
         }),
         "close-drawer" => change(|a| a.drawer_profile.clear()),
@@ -218,6 +231,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
         "quick-new" => {
             change(|a| a.add_menu_open = false);
             let mut p = new_profile(&a.folder, a.default_engine());
+            super::gologin_modals::apply_default_profile_settings(&mut p);
             let id = local_id();
             let short = &id[..id.len().min(6)];
             p["id"] = json!(id);
@@ -248,6 +262,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
         "new" => {
             change(|a| a.add_menu_open = false);
             let mut p = new_profile(&a.folder, a.default_engine());
+            super::gologin_modals::apply_default_profile_settings(&mut p);
             p["id"] = json!(local_id());
             p["name"] = json!(next_profile_name(&a.profiles));
             open_editor(p).await;
@@ -363,7 +378,21 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             }
         }),
         "toggle-column" => {
-            if matches!(id, "environment" | "engine" | "audit" | "lastActive") {
+            if matches!(
+                id,
+                "environment"
+                    | "engine"
+                    | "audit"
+                    | "lastActive"
+                    | "proxyPort"
+                    | "proxyUser"
+                    | "tags"
+                    | "folders"
+                    | "os"
+                    | "browserVersion"
+                    | "lastUpdate"
+                    | "created"
+            ) {
                 change(|a| {
                     if let Some(pos) = a.profile_columns.iter().position(|k| k == id) {
                         a.profile_columns.remove(pos);

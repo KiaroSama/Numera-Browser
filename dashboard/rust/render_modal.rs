@@ -1,5 +1,8 @@
 use super::*;
 pub fn modal(a: &App) -> String {
+    if crate::render::gologin_modals::handles(&a.modal) {
+        return crate::render::gologin_modals::render(a);
+    }
     if a.modal == "commands" {
         let items = a.commands();
         let active_idx = if items.is_empty() {

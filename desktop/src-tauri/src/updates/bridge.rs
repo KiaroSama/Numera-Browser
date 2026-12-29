@@ -389,7 +389,7 @@ fn answer(
         }
         let payload: Value =
             serde_json::from_slice(&bytes[header_end..header_end + size]).unwrap_or(Value::Null);
-        let Some(action @ ("minimize" | "toggle-maximize" | "close" | "start-dragging")) =
+        let Some(action @ ("minimize" | "toggle-maximize" | "close" | "start-dragging" | "ready")) =
             payload["action"].as_str()
         else {
             return response(

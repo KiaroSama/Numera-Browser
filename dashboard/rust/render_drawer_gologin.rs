@@ -1,11 +1,8 @@
 use super::*;
 
-fn kv_row(label: &str, value: &str) -> String {
+fn edit_row(label: &str, control: String) -> String {
     format!(
-        r#"<div class="gl-drawer-kv-row"><dt>{}</dt><dd title="{}">{}</dd></div>"#,
-        escape(label),
-        escape(value),
-        escape(if value.is_empty() { "—" } else { value })
+        r#"<div class="gl-drawer-edit-row"><span class="gl-drawer-edit-label">{label}</span>{control}</div>"#
     )
 }
 
@@ -28,47 +25,172 @@ fn accordion(a: &App, key: &str, title: &str, body: String) -> String {
     o
 }
 
+fn toggle_chip(action: &str, id: &str, active: bool, on_label: &str, off_label: &str) -> String {
+    format!(
+        r#"<button type="button" class="gl-drawer-badge{}" data-action="{action}" data-id="{id}">{}</button>"#,
+        if active { "" } else { " manual" },
+        if active { on_label } else { off_label }
+    )
+}
+
 pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> String {
     let ip_based = strings(&p["ipBased"]);
-    let lang = if ip_based.contains(&"languages".into()) {
-        "Based on IP".into()
+    let lang_ip = ip_based.contains(&"languages".into());
+    let tz_ip = ip_based.contains(&"timezone".into());
+    let geo_ip = ip_based.contains(&"geolocation".into());
+    let lang_txt = if lang_ip {
+        "Automatic".into()
     } else {
         text(&p["locale"])
     };
-    let tz = if ip_based.contains(&"timezone".into()) {
-        "Based on IP".into()
+    let tz_val = if s(&a.form, "drawerTimezone").is_empty() {
+        s(p, "timezone")
     } else {
-        text(&p["timezone"])
+        s(&a.form, "drawerTimezone")
     };
-    let geo = if s(p, "geo").eq_ignore_ascii_case("block") {
-        "Block".into()
-    } else if ip_based.contains(&"geolocation".into()) {
-        format!("{} (based on IP)", s(p, "geo"))
+    let name_val = if s(&a.form, "drawerName").is_empty() {
+        s(p, "name")
     } else {
-        text(&p["geo"])
+        s(&a.form, "drawerName")
     };
-    let notes = if s(p, "notes").trim().is_empty() {
-        "Add note".into()
+    let note_val = if s(&a.form, "drawerNote").is_empty() {
+        s(p, "notes")
     } else {
-        text(&p["notes"])
+        s(&a.form, "drawerNote")
     };
-    let cookie_hint = if s(p, "clearOnStart").contains("cookies") {
-        "Cleared on launch"
+    let mut o = String::with_capacity(4096);
+    o.push_str(&edit_row(
+        "Name",
+        format!(
+            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerName" value="{}" aria-label="Profile name">{}</div>"#,
+            escape(name_val),
+            button("drawer-save-name", "", "Save", "ps-btn ghost sm", a.busy)
+        ),
+    ));
+    o.push_str(&edit_row(
+        "Note",
+        format!(
+            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerNote" value="{}" placeholder="+ Add note" aria-label="Profile note">{}</div>"#,
+            escape(note_val),
+            button("drawer-save-note", "", "Save", "ps-btn ghost sm", a.busy)
+        ),
+    ));
+    o.push_str(&edit_row(
+        "Folders",
+        format!(
+            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerFolder" value="{}" placeholder="No folder" aria-label="Folder">{}</div>"#,
+            escape(if s(&a.form, "drawerFolder").is_empty() {
+                s(p, "folder")
+            } else {
+                s(&a.form, "drawerFolder")
+            }),
+            button("drawer-save-folder", "", "Save", "ps-btn ghost sm", a.busy)
+        ),
+    ));
+    let px_actions = if p["proxy"].is_object() {
+        button(
+            "drawer-clear-proxy",
+            "",
+            "Remove",
+            "ps-btn ghost sm",
+            a.busy,
+        )
     } else {
-        "Saved between launches"
+        button(
+            "open-tab-for-profile",
+            &format!("{id}|proxy"),
+            "+ Add",
+            "ps-btn ghost sm",
+            false,
+        )
     };
-    let mut o = String::with_capacity(2048);
-    o.push_str(r#"<dl class="gl-drawer-kv">"#);
-    o.push_str(&kv_row("Name", s(p, "name")));
-    o.push_str(&kv_row("Note", &notes));
-    o.push_str(&kv_row("Folders", s(p, "folder")));
-    o.push_str(&kv_row("Proxy", proxy_label));
-    o.push_str(&kv_row("Languages", &lang));
-    o.push_str(&kv_row("Timezone", &tz));
-    o.push_str(&kv_row("Geolocation", &geo));
-    o.push_str(&kv_row("Resolution", s(p, "screen")));
-    o.push_str(&kv_row("Cookies", cookie_hint));
-    o.push_str("</dl>");
+    o.push_str(&edit_row(
+        "Proxy",
+        format!(
+            r#"<div class="gl-drawer-inline-pair"><button type="button" class="gl-drawer-link-btn" data-action="open-tab-for-profile" data-id="{id}|proxy" title="{}">{}</button>{px_actions}</div>"#,
+            escape(proxy_label),
+            escape(proxy_label)
+        ),
+    ));
+    o.push_str(&edit_row(
+        "Languages",
+        format!(
+            r#"<div class="gl-drawer-inline-pair"><button type="button" class="gl-drawer-link-btn" data-action="open-lang-modal" data-id="drawer">{} <span>Edit</span></button>{}</div>"#,
+            escape(&lang_txt),
+            toggle_chip("drawer-toggle-ip", "languages", lang_ip, "Based on IP", "Manual")
+        ),
+    ));
+    let tz_ctrl = if tz_ip {
+        format!(
+            r#"<div class="gl-drawer-inline-pair"><span class="gl-drawer-link-btn">Based on IP</span>{}</div>"#,
+            toggle_chip(
+                "drawer-toggle-ip",
+                "timezone",
+                true,
+                "Based on IP",
+                "Manual"
+            )
+        )
+    } else {
+        format!(
+            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerTimezone" value="{}" list="numera-timezones" aria-label="Timezone">{}{}</div>"#,
+            escape(tz_val),
+            button(
+                "drawer-save-timezone",
+                "",
+                "Save",
+                "ps-btn ghost sm",
+                a.busy
+            ),
+            toggle_chip(
+                "drawer-toggle-ip",
+                "timezone",
+                false,
+                "Based on IP",
+                "Manual"
+            )
+        )
+    };
+    o.push_str(&edit_row("Timezone", tz_ctrl));
+    let cur_geo = s(p, "geo");
+    let mut geo_btns = String::from(r#"<div class="gl-drawer-inline-pair">"#);
+    for mode in ["Prompt", "Allow", "Block"] {
+        let on = cur_geo.eq_ignore_ascii_case(mode);
+        geo_btns.push_str(&toggle_chip("drawer-set-geo", mode, on, mode, mode));
+    }
+    if !cur_geo.eq_ignore_ascii_case("block") {
+        geo_btns.push_str(&toggle_chip(
+            "drawer-toggle-ip",
+            "geolocation",
+            geo_ip,
+            "IP",
+            "Man",
+        ));
+    }
+    geo_btns.push_str("</div>");
+    o.push_str(&edit_row("Geolocation", geo_btns));
+    o.push_str(&edit_row(
+        "Resolution",
+        format!(
+            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerScreen" value="{}" aria-label="Screen resolution">{}</div>"#,
+            escape(if s(&a.form, "drawerScreen").is_empty() {
+                s(p, "screen")
+            } else {
+                s(&a.form, "drawerScreen")
+            }),
+            button("drawer-save-screen", "", "Save", "ps-btn ghost sm", a.busy)
+        ),
+    ));
+    o.push_str(&edit_row(
+        "Cookies",
+        button(
+            "open-tab-for-profile",
+            &format!("{id}|cookies"),
+            "Manage cookies",
+            "ps-btn ghost sm",
+            false,
+        ),
+    ));
     o.push_str(&button(
         "drawer-regen-fingerprint",
         id,
@@ -82,13 +204,24 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
         "overview",
         "Profile Overview",
         format!(
-            r#"<dl class="gl-drawer-kv">{}{}{}</dl>"#,
-            kv_row(
+            "{}{}{}",
+            edit_row(
                 "OS",
-                &format!("{} ({})", s(p, "os"), s(p, "browserVersion"))
+                format!(
+                    "{} ({})",
+                    escape(s(p, "os")),
+                    escape(s(p, "browserVersion"))
+                )
             ),
-            kv_row("Engine", engine_label(s(p, "engine"))),
-            kv_row("User-Agent", s(p, "userAgent")),
+            edit_row("Engine", escape(engine_label(s(p, "engine")))),
+            edit_row(
+                "User-Agent",
+                format!(
+                    r#"<span class="gl-drawer-link-btn" title="{}">{}</span>"#,
+                    escape(s(p, "userAgent")),
+                    escape(s(p, "userAgent"))
+                )
+            ),
         ),
     ));
     o.push_str(&accordion(
@@ -96,10 +229,9 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
         "proxy",
         "Proxy & Location",
         format!(
-            r#"<dl class="gl-drawer-kv">{}{}{}</dl>"#,
-            kv_row("Proxy", proxy_label),
-            kv_row("Country", s(&p["proxy"], "country")),
-            kv_row("DNS", s(p, "dns")),
+            "{}{}",
+            edit_row("Proxy", escape(proxy_label)),
+            edit_row("Country", escape(s(&p["proxy"], "country"))),
         ),
     ));
     o.push_str(&accordion(
@@ -107,10 +239,32 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
         "browser",
         "Browser",
         format!(
-            r#"<dl class="gl-drawer-kv">{}{}{}</dl>"#,
-            kv_row("Browser", &format!("Chrome {}", s(p, "browserVersion"))),
-            kv_row("Do Not Track", if p["dnt"] == true { "On" } else { "Off" }),
-            kv_row("Launch args", s(p, "launchArgs")),
+            "{}{}{}",
+            edit_row("Do Not Track", toggle_chip("drawer-toggle-dnt", "", p["dnt"] == true, "On", "Off")),
+            edit_row(
+                "Launch args",
+                format!(
+                    r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerLaunchArgs" value="{}" aria-label="Launch arguments">{}</div>"#,
+                    escape(if s(&a.form, "drawerLaunchArgs").is_empty() {
+                        s(p, "launchArgs")
+                    } else {
+                        s(&a.form, "drawerLaunchArgs")
+                    }),
+                    button("drawer-save-launch-args", "", "Save", "ps-btn ghost sm", a.busy)
+                ),
+            ),
+            edit_row(
+                "Bookmarks",
+                format!(
+                    r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerBookmarks" value="{}" aria-label="Bookmarks">{}</div>"#,
+                    escape(if s(&a.form, "drawerBookmarks").is_empty() {
+                        s(p, "bookmarks")
+                    } else {
+                        s(&a.form, "drawerBookmarks")
+                    }),
+                    button("drawer-save-bookmarks", "", "Save", "ps-btn ghost sm", a.busy)
+                ),
+            ),
         ),
     ));
     let off = strings(&p["clearOnStart"]);
@@ -119,30 +273,36 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
         "storage",
         "Storage",
         format!(
-            r#"<dl class="gl-drawer-kv">{}{}{}</dl>"#,
-            kv_row(
+            "{}{}{}",
+            edit_row(
                 "Local Storage",
-                if off.contains(&"localStorage".into()) {
+                toggle_chip(
+                    "drawer-toggle-clear",
+                    "localStorage",
+                    !off.contains(&"localStorage".into()),
+                    "Keep",
                     "Clear"
-                } else {
-                    "Keep"
-                }
+                )
             ),
-            kv_row(
+            edit_row(
                 "Extension Data",
-                if off.contains(&"extensionData".into()) {
+                toggle_chip(
+                    "drawer-toggle-clear",
+                    "extensionData",
+                    !off.contains(&"extensionData".into()),
+                    "Keep",
                     "Clear"
-                } else {
-                    "Keep"
-                }
+                )
             ),
-            kv_row(
+            edit_row(
                 "IndexedDB",
-                if off.contains(&"indexedDb".into()) {
+                toggle_chip(
+                    "drawer-toggle-clear",
+                    "indexedDb",
+                    !off.contains(&"indexedDb".into()),
+                    "Keep",
                     "Clear"
-                } else {
-                    "Keep"
-                }
+                )
             ),
         ),
     ));
@@ -151,15 +311,76 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
         "hardware",
         "Hardware",
         format!(
-            r#"<dl class="gl-drawer-kv">{}{}{}{}{}</dl>"#,
-            kv_row(
+            "{}{}{}{}{}",
+            edit_row(
                 "CPU / RAM",
-                &format!("{} threads · {} GB", text(&p["cores"]), text(&p["memory"]))
+                format!(
+                    "{} threads · {} GB",
+                    escape(&text(&p["cores"])),
+                    escape(&text(&p["memory"]))
+                )
             ),
-            kv_row("Canvas", s(p, "canvas")),
-            kv_row("Audio", s(p, "audio")),
-            kv_row("WebGL Image", s(p, "webglImage")),
-            kv_row("WebGL GPU", s(p, "webglRenderer")),
+            edit_row(
+                "Canvas",
+                toggle_chip(
+                    "drawer-pick-hw",
+                    &format!(
+                        "canvas|{}",
+                        if s(p, "canvas").eq_ignore_ascii_case("real") {
+                            "Noise"
+                        } else {
+                            "Real"
+                        }
+                    ),
+                    !s(p, "canvas").eq_ignore_ascii_case("real"),
+                    s(p, "canvas"),
+                    "Real"
+                )
+            ),
+            edit_row(
+                "Audio",
+                toggle_chip(
+                    "drawer-pick-hw",
+                    &format!(
+                        "audio|{}",
+                        if s(p, "audio").eq_ignore_ascii_case("real") {
+                            "Noise"
+                        } else {
+                            "Real"
+                        }
+                    ),
+                    !s(p, "audio").eq_ignore_ascii_case("real"),
+                    s(p, "audio"),
+                    "Real"
+                )
+            ),
+            edit_row(
+                "WebGL Image",
+                toggle_chip(
+                    "drawer-pick-hw",
+                    &format!(
+                        "webglImage|{}",
+                        if s(p, "webglImage").eq_ignore_ascii_case("real") {
+                            "Noise"
+                        } else {
+                            "Real"
+                        }
+                    ),
+                    !s(p, "webglImage").eq_ignore_ascii_case("real"),
+                    s(p, "webglImage"),
+                    "Real"
+                )
+            ),
+            edit_row(
+                "Fonts",
+                button(
+                    "open-fonts-modal",
+                    "drawer",
+                    "Edit fonts",
+                    "ps-btn ghost sm",
+                    false
+                )
+            ),
         ),
     ));
     o.push_str("</div>");

@@ -42,6 +42,16 @@ pub fn timezone(p: &Value, zones: &[String], valid: bool) -> String {
         for z in zones {
             let _ = write!(o, r#"<option value="{}"></option>"#, escape(z));
         }
+        for tz in crate::catalogs::timezones() {
+            if !zones.iter().any(|z| z == &tz.id) {
+                let _ = write!(
+                    o,
+                    r#"<option value="{}" label="{}"></option>"#,
+                    escape(&tz.id),
+                    escape(&crate::catalogs::timezone_label(&tz.id))
+                );
+            }
+        }
         o.push_str("</datalist>");
         if !valid && !cur.is_empty() {
             o.push_str(&hint("This browser doesn't recognize that timezone."));

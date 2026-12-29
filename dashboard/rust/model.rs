@@ -331,6 +331,7 @@ pub fn apply_os_preset(p: &mut Value, preset: &str) {
         }
         "mac-arm" => {
             p["browserVersion"] = json!("134.0.0.0");
+            p["osVersion"] = json!("M1");
             p["userAgent"] = json!(ua("macOS", "134.0.0.0"));
             p["webglRenderer"] = json!("ANGLE (Apple M3, OpenGL 4.1)");
             p["webglVendor"] = json!("Google Inc. (Apple)");

@@ -155,6 +155,24 @@ pub async fn handle(act: &str, id: &str) -> Result<(), ApiError> {
             | "audit-profile"
             | "refresh-trash"
             | "restore-profile"
+            | "lang-save"
+            | "font-save"
+            | "custom-proxy-save"
+            | "bulk-apply"
+            | "drawer-toggle-ip"
+            | "drawer-toggle-clear"
+            | "drawer-toggle-dnt"
+            | "drawer-clear-proxy"
+            | "drawer-set-geo"
+            | "drawer-pick-hw"
+            | "drawer-save-name"
+            | "drawer-save-note"
+            | "drawer-save-folder"
+            | "drawer-save-screen"
+            | "drawer-save-timezone"
+            | "drawer-save-launch-args"
+            | "drawer-save-bookmarks"
+            | "drawer-regen-fingerprint"
     );
     if managed {
         if snapshot().busy {
@@ -210,6 +228,12 @@ mod release;
 #[path = "browser_parity.rs"]
 mod parity;
 
+#[path = "browser_gologin_modals.rs"]
+mod gologin_modals;
+
+#[path = "browser_drawer_actions.rs"]
+mod drawer_actions;
+
 async fn handle_action(act: &str, id: &str) -> Result<(), ApiError> {
     if !alive() {
         return Ok(());
@@ -217,6 +241,8 @@ async fn handle_action(act: &str, id: &str) -> Result<(), ApiError> {
     let a = snapshot();
     if !release::dispatch(act, id, &a).await?
         && !parity::dispatch(act, id, &a).await?
+        && !gologin_modals::dispatch(act, id, &a).await?
+        && !drawer_actions::dispatch(act, id, &a).await?
         && !editor_actions::dispatch(act, id, &a).await?
         && !profile_actions::dispatch(act, id, &a).await?
         && !resource_actions::dispatch(act, id, &a).await?

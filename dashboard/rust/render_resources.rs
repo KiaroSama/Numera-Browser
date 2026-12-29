@@ -295,6 +295,13 @@ pub fn proxies(a: &App) -> String {
         ));
     }
     o.push_str(r#"</div><div class="gl-head-right">"#);
+    o.push_str(&button(
+        "open-add-custom-proxy",
+        "",
+        "+ Add proxy",
+        "ps-btn primary sm",
+        a.busy,
+    ));
     for (act, label) in [
         ("test-all-proxies", "Test all"),
         ("export-all-proxies", "Export"),

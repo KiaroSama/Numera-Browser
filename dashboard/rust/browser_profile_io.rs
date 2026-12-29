@@ -82,8 +82,14 @@ pub fn edit(scope: &str, key: &str, value: &str) -> Result<(), String> {
                     "locale" => change_locale(&mut ed.draft, value),
                     "tags" => ed.draft["tags"] = json!(split_tags(value)),
                     "webglRenderer" => {
-                        ed.draft[key] = json!(value);
+                        ed.draft["webglRenderer"] = json!(value);
                         ed.draft["webglVendor"] = json!(vendor(value));
+                    }
+                    "webglVendor" => {
+                        ed.draft["webglVendor"] = json!(value);
+                        if let Some(first) = crate::catalogs::first_renderer_for(value) {
+                            ed.draft["webglRenderer"] = json!(first);
+                        }
                     }
                     _ => {
                         let v = if [
@@ -227,6 +233,7 @@ pub(super) async fn load_view() -> Result<(), ApiError> {
             change(|a| a.health = h);
         }
         "settings" => {
+            change(super::gologin_modals::hydrate_default_settings_form);
             let t = request("GET", "/api/tokens", None).await?;
             change(|a| a.tokens = t);
             if a.release_preferences.is_null() {

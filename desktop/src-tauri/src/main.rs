@@ -11,6 +11,7 @@ use tauri::{Manager, RunEvent, WindowEvent};
 
 struct DesktopUpdates(Mutex<Option<Bridge>>);
 struct RuntimeLease(Mutex<Option<std::fs::File>>);
+struct WindowRevealed(std::sync::atomic::AtomicBool);
 fn main() {
     if std::env::args().nth(1).as_deref() == Some("--build-info") {
         let identity = serde_json::json!({"schema":1,"owner":"KiaroSama","product":"Numera Browser","version":env!("CARGO_PKG_VERSION"),"source_sha":env!("NUMERA_BUILD_SOURCE_SHA"),"generation":env!("NUMERA_BUILD_GENERATION").parse::<u64>().unwrap_or(0)});
@@ -77,6 +78,7 @@ fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let handle = app.handle().clone();
+            app.manage(WindowRevealed(std::sync::atomic::AtomicBool::new(false)));
             if let Some(window) = handle.get_webview_window("main") {
                 let initial_theme = if matches!(window.theme().ok(), Some(tauri::Theme::Dark)) {
                     "dark"
@@ -85,6 +87,11 @@ fn main() {
                 };
                 apply_native_theme(&window, initial_theme);
             }
+            let fallback_handle = handle.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(1800));
+                reveal_main_window(&fallback_handle);
+            });
             let log: Log = Arc::new(Mutex::new(VecDeque::new()));
             let token = updates::files::nonce()?;
             let root = std::env::current_exe()?
@@ -289,7 +296,37 @@ fn show_dashboard(handle: &tauri::AppHandle, port: u16) {
         _ => show_error(handle, "Could not open the dashboard."),
     }
 }
+fn reveal_main_window(handle: &tauri::AppHandle) {
+    #[cfg(feature = "update-acceptance")]
+    {
+        let _ = handle;
+        return;
+    }
+    #[cfg(not(feature = "update-acceptance"))]
+    {
+        let first = handle
+            .try_state::<WindowRevealed>()
+            .map(|state| !state.0.swap(true, std::sync::atomic::Ordering::SeqCst))
+            .unwrap_or(false);
+        if !first {
+            return;
+        }
+        let app = handle.clone();
+        let _ = handle.run_on_main_thread(move || {
+            if let Some(window) = app.get_webview_window("main") {
+                sync_drag_resize_borders(&window);
+                if !window.is_maximized().unwrap_or(false) {
+                    let _ = window.maximize();
+                }
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        });
+    }
+}
+
 fn show_error(handle: &tauri::AppHandle, message: &str) {
+    reveal_main_window(handle);
     if let Some(window) = handle.get_webview_window("main") {
         if let Ok(message) = serde_json::to_string(message) {
             let _ = window.eval(format!("window.numeraError({message})"));
@@ -307,6 +344,14 @@ fn apply_native_theme(window: &tauri::WebviewWindow, requested: &str) {
     if let Err(error) = window.set_theme(Some(theme)) {
         eprintln!("Failed to set Tauri window theme to {requested}: {error}");
     }
+    let bg = if is_dark {
+        tauri::window::Color(30, 31, 43, 255)
+    } else {
+        tauri::window::Color(255, 255, 255, 255)
+    };
+    if let Err(error) = window.set_background_color(Some(bg)) {
+        eprintln!("Failed to set window background color for theme {requested}: {error}");
+    }
     #[cfg(windows)]
     {
         use std::mem::size_of;
@@ -320,6 +365,7 @@ fn apply_native_theme(window: &tauri::WebviewWindow, requested: &str) {
         };
         const DWMWA_USE_IMMERSIVE_DARK_MODE: u32 = 20;
         const DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1: u32 = 19;
+        const DWMWA_CAPTION_COLOR: u32 = 35;
         match window.hwnd() {
             Ok(raw) => {
                 let hwnd = raw.0 as HWND;
@@ -347,6 +393,16 @@ fn apply_native_theme(window: &tauri::WebviewWindow, requested: &str) {
                 if hr != 0 {
                     eprintln!(
                         "DwmSetWindowAttribute dark mode={value} failed with HRESULT {hr:#x}"
+                    );
+                }
+                let caption_color: u32 = if is_dark { 0x0023_1a19 } else { 0x00fa_fafa };
+                // SAFETY: hwnd is valid and caption_color is a stack u32 COLORREF (0x00BBGGRR).
+                unsafe {
+                    let _ = DwmSetWindowAttribute(
+                        hwnd,
+                        DWMWA_CAPTION_COLOR,
+                        (&caption_color as *const u32).cast(),
+                        size_of::<u32>() as u32,
                     );
                 }
                 // Only refresh the non-client frame on decorated or floating windows.
@@ -505,6 +561,10 @@ fn handle_window_action(app: &tauri::AppHandle, action: &str) -> std::io::Result
                 }
                 "start-dragging" => {
                     window.start_dragging().map_err(std::io::Error::other)?;
+                    Ok(window.is_maximized().unwrap_or(false))
+                }
+                "ready" => {
+                    reveal_main_window(&app_clone);
                     Ok(window.is_maximized().unwrap_or(false))
                 }
                 _ => Err(std::io::Error::new(

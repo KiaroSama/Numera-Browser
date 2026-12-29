@@ -86,6 +86,7 @@ fn build() -> Result<(), String> {
         "gl-controls.css",
         "gl-profiles.css",
         "gl-editor.css",
+        "gl-modals.css",
         "gl-pages.css",
     ] {
         fs::copy(

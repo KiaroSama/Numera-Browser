@@ -2,6 +2,13 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.9.2] - 2026-12-29
+
+- Fix the ~1-second startup white-box flash in the Windows desktop shell (`visible: false` in `tauri.conf.json`, runtime `window.set_background_color(...)` + `DWMWA_CAPTION_COLOR` matching the active theme, `/window` `ready` double-rAF reveal with 1800ms OS-themed splash fallback, light-mode media query in `desktop/ui/index.html`, and synchronous `ps-theme` restore script in `dashboard/index.html`).
+- Embed full GoLogin 4.61.0 offline catalogs in `dashboard/data/` (`563` BCP-47 languages, `10` WebGL vendors / `555` paired renderers, `251` IANA timezones with UTC offsets, `214` fonts, `53` Chrome versions, `46` desktop + `24` Android resolutions, `11` CPU counts, `7` RAM options, `8` Geolocation accuracy steps `10..100m`, `23` default bookmarks, and `18` column definitions).
+- Add authentic GoLogin modals (`Languages` searchable priority modal, `Fonts` searchable checkbox modal, 4-group `Column Settings` modal, `Add custom proxy` HTTP/SOCKS5/SOCKS4 modal, and Bulk Edit modals), `Pin / Unpin` profile action, `Mac ARM` `Processor generation` (`M1..M5`), `Other` switches (`Active session lock`, `Disable image loading`, `Disable video autoplay`, `Enable potentially vulnerable plugins`), 3-mode `Start URL`, live-saving interactive Quick Profile Settings Side Drawer, and `Default profile settings` in Settings.
+- Parse GoLogin `Folder::Name::URL` bookmark lines alongside `Name | URL` and retain extended `switchedOff` toggles in `engine-rust/src/conversion.rs`.
+
 ## [0.9.1] - 2026-12-29
 
 - Complete GoLogin 4.61.0 interactive behavior parity across the Rust/WASM dashboard: remove the `!proxy` disable and action gate on all 3 external-IP switches (`timezone`, `languages`, `geolocation`), unify `fn toggle(...)` onto GoLogin's `44×22` pill switch track and thumb, fix the crushed `+ Add profile` split-button chevron, auto-fill unused `profile N` names so `Create Profile` starts enabled, and preserve `_rev` while stripping draft-only UI fields before API writes.

@@ -46,21 +46,7 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
     o.push_str(&section("Navigator"));
     let ver_opts: Vec<(String, String)> = current_options(
         &p["browserVersion"],
-        [
-            "128.0.0.0",
-            "130.0.0.0",
-            "131.0.0.0",
-            "133.0.0.0",
-            "134.0.0.0",
-        ]
-        .into_iter()
-        .map(|v| {
-            (
-                v.into(),
-                format!("Chrome {}", v.split('.').next().unwrap_or(v)),
-            )
-        })
-        .collect(),
+        crate::catalogs::browser_version_options(),
     );
     let _ = write!(
         o,
@@ -77,15 +63,20 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
             false
         ),
     );
-    let mut resolutions = vec![s(p, "screen")];
-    resolutions.extend(screens(s(p, "os")));
+    let presets = crate::catalogs::presets();
+    let res_src: &[String] = if s(p, "os").eq_ignore_ascii_case("android") {
+        &presets.android_resolutions
+    } else {
+        &presets.desktop_resolutions
+    };
+    let res_opts: Vec<(String, String)> = res_src.iter().map(|r| (r.clone(), r.clone())).collect();
     o.push_str(r#"<div class="gl-narrow-field">"#);
     o.push_str(&select(
         "editor",
         "screen",
         "Screen Resolution",
         &p["screen"],
-        current_options(&p["screen"], opts(&resolutions)),
+        current_options(&p["screen"], res_opts),
         false,
     ));
     o.push_str("</div>");
@@ -108,9 +99,16 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
     }
     let _ = write!(
         o,
-        r#"{}<span class="gl-switch-label">Based on IP</span>{}</div>"#,
+        r#"{}<span class="gl-switch-label">Based on IP</span>{}{}</div>"#,
         ip_switch(p, "languages"),
-        info_tip("Matches navigator.language and Accept-Language to your exit IP.")
+        info_tip("Matches navigator.language and Accept-Language to your exit IP."),
+        button(
+            "open-lang-modal",
+            "editor",
+            "Edit",
+            "ps-btn ghost sm",
+            false
+        ),
     );
     if !lang_auto {
         let _ = write!(
@@ -138,7 +136,8 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
         &p["cores"],
         current_options(
             &p["cores"],
-            cores(s(p, "os"))
+            presets
+                .cpu_threads
                 .iter()
                 .map(|v| (v.to_string(), v.to_string()))
                 .collect(),
@@ -152,7 +151,8 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
         &p["memory"],
         current_options(
             &p["memory"],
-            ram(s(p, "os"))
+            presets
+                .ram_options
                 .iter()
                 .map(|v| (v.to_string(), format!("{v} GB")))
                 .collect(),
@@ -185,21 +185,26 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
                 .collect()
         };
         o.push_str(r#"<div class="ps-flabel" style="margin-top:10px">Browser profile fonts list:</div><ul class="gl-fonts-preview">"#);
-        for f in list_preview {
+        for f in &list_preview {
             let _ = write!(o, "<li>{}</li>", escape(f));
         }
         o.push_str("</ul>");
         o.push_str(&button(
-            "toggle-fonts-edit",
-            "",
-            if p["_fontsEditOpen"] == true {
-                "Done"
-            } else {
-                "Edit"
-            },
+            "open-fonts-modal",
+            "editor",
+            "Edit",
             "ps-btn ghost sm",
             false,
         ));
+        let total_fonts = crate::catalogs::fonts().len();
+        let shown = list_preview.len();
+        if total_fonts > shown {
+            let _ = write!(
+                o,
+                r#"<div class="gl-fonts-more">…and {} more in full catalog</div>"#,
+                total_fonts - shown
+            );
+        }
         if p["_fontsEditOpen"] == true {
             o.push_str(r#"<div style="margin-top:10px;max-width:460px">"#);
             o.push_str(&textarea(
@@ -296,29 +301,33 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
     o.push_str("</div></div>");
     if !meta_real {
         o.push_str(r#"<div class="gl-narrow-field">"#);
-        let mut gpu = vec![s(p, "webglRenderer")];
-        gpu.extend(gpus(s(p, "os")));
-        o.push_str(
-            &input(
-                "editor",
-                "webglVendor",
-                "WebGL Vendor",
-                &p["webglVendor"],
-                "text",
-                "Google Inc. (NVIDIA)",
-            )
-            .replace(
-                "id=\"editor-webglVendor\"",
-                "id=\"editor-webglVendor\" list=\"numera-webgl-vendors\"",
-            ),
-        );
-        o.push_str(r#"<datalist id="numera-webgl-vendors"><option value="Google Inc. (NVIDIA)"></option><option value="Google Inc. (AMD)"></option><option value="Google Inc. (Intel)"></option><option value="Google Inc. (Apple)"></option><option value="Google Inc. (Qualcomm)"></option><option value="Google Inc. (ARM)"></option></datalist>"#);
+        let vendors = crate::catalogs::webgl_vendors();
+        let cur_vendor = s(p, "webglVendor");
+        let vendor_opts: Vec<(String, String)> =
+            vendors.iter().map(|v| ((*v).into(), (*v).into())).collect();
+        o.push_str(&select(
+            "editor",
+            "webglVendor",
+            "WebGL Vendor",
+            &p["webglVendor"],
+            current_options(&p["webglVendor"], vendor_opts),
+            false,
+        ));
+        let paired = crate::catalogs::webgl_renderers(cur_vendor);
+        let gpu_opts: Vec<(String, String)> = if paired.is_empty() {
+            gpus(s(p, "os"))
+                .iter()
+                .map(|g| ((*g).into(), (*g).into()))
+                .collect()
+        } else {
+            paired.iter().map(|g| (g.clone(), g.clone())).collect()
+        };
         o.push_str(&select(
             "editor",
             "webglRenderer",
             "WebGL Renderer",
             &p["webglRenderer"],
-            current_options(&p["webglRenderer"], opts(&gpu)),
+            current_options(&p["webglRenderer"], gpu_opts),
             false,
         ));
         o.push_str("</div>");
@@ -344,8 +353,12 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
         p,
         "switchedOff",
         &[
+            ("activeSessionLock", "Active session lock"),
             ("googleServices", "Enable Google services"),
+            ("disableImageLoading", "Disable image loading"),
+            ("disableVideoAutoplay", "Disable video autoplay"),
             ("systemExtensions", "Enable System Extensions"),
+            ("vulnerablePlugins", "Enable potentially vulnerable plugins"),
         ],
     ));
     o.push_str(&keep(
@@ -360,6 +373,8 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
     let start_mode =
         if s(p, "_startUrlMode") == "specified" || !s(p, "startupUrls").trim().is_empty() {
             "specified"
+        } else if s(p, "_startUrlMode") == "newtab" {
+            "newtab"
         } else {
             "previous"
         };
@@ -370,8 +385,9 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
         "Start URL",
         &json!(start_mode),
         vec![
+            ("newtab".into(), "Open new tab page".into()),
             ("previous".into(), "Previously opened tabs".into()),
-            ("specified".into(), "Specified URLs".into()),
+            ("specified".into(), "Specified pages".into()),
         ],
         false,
     ));

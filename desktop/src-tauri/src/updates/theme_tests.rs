@@ -291,6 +291,19 @@ fn window_and_clipboard_routes_enforce_origin_token_and_validation() -> io::Resu
     assert_eq!(
         post_route(
             endpoint,
+            "/window",
+            bridge.origin(),
+            Some(token),
+            r#"{"action":"ready"}"#
+        )?,
+        (
+            200,
+            json!({"ok": true, "action": "ready", "maximized": false})
+        )
+    );
+    assert_eq!(
+        post_route(
+            endpoint,
             "/clipboard",
             bridge.origin(),
             None,
@@ -332,7 +345,10 @@ fn window_and_clipboard_routes_enforce_origin_token_and_validation() -> io::Resu
         )?,
         (200, json!({"ok": true}))
     );
-    assert_eq!(*actions.lock().expect("window state"), ["toggle-maximize"]);
+    assert_eq!(
+        *actions.lock().expect("window state"),
+        ["toggle-maximize", "ready"]
+    );
     assert_eq!(
         *copied.lock().expect("clip state"),
         ["bc1qmth5m03pu5hujw5xw5jmywam3jj3sqwqupesdt"]

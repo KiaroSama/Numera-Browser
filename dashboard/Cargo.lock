@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "numera-dashboard"
-version = "0.9.1"
+version = "0.9.2"
 dependencies = [
  "ferrav",
  "js-sys",
