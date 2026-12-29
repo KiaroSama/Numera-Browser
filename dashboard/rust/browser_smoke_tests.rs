@@ -29,7 +29,9 @@ async fn profile_save_obeys_server_default_and_retains_unknown_fields() {
     assert!(sent.get("engine").is_none());
 }
 async fn timezone_auto_manual_and_unknown_zone_work_in_chromium() {
-    let _h = mount(Engine::default(), false).await;
+    let mut e = Engine::default();
+    e.profiles[0]["ipBased"] = json!([]);
+    let _h = mount(e, false).await;
     open().await;
     click("[data-action=tab][data-id=timezone]").await;
     click("[data-action=ip][data-id=timezone]").await;

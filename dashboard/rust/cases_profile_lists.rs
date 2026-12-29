@@ -86,8 +86,8 @@ mod bulk_actions {
         click("[data-action=select-all]").await;
         click("[data-action=bulk-launch]").await;
         until(|| !snapshot().busy).await;
-        assert_eq!(count("tbody .ps-status.running"), 6);
-        assert_eq!(count("tbody .ps-status.stopped"), 0);
+        assert_eq!(count("tbody .gl-state-dot.running"), 6);
+        assert_eq!(count("tbody .gl-state-dot:not(.running)"), 0);
     });
     case!(warmup_reports_partial_failure, {
         let mut e = Engine::default();

@@ -81,11 +81,9 @@ mod field_names_each_control {
     }
     case!(buttons_keep_their_names, {
         let _h = mount(Engine::default(), false).await;
-        fixture(render::timezone(
-            &profile("p"),
-            &["Asia/Tehran".into()],
-            true,
-        ));
+        let mut p = profile("p");
+        p["ipBased"] = json!([]);
+        fixture(render::timezone(&p, &["Asia/Tehran".into()], true));
         assert_eq!(
             node("[data-action=ip][data-id=timezone]")
                 .get_attribute("aria-label"),
@@ -153,9 +151,10 @@ mod field_names_each_control {
         let _h = mount(Engine::default(), false).await;
         open().await;
         click("[data-action=tab][data-id=overview]").await;
-        assert_eq!(count("[role=group][aria-label='Operating system']"), 1);
+        assert_eq!(count("[role=group][aria-label='Operating System']"), 1);
         assert!(
-            texts("[role=group][aria-label='Operating system'] button").contains(&"Windows".into())
+            texts("[role=group][aria-label='Operating System'] button")
+                .contains(&"Windows 10".into())
         );
     });
     case!(label_announced_once, {

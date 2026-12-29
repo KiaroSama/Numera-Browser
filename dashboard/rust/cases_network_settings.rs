@@ -154,7 +154,9 @@ mod tag_search {
 mod timezone_auto_or_searchable {
     use super::*;
     async fn field() -> Harness {
-        let h = mount(Engine::default(), false).await;
+        let mut e = Engine::default();
+        e.profiles[0]["ipBased"] = json!([]);
+        let h = mount(e, false).await;
         open().await;
         click("[data-action=tab][data-id=timezone]").await;
         h

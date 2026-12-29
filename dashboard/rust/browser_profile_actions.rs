@@ -253,7 +253,11 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             open_editor(p).await;
         }
         "edit" => {
-            change(|a| a.drawer_profile.clear());
+            change(|a| {
+                a.drawer_profile.clear();
+                a.row_menu_profile.clear();
+                a.quick_proxy_profile.clear();
+            });
             if let Some(p) = a.profiles.iter().find(|p| s(p, "id") == id) {
                 open_editor(p.clone()).await;
             }
