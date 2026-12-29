@@ -126,6 +126,7 @@
 .gl-settings-nav button.active {
   background: var(--gl-set-active-bg);
   color: var(--gl-set-active-fg);
+  border-right: 2px solid var(--violet);
 }
 
 /* Scrapling & metadata definition grids */

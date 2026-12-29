@@ -184,11 +184,7 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
                 .take(12)
                 .collect()
         };
-        o.push_str(r#"<div class="ps-flabel" style="margin-top:10px">Browser profile fonts list:</div><ul class="gl-fonts-preview">"#);
-        for f in &list_preview {
-            let _ = write!(o, "<li>{}</li>", escape(f));
-        }
-        o.push_str("</ul>");
+        o.push_str(r#"<div class="gl-fonts-head"><span class="ps-flabel">Browser profile fonts list</span>"#);
         o.push_str(&button(
             "open-fonts-modal",
             "editor",
@@ -196,6 +192,11 @@ pub fn render_advanced(a: &App, ed: &Editor, p: &Value) -> String {
             "ps-btn ghost sm",
             false,
         ));
+        o.push_str(r#"</div><ul class="gl-fonts-preview">"#);
+        for f in &list_preview {
+            let _ = write!(o, "<li>{}</li>", escape(f));
+        }
+        o.push_str("</ul>");
         let total_fonts = crate::catalogs::fonts().len();
         let shown = list_preview.len();
         if total_fonts > shown {

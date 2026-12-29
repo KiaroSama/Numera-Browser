@@ -404,10 +404,66 @@ fn fast_path_filtered_and_summary_benchmark() {
     }
     let sum_us = start_sum.elapsed().as_micros();
     eprintln!(
-        "BENCH v0.9.2: filtered(500x200)={filter_us}us ({:.1}us/call), summary(200)={sum_us}us ({:.1}us/call)",
+        "BENCH v0.9.3: filtered(500x200)={filter_us}us ({:.1}us/call), summary(200)={sum_us}us ({:.1}us/call)",
         filter_us as f64 / 200.0,
         sum_us as f64 / 200.0
     );
     assert!(filter_us < 2_000_000);
     assert!(sum_us < 2_000_000);
+}
+
+#[test]
+fn v093_gologin_3h_parity_gaps_are_closed() {
+    let gl_base_css = include_str!("../assets/gl-base.css");
+    assert!(gl_base_css.contains("--gl-tb-h: 38px;"));
+    assert!(gl_base_css.contains("--panel-border: #2e3044;"));
+
+    let mut p = new_profile("Ads", "playwright");
+    p["id"] = json!("p-1");
+    p["name"] = json!("Paypal BE");
+    let mut a = App {
+        profiles: vec![p],
+        row_menu_profile: "p-1".into(),
+        ..App::default()
+    };
+    let list_html = render::profiles(&a);
+    assert!(list_html.contains(r#"class="gl-name-actions""#));
+    assert!(list_html.contains(r#"title="Open quick profile settings""#));
+    assert!(!list_html.contains(r#"class="gl-col-actions""#));
+    assert!(list_html.contains(r#"class="gl-col-status""#));
+    assert!(!list_html.contains(r#"class="gl-col-ptype""#));
+    assert!(list_html.contains(r#"class="gl-row-menu-sep""#));
+
+    a.profile_columns = vec!["proxyType".into()];
+    let with_ptype = render::profiles(&a);
+    assert!(with_ptype.contains(">Proxy Type</th>"));
+
+    a.drawer_profile = "p-1".into();
+    let drawer_html = render::app(&a);
+    assert!(drawer_html.contains(r#"data-action="drawer-edit" data-id="note""#));
+    assert!(!drawer_html.contains(r#"data-action="drawer-save-note""#));
+    a.form["drawerEdit"] = json!("note");
+    let drawer_edit_html = render::app(&a);
+    assert!(drawer_edit_html.contains(r#"data-action="drawer-save-note""#));
+    assert!(drawer_edit_html.contains(r#"data-action="drawer-cancel-edit""#));
+
+    a.drawer_profile.clear();
+    a.view = "settings".into();
+    a.settings_tab = "default-profile".into();
+    let set_def = render::app(&a);
+    assert!(set_def.contains(r#"id="set-defaults""#));
+    assert!(!set_def.contains(r#"id="set-overview""#));
+    assert!(!set_def.contains(r#"id="set-api""#));
+    assert!(set_def.contains(r#"data-action="default-os-pill""#));
+    assert!(set_def.contains("Minimal screen resolution"));
+    assert!(set_def.contains("Maximum screen resolution"));
+    assert!(set_def.contains("Profile name template"));
+    assert!(set_def.contains(r#"class="gl-toggle-stack""#));
+
+    a.settings_tab = "api".into();
+    let set_api = render::app(&a);
+    assert!(set_api.contains("API · REST"));
+    assert!(set_api.contains("MCP · stdio"));
+    assert!(set_api.contains("OpenAPI · /api/openapi.json"));
+    assert!(!set_api.contains(r#"id="set-defaults""#));
 }

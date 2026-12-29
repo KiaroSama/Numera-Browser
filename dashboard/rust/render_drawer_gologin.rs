@@ -25,6 +25,52 @@ fn accordion(a: &App, key: &str, title: &str, body: String) -> String {
     o
 }
 
+struct EditSpec<'a> {
+    key: &'a str,
+    field: &'a str,
+    display: &'a str,
+    placeholder: &'a str,
+    input_val: &'a str,
+    save_action: &'a str,
+    aria: &'a str,
+    extra_attr: &'a str,
+}
+
+fn click_to_edit(a: &App, spec: EditSpec<'_>) -> String {
+    if s(&a.form, "drawerEdit") == spec.key {
+        format!(
+            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="{}" value="{}" placeholder="{}" aria-label="{}"{}>{}{}</div>"#,
+            spec.field,
+            escape(spec.input_val),
+            escape(spec.placeholder),
+            spec.aria,
+            spec.extra_attr,
+            button(spec.save_action, "", "Save", "ps-btn primary sm", a.busy),
+            button(
+                "drawer-cancel-edit",
+                "",
+                &icon_at("x", 12),
+                "ps-btn ghost sm",
+                false
+            ),
+        )
+    } else {
+        let empty = spec.display.trim().is_empty();
+        let shown = if empty {
+            spec.placeholder
+        } else {
+            spec.display
+        };
+        format!(
+            r#"<button type="button" class="gl-drawer-link-btn{}" data-action="drawer-edit" data-id="{}" title="Click to edit {}"><span>{}</span><span class="gl-drawer-edit-cue">Edit</span></button>"#,
+            if empty { " muted" } else { "" },
+            spec.key,
+            spec.aria,
+            escape(shown),
+        )
+    }
+}
+
 fn toggle_chip(action: &str, id: &str, active: bool, on_label: &str, off_label: &str) -> String {
     format!(
         r#"<button type="button" class="gl-drawer-badge{}" data-action="{action}" data-id="{id}">{}</button>"#,
@@ -59,32 +105,72 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
         s(&a.form, "drawerNote")
     };
     let mut o = String::with_capacity(4096);
+    let folder_val = if s(&a.form, "drawerFolder").is_empty() {
+        s(p, "folder")
+    } else {
+        s(&a.form, "drawerFolder")
+    };
+    let screen_val = if s(&a.form, "drawerScreen").is_empty() {
+        s(p, "screen")
+    } else {
+        s(&a.form, "drawerScreen")
+    };
+    let args_val = if s(&a.form, "drawerLaunchArgs").is_empty() {
+        s(p, "launchArgs")
+    } else {
+        s(&a.form, "drawerLaunchArgs")
+    };
+    let bm_val = if s(&a.form, "drawerBookmarks").is_empty() {
+        s(p, "bookmarks")
+    } else {
+        s(&a.form, "drawerBookmarks")
+    };
     o.push_str(&edit_row(
         "Name",
-        format!(
-            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerName" value="{}" aria-label="Profile name">{}</div>"#,
-            escape(name_val),
-            button("drawer-save-name", "", "Save", "ps-btn ghost sm", a.busy)
+        click_to_edit(
+            a,
+            EditSpec {
+                key: "name",
+                field: "drawerName",
+                display: s(p, "name"),
+                placeholder: "Profile name",
+                input_val: name_val,
+                save_action: "drawer-save-name",
+                aria: "Profile name",
+                extra_attr: "",
+            },
         ),
     ));
     o.push_str(&edit_row(
         "Note",
-        format!(
-            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerNote" value="{}" placeholder="+ Add note" aria-label="Profile note">{}</div>"#,
-            escape(note_val),
-            button("drawer-save-note", "", "Save", "ps-btn ghost sm", a.busy)
+        click_to_edit(
+            a,
+            EditSpec {
+                key: "note",
+                field: "drawerNote",
+                display: s(p, "notes").lines().next().unwrap_or(""),
+                placeholder: "+ Add note",
+                input_val: note_val,
+                save_action: "drawer-save-note",
+                aria: "Profile note",
+                extra_attr: "",
+            },
         ),
     ));
     o.push_str(&edit_row(
         "Folders",
-        format!(
-            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerFolder" value="{}" placeholder="No folder" aria-label="Folder">{}</div>"#,
-            escape(if s(&a.form, "drawerFolder").is_empty() {
-                s(p, "folder")
-            } else {
-                s(&a.form, "drawerFolder")
-            }),
-            button("drawer-save-folder", "", "Save", "ps-btn ghost sm", a.busy)
+        click_to_edit(
+            a,
+            EditSpec {
+                key: "folder",
+                field: "drawerFolder",
+                display: s(p, "folder"),
+                placeholder: "+ Add folder",
+                input_val: folder_val,
+                save_action: "drawer-save-folder",
+                aria: "Folder",
+                extra_attr: "",
+            },
         ),
     ));
     let px_actions = if p["proxy"].is_object() {
@@ -122,7 +208,7 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
     ));
     let tz_ctrl = if tz_ip {
         format!(
-            r#"<div class="gl-drawer-inline-pair"><span class="gl-drawer-link-btn">Based on IP</span>{}</div>"#,
+            r#"<div class="gl-drawer-inline-pair"><span class="gl-drawer-link-btn muted">Based on IP</span>{}</div>"#,
             toggle_chip(
                 "drawer-toggle-ip",
                 "timezone",
@@ -133,14 +219,19 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
         )
     } else {
         format!(
-            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerTimezone" value="{}" list="numera-timezones" aria-label="Timezone">{}{}</div>"#,
-            escape(tz_val),
-            button(
-                "drawer-save-timezone",
-                "",
-                "Save",
-                "ps-btn ghost sm",
-                a.busy
+            r#"<div class="gl-drawer-inline-pair">{}{}</div>"#,
+            click_to_edit(
+                a,
+                EditSpec {
+                    key: "timezone",
+                    field: "drawerTimezone",
+                    display: s(p, "timezone"),
+                    placeholder: "Select timezone",
+                    input_val: tz_val,
+                    save_action: "drawer-save-timezone",
+                    aria: "Timezone",
+                    extra_attr: r#" list="numera-timezones""#,
+                },
             ),
             toggle_chip(
                 "drawer-toggle-ip",
@@ -171,14 +262,18 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
     o.push_str(&edit_row("Geolocation", geo_btns));
     o.push_str(&edit_row(
         "Resolution",
-        format!(
-            r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerScreen" value="{}" aria-label="Screen resolution">{}</div>"#,
-            escape(if s(&a.form, "drawerScreen").is_empty() {
-                s(p, "screen")
-            } else {
-                s(&a.form, "drawerScreen")
-            }),
-            button("drawer-save-screen", "", "Save", "ps-btn ghost sm", a.busy)
+        click_to_edit(
+            a,
+            EditSpec {
+                key: "screen",
+                field: "drawerScreen",
+                display: s(p, "screen"),
+                placeholder: "1920x1080",
+                input_val: screen_val,
+                save_action: "drawer-save-screen",
+                aria: "Screen resolution",
+                extra_attr: "",
+            },
         ),
     ));
     o.push_str(&edit_row(
@@ -240,29 +335,40 @@ pub(super) fn body_sections(a: &App, p: &Value, id: &str, proxy_label: &str) -> 
         "Browser",
         format!(
             "{}{}{}",
-            edit_row("Do Not Track", toggle_chip("drawer-toggle-dnt", "", p["dnt"] == true, "On", "Off")),
+            edit_row(
+                "Do Not Track",
+                toggle_chip("drawer-toggle-dnt", "", p["dnt"] == true, "On", "Off")
+            ),
             edit_row(
                 "Launch args",
-                format!(
-                    r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerLaunchArgs" value="{}" aria-label="Launch arguments">{}</div>"#,
-                    escape(if s(&a.form, "drawerLaunchArgs").is_empty() {
-                        s(p, "launchArgs")
-                    } else {
-                        s(&a.form, "drawerLaunchArgs")
-                    }),
-                    button("drawer-save-launch-args", "", "Save", "ps-btn ghost sm", a.busy)
+                click_to_edit(
+                    a,
+                    EditSpec {
+                        key: "launchArgs",
+                        field: "drawerLaunchArgs",
+                        display: s(p, "launchArgs"),
+                        placeholder: "+ Add launch args",
+                        input_val: args_val,
+                        save_action: "drawer-save-launch-args",
+                        aria: "Launch arguments",
+                        extra_attr: "",
+                    },
                 ),
             ),
             edit_row(
                 "Bookmarks",
-                format!(
-                    r#"<div class="gl-drawer-inline-pair"><input class="ps-in gl-drawer-inline-in" type="text" data-scope="form" data-field="drawerBookmarks" value="{}" aria-label="Bookmarks">{}</div>"#,
-                    escape(if s(&a.form, "drawerBookmarks").is_empty() {
-                        s(p, "bookmarks")
-                    } else {
-                        s(&a.form, "drawerBookmarks")
-                    }),
-                    button("drawer-save-bookmarks", "", "Save", "ps-btn ghost sm", a.busy)
+                click_to_edit(
+                    a,
+                    EditSpec {
+                        key: "bookmarks",
+                        field: "drawerBookmarks",
+                        display: s(p, "bookmarks"),
+                        placeholder: "+ Add bookmarks",
+                        input_val: bm_val,
+                        save_action: "drawer-save-bookmarks",
+                        aria: "Bookmarks",
+                        extra_attr: "",
+                    },
                 ),
             ),
         ),

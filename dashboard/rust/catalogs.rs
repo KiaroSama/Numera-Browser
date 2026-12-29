@@ -268,7 +268,11 @@ pub const PROCESSOR_GENS: [&str; 5] = ["M1", "M2", "M3", "M4", "M5"];
 pub const COLUMN_GROUPS: [(&str, &[(&str, &str)]); 4] = [
     (
         "Proxies",
-        &[("proxyPort", "Proxy Port"), ("proxyUser", "Proxy Username")],
+        &[
+            ("proxyType", "Proxy Type"),
+            ("proxyPort", "Proxy Port"),
+            ("proxyUser", "Proxy Username"),
+        ],
     ),
     ("Profile Notes", &[("tags", "Tags"), ("folders", "Folders")]),
     (

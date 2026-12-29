@@ -46,6 +46,11 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             release_icons();
             change(|a| {
                 a.view = id.into();
+                if id == "settings" {
+                    a.settings_tab = "overview".into();
+                } else {
+                    a.settings_tab.clear();
+                }
                 a.view_error = None;
                 a.modal.clear();
                 a.audit_target.clear();
@@ -60,6 +65,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             release_icons();
             change(|a| {
                 a.view = "settings".into();
+                a.settings_tab = "api".into();
                 a.view_error = None;
                 a.modal.clear();
                 a.audit_target.clear();
@@ -69,6 +75,31 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
             });
             draw();
             load_visible_view(false).await;
+        }
+        "nav-default-profile" => {
+            release_icons();
+            change(|a| {
+                a.view = "settings".into();
+                a.settings_tab = "default-profile".into();
+                a.view_error = None;
+                a.modal.clear();
+                a.audit_target.clear();
+                a.drawer_profile.clear();
+                a.add_menu_open = false;
+                a.rename.clear();
+            });
+            draw();
+            load_visible_view(false).await;
+        }
+        "settings-tab" => {
+            if matches!(
+                id,
+                "overview" | "default-profile" | "updates" | "api" | "storage" | "about"
+            ) {
+                change(|a| {
+                    a.settings_tab = id.into();
+                });
+            }
         }
         "profile-tab" => {
             let tab = if id == "trash" { "trash" } else { "active" };
@@ -204,6 +235,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 a.drawer_profile = id.into();
                 if let Some(obj) = a.form.as_object_mut() {
                     for key in [
+                        "drawerEdit",
                         "drawerName",
                         "drawerNote",
                         "drawerFolder",
@@ -384,6 +416,7 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                     | "engine"
                     | "audit"
                     | "lastActive"
+                    | "proxyType"
                     | "proxyPort"
                     | "proxyUser"
                     | "tags"

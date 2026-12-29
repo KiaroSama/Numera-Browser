@@ -422,11 +422,21 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 app.say(format!("Updated {updated} profiles."), false);
             });
         }
+        "default-os-pill" => {
+            let next = id.to_owned();
+            change(|app| {
+                app.form["defOsPreset"] = json!(next);
+            });
+        }
         "save-default-settings" => {
             let payload = json!({
                 "osPreset": s(&a.form, "defOsPreset"),
                 "browserVersion": s(&a.form, "defBrowserVersion"),
                 "screen": s(&a.form, "defScreen"),
+                "minScreen": s(&a.form, "defMinScreen"),
+                "maxScreen": s(&a.form, "defMaxScreen"),
+                "nameTemplate": s(&a.form, "defNameTemplate"),
+                "language": s(&a.form, "defLanguage"),
                 "startUrlMode": s(&a.form, "defStartUrlMode"),
                 "dns": s(&a.form, "defDns"),
                 "launchArgs": s(&a.form, "defLaunchArgs"),
@@ -447,6 +457,10 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
                 app.form["defOsPreset"] = json!("win11");
                 app.form["defBrowserVersion"] = json!("158.0.0.0");
                 app.form["defScreen"] = json!("1920x1080");
+                app.form["defMinScreen"] = json!("1280x720");
+                app.form["defMaxScreen"] = json!("3840x2160");
+                app.form["defNameTemplate"] = json!("profile {number from 1}");
+                app.form["defLanguage"] = json!("Auto");
                 app.form["defStartUrlMode"] = json!("previous");
                 app.form["defDns"] = json!("");
                 app.form["defLaunchArgs"] = json!("");
@@ -482,6 +496,10 @@ pub fn hydrate_default_settings_form(app: &mut App) {
         ("osPreset", "defOsPreset"),
         ("browserVersion", "defBrowserVersion"),
         ("screen", "defScreen"),
+        ("minScreen", "defMinScreen"),
+        ("maxScreen", "defMaxScreen"),
+        ("nameTemplate", "defNameTemplate"),
+        ("language", "defLanguage"),
         ("startUrlMode", "defStartUrlMode"),
         ("dns", "defDns"),
         ("launchArgs", "defLaunchArgs"),
@@ -507,6 +525,7 @@ pub fn apply_default_profile_settings(p: &mut Value) {
     };
     if let Some(preset) = saved.get("osPreset").and_then(Value::as_str)
         && !preset.is_empty()
+        && preset != "auto"
     {
         let mapped = OS_PRESETS
             .iter()
@@ -515,6 +534,23 @@ pub fn apply_default_profile_settings(p: &mut Value) {
             .unwrap_or("Windows");
         p["osPreset"] = json!(preset);
         change_os(p, mapped);
+    }
+    if let Some(lang) = saved.get("language").and_then(Value::as_str)
+        && !lang.trim().is_empty()
+        && !lang.trim().eq_ignore_ascii_case("auto")
+    {
+        p["locale"] = json!(lang.trim());
+        let mut ip = strings(&p["ipBased"]);
+        ip.retain(|k| k != "languages");
+        p["ipBased"] = json!(ip);
+    }
+    if let Some(tpl) = saved.get("nameTemplate").and_then(Value::as_str)
+        && !tpl.trim().is_empty()
+    {
+        let cur = s(p, "name");
+        if cur.is_empty() || cur.starts_with("Profile ") || cur.starts_with("profile ") {
+            p["name"] = json!(tpl.replace("{number from 1}", "1"));
+        }
     }
     if let Some(ver) = saved.get("browserVersion").and_then(Value::as_str)
         && !ver.is_empty()

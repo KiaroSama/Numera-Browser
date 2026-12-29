@@ -373,11 +373,56 @@ fn bulk_textarea_modal(
     wrap_modal(title, false, &body, &foot, a.busy)
 }
 
+pub fn row_action_cluster(
+    id: &str,
+    pname: &str,
+    running: bool,
+    busy: bool,
+    menu_open: bool,
+    live: bool,
+) -> String {
+    let eid = escape(id);
+    let epn = escape(pname);
+    let run_label = if running { "Stop" } else { "Run" };
+    let mut o = format!(
+        r#"<div class="gl-name-actions"><button type="button" class="gl-inline-settings" data-action="drawer" data-id="{eid}" aria-label="Quick settings for {epn}" title="Open quick profile settings">Settings {}</button><button type="button" class="gl-run-btn{}" data-action="run" data-id="{eid}" aria-label="{run_label} {epn}" {}>{run_label}</button><div class="gl-row-menu-wrap"><button type="button" class="gl-icon-btn" data-action="row-menu" data-id="{eid}" aria-label="More actions for {epn}" aria-expanded="{menu_open}" title="More actions">{}</button>"#,
+        icon_at("chevron-right", 12),
+        if running { " stop" } else { "" },
+        if busy { "disabled" } else { "" },
+        icon_at("more", 15),
+    );
+    if menu_open {
+        let ip_item = if live {
+            format!(
+                r#"<button type="button" role="menuitem" data-action="profile-ip-check" data-id="{eid}">{} Check IP</button>"#,
+                icon_at("search", 13)
+            )
+        } else {
+            String::new()
+        };
+        let _ = write!(
+            o,
+            r#"<div class="gl-row-menu" role="menu" aria-label="Profile actions"><button type="button" role="menuitem" data-action="edit" data-id="{eid}">{} Settings</button><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{eid}|overview">{} Folders</button><button type="button" role="menuitem" data-action="clone" data-id="{eid}">{} Clone</button><hr class="gl-row-menu-sep"><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{eid}|cookies">{} Cookies</button><button type="button" role="menuitem" data-action="audit-profile" data-id="{eid}">{} Audit</button>{ip_item}<hr class="gl-row-menu-sep"><button type="button" role="menuitem" data-action="copy-profile-id" data-id="{eid}">{} Copy ID</button><button type="button" role="menuitem" data-action="pin-profile" data-id="{eid}">{} Pin / Unpin</button><hr class="gl-row-menu-sep"><button type="button" role="menuitem" class="danger" data-action="delete-profile" data-id="{eid}">{} Delete</button></div>"#,
+            icon_at("settings", 13),
+            icon_at("folder", 13),
+            icon_at("clone", 13),
+            icon_at("cookie", 13),
+            icon_at("shield", 13),
+            icon_at("copy", 13),
+            icon_at("star", 13),
+            icon_at("trash", 13),
+        );
+    }
+    o.push_str("</div></div>");
+    o
+}
+
 pub fn extra_col_headers(cols: &[String]) -> String {
     let mut o = String::new();
     for (id, label) in [
+        ("proxyType", "Proxy Type"),
         ("proxyPort", "Proxy Port"),
-        ("proxyUser", "Proxy User"),
+        ("proxyUser", "Proxy Username"),
         ("tags", "Tags"),
         ("folders", "Folder"),
         ("os", "OS"),
@@ -397,6 +442,20 @@ pub fn extra_col_cells(cols: &[String], p: &Value) -> String {
     let proxy = &p["proxy"];
     fn dash(val: &str) -> &str {
         if val.is_empty() { "—" } else { val }
+    }
+    if cols.iter().any(|c| c == "proxyType") {
+        let label = if proxy.is_object() {
+            let ty = s(proxy, "type").to_ascii_lowercase();
+            let co = s(proxy, "country");
+            if co.is_empty() {
+                ty
+            } else {
+                format!("{ty} · {co}")
+            }
+        } else {
+            "Direct".into()
+        };
+        let _ = write!(o, r#"<td class="gl-col-opt">{}</td>"#, escape(&label));
     }
     if cols.iter().any(|c| c == "proxyPort") {
         let port = s(proxy, "port");

@@ -2,6 +2,23 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.9.3] - 2026-12-30
+
+### Changed
+- **Profiles row actions & columns (3-hour GoLogin v4.61.0 parity audit):**
+  - Moved `Settings >` (with tooltip `Open quick profile settings`), `Run`/`Stop`, and `…` menu together inside the `Name` column so ultrawide monitors (`3440×1392`) no longer require far-edge mouse travel; removed the far-right `gl-col-actions` column.
+  - Aligned default Profiles columns to `Name` (with quick-add `+`), `State`, `Notes`, `Status`, and `Proxy & Location`; moved `Proxy Type` to the optional 4-group Column Settings modal and `toggle-column` allowlist.
+  - Grouped the `…` row context menu beside `Run` with hairline dividers (`Settings`, `Folders`, `Clone` | `Cookies`, `Audit`, `Check IP` | `Copy ID`, `Pin / Unpin` | `Delete`).
+  - Restyled the Bulk Action Bar beneath the `All profiles` tab row as sleek ghost icon-and-label controls and tightened the `+ Add profile` split menu to 3 items (`Quick profile`, `Edit default profile settings`, `Import profiles`).
+  - Refined `titlebar` height to `38px`, softened dark main-panel border contrast against the `#191a24` sidebar while keeping WCAG 2.2 AA tokens and Numera Purple accents, and compacted `Advanced -> Fonts` preview with aligned `Edit`.
+- **Quick Settings Side Drawer:**
+  - Replaced permanent bordered inputs and `Save` buttons on every row with clean click-to-edit hairline rows (`Name`, `Note`, `Folders`, `Resolution`, `Timezone`, `Launch args`, `Bookmarks`), keeping inline inputs visible only while editing, and styled the docked `.gl-drawer-foot` footer inside the drawer flex container.
+- **Settings single-pane navigation & defaults:**
+  - Switched left Settings submenu links to interactive `settings-tab` buttons with a right-edge active indicator bar so each tab renders only its own section.
+  - Stacked `Disable image loading` and `Disable video autoplay` toggles cleanly on separate rows, added `Language`, `Minimal`/`Maximum screen resolution`, `Profile name template`, 7-pill `Device OS`, and `Proxy & Location` / `Browser` dividers in `Default profile settings`, added `API`/`MCP`/`CLI`/`OpenAPI` quick-integration pills in `API & MCP`, and refined `Storage on disk` typography.
+- **CI & security maintenance:**
+  - Applied Dependabot SHA updates across 9 workflows (`taiki-e/install-action`, `actions/upload-pages-artifact`, `actions/deploy-pages`, `Swatinem/rust-cache`), verified green with `actionlint` and `zizmor`, and cleared all stale Dependabot branches.
+
 ## [0.9.2] - 2026-12-29
 
 - Fix the ~1-second startup white-box flash in the Windows desktop shell (`visible: false` in `tauri.conf.json`, runtime `window.set_background_color(...)` + `DWMWA_CAPTION_COLOR` matching the active theme, `/window` `ready` double-rAF reveal with 1800ms OS-themed splash fallback, light-mode media query in `desktop/ui/index.html`, and synchronous `ps-theme` restore script in `dashboard/index.html`).

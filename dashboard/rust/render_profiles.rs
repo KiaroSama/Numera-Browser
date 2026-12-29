@@ -103,37 +103,49 @@ pub fn profiles(a: &App) -> String {
     if !selected.is_empty() {
         let _ = write!(
             o,
-            r#"<div class="ps-bulkbar"><span>{} selected</span>"#,
-            selected.len()
+            r#"<div class="ps-bulkbar gl-bulkbar"><span class="gl-bulk-count">Selected {} {}</span><span class="gl-bulk-sep" aria-hidden="true"></span>"#,
+            selected.len(),
+            button(
+                "clear-selection",
+                "",
+                &icon_at("x", 12),
+                "gl-bulk-clear",
+                a.busy,
+            ),
         );
-        for (key, label) in [
-            ("bulk-launch", "Launch"),
-            ("sync", "Edit all"),
-            ("bulk-warmup", "Warm up"),
-            ("export-profiles", "Export"),
-            ("delete-selected", "Delete"),
-            ("clear-selection", "Clear"),
+        for (key, ic, label) in [
+            ("bulk-launch", "run", "Run"),
+            ("sync", "edit", "Edit all"),
+            ("bulk-warmup", "automation", "Warm up"),
+            ("export-profiles", "download", "Export"),
+            ("delete-selected", "trash", "Delete"),
         ] {
             o.push_str(&button(
                 key,
                 "",
-                label,
+                &format!("{} {label}", icon_at(ic, 13)),
                 if key == "delete-selected" {
-                    "danger"
+                    "gl-bulk-btn danger"
                 } else {
-                    ""
+                    "gl-bulk-btn"
                 },
                 a.busy,
             ));
         }
-        for (modal_id, label) in [
-            ("bulk-folder", "Folder"),
-            ("bulk-tags", "Tags"),
-            ("bulk-extensions", "Extensions"),
-            ("bulk-bookmarks", "Bookmarks"),
-            ("bulk-rename", "Rename"),
+        for (modal_id, ic, label) in [
+            ("bulk-folder", "folder", "Folder"),
+            ("bulk-tags", "boxes", "Tags"),
+            ("bulk-extensions", "extensions", "Extensions"),
+            ("bulk-bookmarks", "star", "Bookmarks"),
+            ("bulk-rename", "edit", "Rename"),
         ] {
-            o.push_str(&button("open-bulk-modal", modal_id, label, "", a.busy));
+            o.push_str(&button(
+                "open-bulk-modal",
+                modal_id,
+                &format!("{} {label}", icon_at(ic, 13)),
+                "gl-bulk-btn",
+                a.busy,
+            ));
         }
         if let Some(cancelling) = a.fleet_stop {
             o.push_str(&button(
@@ -144,17 +156,20 @@ pub fn profiles(a: &App) -> String {
                 } else {
                     "Cancel remaining stops"
                 },
-                "ps-btn ghost sm",
+                "gl-bulk-btn",
                 cancelling,
             ));
         } else if a.live() {
-            o.push_str(&button(
-                "fleet-stop",
-                "",
-                "Stop selected windows",
-                "ps-btn ghost sm",
-                a.busy || !selected.iter().any(|p| p["status"] == "running"),
-            ));
+            let dis = if a.busy || !selected.iter().any(|p| p["status"] == "running") {
+                " disabled"
+            } else {
+                ""
+            };
+            let _ = write!(
+                o,
+                r#"<button type="button" class="gl-bulk-btn" data-action="fleet-stop" data-id="" aria-label="Stop selected windows" title="Stop selected windows"{dis}>{} Stop</button>"#,
+                icon_at("stop", 12),
+            );
         }
         o.push_str("</div>");
     }
@@ -255,8 +270,9 @@ pub fn profiles(a: &App) -> String {
         let all = filtered.iter().all(|p| a.selected.contains(s(p, "id")));
         let _ = write!(
             o,
-            r#"<table class="ps-table gl-profiles-table"><thead><tr><th scope="col" class="gl-col-chk"><label class="ps-check-hit"><input type="checkbox" data-action="select-all" aria-label="Select every profile" {}></label></th><th scope="col" class="gl-col-name">Name</th><th scope="col" class="gl-col-state">State</th><th scope="col" class="gl-col-notes">Notes</th><th scope="col" class="gl-col-ptype">Proxy Type</th><th scope="col" class="gl-col-ploc">Proxy &amp; Location</th>"#,
-            if all { "checked" } else { "" }
+            r#"<table class="ps-table gl-profiles-table"><thead><tr><th scope="col" class="gl-col-chk"><label class="ps-check-hit"><input type="checkbox" data-action="select-all" aria-label="Select every profile" {}></label></th><th scope="col" class="gl-col-name"><span class="gl-th-name"><span>Name</span><button type="button" class="gl-th-add" data-action="quick-new" aria-label="Quick add profile" title="Quick add profile">{}</button></span></th><th scope="col" class="gl-col-state">State</th><th scope="col" class="gl-col-notes">Notes</th><th scope="col" class="gl-col-status">Status</th><th scope="col" class="gl-col-ploc">Proxy &amp; Location</th>"#,
+            if all { "checked" } else { "" },
+            icon_at("plus", 13),
         );
         if show_env {
             o.push_str(r#"<th scope="col" class="gl-col-opt">Environment</th>"#);
@@ -273,7 +289,7 @@ pub fn profiles(a: &App) -> String {
         o.push_str(&super::gologin_modals::extra_col_headers(
             &a.profile_columns,
         ));
-        o.push_str(r#"<th scope="col" class="gl-col-actions" aria-label="Actions"></th></tr></thead><tbody>"#);
+        o.push_str("</tr></thead><tbody>");
         let page = a.page.min(filtered.len().saturating_sub(1) / 100);
         for p in filtered.iter().skip(page * 100).take(100) {
             let id = s(p, "id");
@@ -320,15 +336,18 @@ pub fn profiles(a: &App) -> String {
                     false,
                 ));
             }
+            let menu_open = a.row_menu_profile == id;
             let _ = write!(
                 o,
-                r#"</div></div></div><button type="button" class="gl-run-btn{}" data-action="run" data-id="{}" aria-label="{} {}" {}>{}</button></div></td>"#,
-                if running { " stop" } else { "" },
-                escape(id),
-                if running { "Stop" } else { "Run" },
-                escape(&pname),
-                if a.busy { "disabled" } else { "" },
-                if running { "Stop" } else { "Run" }
+                r#"</div></div></div>{}</div></td>"#,
+                super::gologin_modals::row_action_cluster(
+                    id,
+                    &pname,
+                    running,
+                    a.busy,
+                    menu_open,
+                    a.live()
+                ),
             );
             let note_first = s(p, "notes").lines().next().unwrap_or("").trim();
             let note_cell = if a.editing_note_profile == id {
@@ -349,17 +368,6 @@ pub fn profiles(a: &App) -> String {
                         escape(note_first)
                     }
                 )
-            };
-            let proxy_type = if p["proxy"].is_object() {
-                let ty = s(&p["proxy"], "type").to_ascii_lowercase();
-                let co = s(&p["proxy"], "country");
-                if co.is_empty() {
-                    ty
-                } else {
-                    format!("{ty} · {co}")
-                }
-            } else {
-                "Direct".into()
             };
             let proxy_label = if p["proxy"].is_object() {
                 let host = s(&p["proxy"], "host");
@@ -397,12 +405,21 @@ pub fn profiles(a: &App) -> String {
                 proxy_cell.push_str("</div>");
             }
             proxy_cell.push_str("</div>");
+            let status_detail = if let Some(result) = a.ip_checks.get(id) {
+                release::ip_readiness(result)
+            } else if !s(p, "folder").is_empty() {
+                format!(
+                    r#"<span class="gl-status-muted">{}</span>"#,
+                    e(&p["folder"])
+                )
+            } else {
+                r#"<span class="gl-status-muted">—</span>"#.into()
+            };
             let _ = write!(
                 o,
-                r#"<td class="gl-col-state"><span class="gl-state-cell"><span class="gl-state-dot{}" title="{status_label}"></span><span>{}</span></span></td><td class="gl-col-notes">{note_cell}</td><td class="gl-col-ptype">{}</td><td class="gl-col-ploc">{proxy_cell}</td>"#,
+                r#"<td class="gl-col-state"><span class="gl-state-cell"><span class="gl-state-dot{}" title="{status_label}"></span><span>{}</span></span></td><td class="gl-col-notes">{note_cell}</td><td class="gl-col-status">{status_detail}</td><td class="gl-col-ploc">{proxy_cell}</td>"#,
                 if running { " running" } else { "" },
                 if running { "running" } else { "ready" },
-                escape(&proxy_type),
             );
             if show_env {
                 let _ = write!(
@@ -455,53 +472,7 @@ pub fn profiles(a: &App) -> String {
                 &a.profile_columns,
                 p,
             ));
-            let menu_open = a.row_menu_profile == id;
-            let _ = write!(
-                o,
-                r#"<td class="gl-col-actions"><div class="ps-actions gl-hover-actions"><button type="button" class="gl-inline-settings" data-action="drawer" data-id="{}" aria-label="Quick settings for {}" title="Settings">Settings {}</button><div class="gl-row-menu-wrap"><button type="button" class="gl-icon-btn" data-action="row-menu" data-id="{}" aria-label="More actions for {}" aria-expanded="{menu_open}">{}</button>"#,
-                escape(id),
-                escape(&pname),
-                icon_at("chevron-right", 12),
-                escape(id),
-                escape(&pname),
-                icon_at("more", 15),
-            );
-            if menu_open {
-                let ip_item = if a.live() {
-                    format!(
-                        r#"<button type="button" role="menuitem" data-action="profile-ip-check" data-id="{}">{} Check IP</button>"#,
-                        escape(id),
-                        icon_at("search", 13)
-                    )
-                } else {
-                    String::new()
-                };
-                let _ = write!(
-                    o,
-                    r#"<div class="gl-row-menu" role="menu" aria-label="Profile actions"><button type="button" role="menuitem" data-action="edit" data-id="{}">{} Settings</button><button type="button" role="menuitem" data-action="pin-profile" data-id="{}">{} Pin / Unpin</button><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{}|overview">{} Folders</button><button type="button" role="menuitem" data-action="clone" data-id="{}">{} Clone</button><button type="button" role="menuitem" data-action="open-tab-for-profile" data-id="{}|cookies">{} Cookies</button><button type="button" role="menuitem" data-action="audit-profile" data-id="{}">{} Audit</button>{ip_item}<button type="button" role="menuitem" data-action="copy-profile-id" data-id="{}">{} Copy ID</button><button type="button" role="menuitem" class="danger" data-action="delete-profile" data-id="{}">{} Delete</button></div>"#,
-                    escape(id),
-                    icon_at("settings", 13),
-                    escape(id),
-                    icon_at("star", 13),
-                    escape(id),
-                    icon_at("folder", 13),
-                    escape(id),
-                    icon_at("clone", 13),
-                    escape(id),
-                    icon_at("cookie", 13),
-                    escape(id),
-                    icon_at("shield", 13),
-                    escape(id),
-                    icon_at("copy", 13),
-                    escape(id),
-                    icon_at("trash", 13),
-                );
-            }
-            o.push_str("</div></div>");
-            if let Some(result) = a.ip_checks.get(id) {
-                o.push_str(&release::ip_readiness(result));
-            }
-            o.push_str("</td></tr>");
+            o.push_str("</tr>");
         }
         o.push_str("</tbody></table>");
         if filtered.len() > 100 {

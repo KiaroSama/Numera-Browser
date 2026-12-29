@@ -18,7 +18,12 @@ async fn save_drawer_profile(a: &App, mut profile: Value, message: &str) -> Resu
         });
     }
     let msg = message.to_owned();
-    change(|app| app.say(&msg, false));
+    change(|app| {
+        if let Some(obj) = app.form.as_object_mut() {
+            obj.remove("drawerEdit");
+        }
+        app.say(&msg, false);
+    });
     Ok(())
 }
 
@@ -31,6 +36,19 @@ pub(super) async fn dispatch(act: &str, id: &str, a: &App) -> Result<bool, ApiEr
         return Ok(false);
     };
     match act {
+        "drawer-edit" => {
+            let key = id.to_owned();
+            change(|app| {
+                app.form["drawerEdit"] = json!(key);
+            });
+        }
+        "drawer-cancel-edit" => {
+            change(|app| {
+                if let Some(obj) = app.form.as_object_mut() {
+                    obj.remove("drawerEdit");
+                }
+            });
+        }
         "drawer-toggle-ip" => {
             let signal = id.to_owned();
             let mut ip = strings(&profile["ipBased"]);

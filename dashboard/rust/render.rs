@@ -385,7 +385,7 @@ pub fn app(a: &App) -> String {
         a.add_menu_open,
         icon_at("chevron-down", 13),
         if a.add_menu_open {
-            r#"<div class="gl-split-menu" role="menu"><button type="button" role="menuitem" data-action="new">New browser profile</button><button type="button" role="menuitem" data-action="quick-new">Quick profile</button><button type="button" role="menuitem" data-action="bulk">Bulk create profiles</button><button type="button" role="menuitem" data-action="import-profiles">Import profiles</button></div>"#
+            r#"<div class="gl-split-menu" role="menu"><button type="button" role="menuitem" data-action="quick-new">Quick profile</button><button type="button" role="menuitem" data-action="nav-default-profile">Edit default profile settings</button><button type="button" role="menuitem" data-action="import-profiles">Import profiles</button></div>"#
         } else {
             ""
         },

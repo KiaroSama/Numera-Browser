@@ -126,7 +126,7 @@
 .gl-filter-pop-anchor {
   position: absolute;
   right: 16px;
-  top: 48px;
+  top: var(--gl-tb-h);
   z-index: 25;
 }
 .gl-col-pop {
@@ -246,25 +246,52 @@
   padding-right: 0;
 }
 .ps-table.gl-profiles-table .gl-col-name {
-  width: 260px;
+  width: 440px;
+  overflow: visible;
 }
 .ps-table.gl-profiles-table .gl-col-state {
-  width: 104px;
+  width: 100px;
 }
 .ps-table.gl-profiles-table .gl-col-notes {
-  width: 150px;
+  width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ps-table.gl-profiles-table .gl-col-ptype {
-  width: 112px;
+.ps-table.gl-profiles-table .gl-col-status {
+  width: 140px;
   white-space: nowrap;
 }
 .ps-table.gl-profiles-table .gl-col-ploc {
   width: auto;
   overflow: visible;
   white-space: nowrap;
+}
+.gl-th-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.gl-th-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tx-th);
+  cursor: pointer;
+}
+.gl-th-add:hover {
+  background: var(--surface-hover);
+  color: var(--violet);
+}
+.gl-status-muted {
+  color: var(--text-muted);
+  font-size: 13px;
 }
 .ps-table.gl-profiles-table .gl-col-opt {
   width: 130px;
@@ -285,6 +312,26 @@
 .gl-name-cell .ps-name {
   min-width: 0;
   flex: 1 1 auto;
+}
+.gl-name-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.gl-name-actions .gl-inline-settings,
+.gl-name-actions .gl-row-menu-wrap {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.ps-table tbody tr:hover .gl-name-actions .gl-inline-settings,
+.ps-table tbody tr:hover .gl-name-actions .gl-row-menu-wrap,
+.ps-table tbody tr:focus-within .gl-name-actions .gl-inline-settings,
+.ps-table tbody tr:focus-within .gl-name-actions .gl-row-menu-wrap,
+.gl-name-actions .gl-row-menu-wrap:has(.gl-row-menu) {
+  opacity: 1;
+  pointer-events: auto;
 }
 .gl-name-text {
   min-width: 0;
@@ -376,14 +423,17 @@
 
 .gl-drawer-scrim {
   position: fixed;
-  inset: 48px 0 0 0;
+  top: var(--gl-tb-h);
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 39;
   background: rgba(0, 0, 0, 0.28);
 }
 .ps-drawer,
 .ps-drawer.gl-quick-drawer {
   position: fixed;
-  top: 48px;
+  top: var(--gl-tb-h);
   right: 0;
   bottom: 0;
   width: 360px;

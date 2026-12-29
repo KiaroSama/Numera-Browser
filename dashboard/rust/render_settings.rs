@@ -93,258 +93,363 @@ pub(super) fn automation(a: &App) -> String {
     o
 }
 pub(super) fn settings(a: &App) -> String {
+    let tab = a.settings_tab.as_str();
+    let show = |key: &str| tab.is_empty() || tab == key;
+    let active_tab = if tab.is_empty() { "overview" } else { tab };
     let mut o = String::from(
-        r##"<div class="ps-scroll gl-settings-scroll"><h1 class="ps-sr-only">Settings</h1><div class="gl-settings-layout"><nav class="gl-settings-nav" aria-label="Settings sections"><a href="#set-overview" class="active">Overview</a><a href="#set-defaults">Default profile settings</a><a href="#set-updates">Updates</a><a href="#set-api">API &amp; MCP</a><a href="#set-storage">Storage &amp; caches</a><a href="#set-about">About</a></nav><div class="gl-settings-content">"##,
+        r#"<div class="ps-scroll gl-settings-scroll"><h1 class="ps-sr-only">Settings</h1><div class="gl-settings-layout"><nav class="gl-settings-nav" aria-label="Settings sections">"#,
     );
-    let _ = write!(
-        o,
-        r#"<div id="set-overview" class="ps-set-card"><h2 class="ps-set-h">Overview</h2><div class="ps-set-row"><div><div class="ps-set-label">Interface theme</div><div class="ps-set-note">Follow your operating system by default, or lock light or dark mode.</div></div><div class="ps-seg" role="group" aria-label="Interface theme">{}{}{}</div></div></div><div class="ps-set-card"><h2 class="ps-set-h">Default launch engine</h2><p class="ps-set-note">Every new profile starts on this engine — you can still change it per profile.</p><div class="ps-seg wrap">"#,
-        button(
-            "set-theme-pref",
-            "system",
-            "System",
-            if a.theme_pref == "system" { "on" } else { "" },
-            false
-        ),
-        button(
-            "set-theme-pref",
-            "light",
-            "Light",
-            if a.theme_pref == "light" { "on" } else { "" },
-            false
-        ),
-        button(
-            "set-theme-pref",
-            "dark",
-            "Dark",
-            if a.theme_pref == "dark" { "on" } else { "" },
-            false
-        ),
-    );
-    for (id, l) in ENGINES {
-        o.push_str(&button(
-            "default-engine",
-            id,
-            &format!(
-                "{l}{}",
-                if a.engines[id] == false {
-                    " · not installed"
-                } else {
-                    ""
-                }
+    for (key, label) in [
+        ("overview", "Overview"),
+        ("default-profile", "Default profile settings"),
+        ("updates", "Updates"),
+        ("api", "API & MCP"),
+        ("storage", "Storage & caches"),
+        ("about", "About"),
+    ] {
+        let on = active_tab == key;
+        let _ = write!(
+            o,
+            r#"<button type="button" class="gl-settings-nav-btn{}" data-action="settings-tab" data-id="{key}"{}>{}</button>"#,
+            if on { " active" } else { "" },
+            if on { r#" aria-current="page""# } else { "" },
+            escape(label),
+        );
+    }
+    o.push_str(r#"</nav><div class="gl-settings-content">"#);
+    if show("overview") {
+        let _ = write!(
+            o,
+            r#"<div id="set-overview" class="ps-set-card"><h2 class="ps-set-h">Overview</h2><div class="ps-set-row"><div><div class="ps-set-label">Interface theme</div><div class="ps-set-note">Follow your operating system by default, or lock light or dark mode.</div></div><div class="ps-seg" role="group" aria-label="Interface theme">{}{}{}</div></div></div><div class="ps-set-card"><h2 class="ps-set-h">Default launch engine</h2><p class="ps-set-note">Every new profile starts on this engine — you can still change it per profile.</p><div class="ps-seg wrap">"#,
+            button(
+                "set-theme-pref",
+                "system",
+                "System",
+                if a.theme_pref == "system" { "on" } else { "" },
+                false
             ),
-            if a.default_engine() == id { "on" } else { "" },
-            a.busy,
-        ));
+            button(
+                "set-theme-pref",
+                "light",
+                "Light",
+                if a.theme_pref == "light" { "on" } else { "" },
+                false
+            ),
+            button(
+                "set-theme-pref",
+                "dark",
+                "Dark",
+                if a.theme_pref == "dark" { "on" } else { "" },
+                false
+            ),
+        );
+        for (id, l) in ENGINES {
+            o.push_str(&button(
+                "default-engine",
+                id,
+                &format!(
+                    "{l}{}",
+                    if a.engines[id] == false {
+                        " · not installed"
+                    } else {
+                        ""
+                    }
+                ),
+                if a.default_engine() == id { "on" } else { "" },
+                a.busy,
+            ));
+        }
+        let _ = write!(
+            o,
+            r#"</div></div><div class="ps-set-card"><h2 class="ps-set-h">Storage on disk</h2><div class="ps-set-label">Data location</div><pre class="ps-code">{}</pre><p class="ps-set-note">Profiles, sessions, proxies and settings all live here on your machine. Back up this folder to move everything to another computer.</p><div class="ps-set-counts"><span><b>{}</b> profiles</span><span><b>{}</b> folders</span><span><b>{}</b> proxies</span></div></div>"#,
+            if a.live() {
+                e(&a.config["root"])
+            } else {
+                "Connect the engine (Numera-Browser-cli serve) to see where your data is stored. In demo mode nothing is written to disk.".into()
+            },
+            a.profiles.len(),
+            a.folders().len(),
+            a.config["proxyCount"]
+                .as_u64()
+                .unwrap_or(a.pool.len() as u64)
+        );
     }
-    let _ = write!(
-        o,
-        r#"</div></div><div class="ps-set-card"><h2 class="ps-set-h">Storage</h2><div class="ps-set-label">Data location</div><pre class="ps-code">{}</pre><p class="ps-set-note">Profiles, sessions, proxies and settings all live here on your machine. Back up this folder to move everything to another computer.</p><div class="ps-set-counts"><span><b>{}</b> profiles</span><span><b>{}</b> folders</span><span><b>{}</b> proxies</span></div></div>"#,
-        if a.live() {
-            e(&a.config["root"])
+    if show("default-profile") {
+        o.push_str(r#"<div id="set-defaults" class="ps-set-card">"#);
+        let def_os = if s(&a.form, "defOsPreset").is_empty() {
+            "win11"
         } else {
-            "Connect the engine (Numera-Browser-cli serve) to see where your data is stored. In demo mode nothing is written to disk.".into()
-        },
-        a.profiles.len(),
-        a.folders().len(),
-        a.config["proxyCount"]
-            .as_u64()
-            .unwrap_or(a.pool.len() as u64)
-    );
-    o.push_str(r#"<div id="set-defaults" class="ps-set-card">"#);
-    let def_os = if s(&a.form, "defOsPreset").is_empty() {
-        "win11"
-    } else {
-        s(&a.form, "defOsPreset")
-    };
-    let def_ver = if s(&a.form, "defBrowserVersion").is_empty() {
-        "158.0.0.0"
-    } else {
-        s(&a.form, "defBrowserVersion")
-    };
-    let def_screen = if s(&a.form, "defScreen").is_empty() {
-        "1920x1080"
-    } else {
-        s(&a.form, "defScreen")
-    };
-    let def_start = if s(&a.form, "defStartUrlMode").is_empty() {
-        "previous"
-    } else {
-        s(&a.form, "defStartUrlMode")
-    };
-    let presets = crate::catalogs::presets();
-    let _ = write!(
-        o,
-        r#"<div class="ps-set-row"><h2 class="ps-set-h">Default profile settings</h2>{}</div><p class="ps-set-note">Used as the starting template when you create a new browser profile.</p><div class="gl-defaults-grid">{}{}{}{}</div><div style="margin-top:12px">{}{}{}</div><div style="margin-top:10px">{}{}</div><div class="gl-inline-actions" style="margin-top:12px">{}</div></div><div id="set-updates">"#,
-        button(
-            "reset-default-settings",
-            "",
-            "Restore defaults",
-            "ps-btn ghost sm",
-            false
-        ),
-        select(
-            "form",
-            "defOsPreset",
-            "Operating system",
-            &json!(def_os),
-            OS_PRESETS
-                .iter()
-                .map(|(id, label, _)| ((*id).into(), (*label).into()))
-                .collect(),
-            false,
-        ),
-        select(
-            "form",
-            "defBrowserVersion",
-            "Browser version",
-            &json!(def_ver),
-            crate::catalogs::browser_version_options(),
-            false,
-        ),
-        select(
-            "form",
-            "defScreen",
-            "Screen resolution",
-            &json!(def_screen),
-            presets
-                .desktop_resolutions
-                .iter()
-                .map(|r| (r.clone(), r.clone()))
-                .collect(),
-            false,
-        ),
-        select(
-            "form",
-            "defStartUrlMode",
-            "Start URL",
-            &json!(def_start),
-            vec![
-                ("newtab".into(), "Open new tab page".into()),
-                ("previous".into(), "Previously opened tabs".into()),
-                ("specified".into(), "Specified pages".into()),
-            ],
-            false,
-        ),
-        input(
-            "form",
-            "defDns",
-            "Custom DNS",
-            &a.form["defDns"],
-            "text",
-            "1.1.1.1"
-        ),
-        textarea(
-            "form",
-            "defLaunchArgs",
-            "Launch arguments",
-            &a.form["defLaunchArgs"],
-            2,
-            "--disable-gpu"
-        ),
-        textarea(
-            "form",
-            "defBookmarks",
-            "Default bookmarks (Folder::Name::URL)",
-            &a.form["defBookmarks"],
-            3,
-            "Docs::Guide::https://example.org"
-        ),
-        toggle(
-            "toggle-default-flag",
-            "defDisableImages",
-            "Disable image loading",
-            a.form["defDisableImages"] == true,
-            false
-        ),
-        toggle(
-            "toggle-default-flag",
-            "defDisableVideoAutoplay",
-            "Disable video autoplay",
-            a.form["defDisableVideoAutoplay"] == true,
-            false
-        ),
-        button(
-            "save-default-settings",
-            "",
-            "Save defaults",
-            "ps-btn primary sm",
-            false
-        ),
-    );
-    o.push_str(&update_panel(a));
-    o.push_str(&release::update_controls(a));
-    o.push_str(r#"</div><div id="set-api">"#);
-    o.push_str(&release::bridge_status(a));
-    o.push_str(r#"<div class="ps-set-card"><h2 class="ps-set-h">API tokens</h2>"#);
-    if !a.live() {
-        o.push_str(&hint(
-            "Connect the engine (Numera-Browser-cli serve) to mint and revoke tokens.",
-        ));
-    } else {
-        if a.minted.is_object() {
-            let _ = write!(
-                o,
-                r#"<div class="ps-token-new"><div class="ps-set-label">Copy it now — this is the only time it is shown</div><div class="ps-token-value"><code>{}</code>{}</div>{}</div>"#,
-                e(&a.minted["token"]),
-                btn("copy-token", "", "Copy"),
-                btn("dismiss-token", "", "Done")
-            );
+            s(&a.form, "defOsPreset")
+        };
+        let def_ver = if s(&a.form, "defBrowserVersion").is_empty() {
+            "158.0.0.0"
+        } else {
+            s(&a.form, "defBrowserVersion")
+        };
+        let def_screen = if s(&a.form, "defScreen").is_empty() {
+            "1920x1080"
+        } else {
+            s(&a.form, "defScreen")
+        };
+        let def_min_screen = if s(&a.form, "defMinScreen").is_empty() {
+            "1280x720"
+        } else {
+            s(&a.form, "defMinScreen")
+        };
+        let def_max_screen = if s(&a.form, "defMaxScreen").is_empty() {
+            "3840x2160"
+        } else {
+            s(&a.form, "defMaxScreen")
+        };
+        let def_name_tpl = if s(&a.form, "defNameTemplate").is_empty() {
+            "profile {number from 1}"
+        } else {
+            s(&a.form, "defNameTemplate")
+        };
+        let def_lang = if s(&a.form, "defLanguage").is_empty() {
+            "Auto"
+        } else {
+            s(&a.form, "defLanguage")
+        };
+        let def_start = if s(&a.form, "defStartUrlMode").is_empty() {
+            "previous"
+        } else {
+            s(&a.form, "defStartUrlMode")
+        };
+        let presets = crate::catalogs::presets();
+        let res_opts = |extra: &[String]| -> Vec<(String, String)> {
+            extra.iter().map(|r| (r.clone(), r.clone())).collect()
+        };
+        let mut os_pills = String::from(
+            r#"<div class="ps-field"><span class="ps-flabel">Device OS</span><div class="ps-seg wrap" role="group" aria-label="Default device OS">"#,
+        );
+        for (pid, label, _) in OS_PRESETS {
+            os_pills.push_str(&button(
+                "default-os-pill",
+                pid,
+                label,
+                if def_os == pid { "on" } else { "" },
+                false,
+            ));
         }
-        o.push_str(r#"<table class="ps-table ps-token-table"><thead><tr><th scope="col">Name</th><th scope="col">Created</th><th scope="col">Last used</th><th scope="col"><span class="ps-sr-only">Actions</span></th></tr></thead><tbody>"#);
-        for t in list(&a.tokens["tokens"]) {
-            let tname = text(&t["name"]);
-            let _ = write!(
-                o,
-                r#"<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>"#,
-                e(&t["name"]),
-                date(&t["created"]),
-                if t["lastUsed"].is_null() {
-                    "never".into()
-                } else {
-                    date(&t["lastUsed"])
-                },
-                action_labeled(
-                    "revoke-token",
-                    s(&t, "id"),
-                    "Revoke",
-                    &format!("Revoke token {tname}"),
-                    "delete",
-                    a.busy
-                )
-            );
-        }
-        o.push_str("</tbody></table>");
-        o.push_str(&input(
-            "form",
-            "tokenName",
-            "Token name",
-            &a.form["tokenName"],
-            "text",
-            "What is it for? e.g. CI runner",
+        os_pills.push_str(&button(
+            "default-os-pill",
+            "auto",
+            "Match host OS",
+            if def_os == "auto" { "on" } else { "" },
+            false,
         ));
-        o.push_str(&primary(
-            "create-token",
-            "Create",
-            a.busy || s(&a.form, "tokenName").trim().is_empty(),
-        ));
-        o.push_str(&hint(if a.tokens["envToken"]==true{"NUMERA_API_TOKEN is also set, and stays valid. Revoking every token here will not reopen the API while it is."}else if list(&a.tokens["tokens"]).is_empty(){"No tokens: the API is open to anything that can reach this machine. That is fine on localhost and not fine behind a tunnel."}else{"The API now requires one of these on every request."}));
+        os_pills.push_str("</div></div>");
+        let _ = write!(
+            o,
+            r#"<div class="ps-set-row"><h2 class="ps-set-h">Default profile settings</h2>{}</div><p class="ps-set-note">Used as the starting template when you create a new browser profile.</p>{}<div class="gl-defaults-grid">{}{}{}{}{}</div>{}<div class="gl-defaults-grid">{}{}</div>{}<div class="gl-defaults-stack">{}{}{}</div><div class="gl-toggle-stack">{}{}</div><div class="gl-inline-actions" style="margin-top:14px">{}</div></div>"#,
+            button(
+                "reset-default-settings",
+                "",
+                "Restore defaults",
+                "ps-btn ghost sm",
+                false
+            ),
+            os_pills,
+            input(
+                "form",
+                "defNameTemplate",
+                "Profile name template",
+                &json!(def_name_tpl),
+                "text",
+                "profile {number from 1}"
+            ),
+            select(
+                "form",
+                "defBrowserVersion",
+                "Browser version",
+                &json!(def_ver),
+                crate::catalogs::browser_version_options(),
+                false,
+            ),
+            select(
+                "form",
+                "defScreen",
+                "Screen resolution",
+                &json!(def_screen),
+                res_opts(&presets.desktop_resolutions),
+                false,
+            ),
+            select(
+                "form",
+                "defStartUrlMode",
+                "Start URL",
+                &json!(def_start),
+                vec![
+                    ("newtab".into(), "Open new tab page".into()),
+                    ("previous".into(), "Previously opened tabs".into()),
+                    ("specified".into(), "Specified pages".into()),
+                ],
+                false,
+            ),
+            input(
+                "form",
+                "defLanguage",
+                "Language (Auto or BCP-47)",
+                &json!(def_lang),
+                "text",
+                "Auto"
+            ),
+            section("Proxy & Location"),
+            select(
+                "form",
+                "defMinScreen",
+                "Minimal screen resolution",
+                &json!(def_min_screen),
+                res_opts(&presets.desktop_resolutions),
+                false,
+            ),
+            select(
+                "form",
+                "defMaxScreen",
+                "Maximum screen resolution",
+                &json!(def_max_screen),
+                res_opts(&presets.desktop_resolutions),
+                false,
+            ),
+            section("Browser"),
+            input(
+                "form",
+                "defDns",
+                "Custom DNS",
+                &a.form["defDns"],
+                "text",
+                "1.1.1.1"
+            ),
+            textarea(
+                "form",
+                "defLaunchArgs",
+                "Launch arguments",
+                &a.form["defLaunchArgs"],
+                2,
+                "--disable-gpu"
+            ),
+            textarea(
+                "form",
+                "defBookmarks",
+                "Default bookmarks (Folder::Name::URL)",
+                &a.form["defBookmarks"],
+                3,
+                "Docs::Guide::https://example.org"
+            ),
+            toggle(
+                "toggle-default-flag",
+                "defDisableImages",
+                "Disable image loading",
+                a.form["defDisableImages"] == true,
+                false
+            ),
+            toggle(
+                "toggle-default-flag",
+                "defDisableVideoAutoplay",
+                "Disable video autoplay",
+                a.form["defDisableVideoAutoplay"] == true,
+                false
+            ),
+            button(
+                "save-default-settings",
+                "",
+                "Save defaults",
+                "ps-btn primary sm",
+                false
+            ),
+        );
     }
-    let _ = write!(
-        o,
-        r#"</div></div><div id="set-storage">{}</div><div id="set-about" class="ps-set-card"><h2 class="ps-set-h">About</h2><div class="ps-set-row"><div class="ps-set-label">Numera Browser</div><span class="ps-pill">{}</span></div><p class="ps-set-note">Local-first browser-profile manager for authorized testing and automation. {}</p></div></div></div></div>"#,
-        storage_caches_card(a),
-        if s(&a.config, "version").is_empty() {
-            "version unknown".into()
+    if show("updates") {
+        o.push_str(r#"<div id="set-updates">"#);
+        o.push_str(&update_panel(a));
+        o.push_str(&release::update_controls(a));
+        o.push_str("</div>");
+    }
+    if show("api") {
+        o.push_str(r#"<div id="set-api">"#);
+        o.push_str(r#"<div class="gl-api-pills" role="group" aria-label="Integration surfaces"><span class="gl-api-pill">API · REST</span><span class="gl-api-pill">MCP · stdio</span><span class="gl-api-pill">CLI · Numera-Browser-cli</span><span class="gl-api-pill">OpenAPI · /api/openapi.json</span></div>"#);
+        o.push_str(&release::bridge_status(a));
+        o.push_str(r#"<div class="ps-set-card"><h2 class="ps-set-h">Access tokens</h2>"#);
+        if !a.live() {
+            o.push_str(&hint(
+                "Connect the engine (Numera-Browser-cli serve) to mint and revoke tokens.",
+            ));
         } else {
-            format!("v{}", e(&a.config["version"]))
-        },
-        if a.live() {
-            "Manager connected."
-        } else {
-            "Running in demo mode — start Numera-Browser-cli serve to go live."
+            if a.minted.is_object() {
+                let _ = write!(
+                    o,
+                    r#"<div class="ps-token-new"><div class="ps-set-label">Copy it now — this is the only time it is shown</div><div class="ps-token-value"><code>{}</code>{}</div>{}</div>"#,
+                    e(&a.minted["token"]),
+                    btn("copy-token", "", "Copy"),
+                    btn("dismiss-token", "", "Done")
+                );
+            }
+            o.push_str(r#"<table class="ps-table ps-token-table"><thead><tr><th scope="col">Name</th><th scope="col">Created</th><th scope="col">Last used</th><th scope="col"><span class="ps-sr-only">Actions</span></th></tr></thead><tbody>"#);
+            for t in list(&a.tokens["tokens"]) {
+                let tname = text(&t["name"]);
+                let _ = write!(
+                    o,
+                    r#"<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>"#,
+                    e(&t["name"]),
+                    date(&t["created"]),
+                    if t["lastUsed"].is_null() {
+                        "never".into()
+                    } else {
+                        date(&t["lastUsed"])
+                    },
+                    action_labeled(
+                        "revoke-token",
+                        s(&t, "id"),
+                        "Revoke",
+                        &format!("Revoke token {tname}"),
+                        "delete",
+                        a.busy
+                    )
+                );
+            }
+            o.push_str("</tbody></table>");
+            o.push_str(&input(
+                "form",
+                "tokenName",
+                "Token name",
+                &a.form["tokenName"],
+                "text",
+                "What is it for? e.g. CI runner",
+            ));
+            o.push_str(&primary(
+                "create-token",
+                "Create",
+                a.busy || s(&a.form, "tokenName").trim().is_empty(),
+            ));
+            o.push_str(&hint(if a.tokens["envToken"]==true{"NUMERA_API_TOKEN is also set, and stays valid. Revoking every token here will not reopen the API while it is."}else if list(&a.tokens["tokens"]).is_empty(){"No tokens: the API is open to anything that can reach this machine. That is fine on localhost and not fine behind a tunnel."}else{"The API now requires one of these on every request."}));
         }
-    );
+        o.push_str("</div></div>");
+    }
+    if show("storage") {
+        let _ = write!(
+            o,
+            r#"<div id="set-storage">{}</div>"#,
+            storage_caches_card(a)
+        );
+    }
+    if show("about") {
+        let _ = write!(
+            o,
+            r#"<div id="set-about" class="ps-set-card"><h2 class="ps-set-h">About</h2><div class="ps-set-row"><div class="ps-set-label">Numera Browser</div><span class="ps-pill">{}</span></div><p class="ps-set-note">Local-first browser-profile manager for authorized testing and automation. {}</p></div>"#,
+            if s(&a.config, "version").is_empty() {
+                "version unknown".into()
+            } else {
+                format!("v{}", e(&a.config["version"]))
+            },
+            if a.live() {
+                "Manager connected."
+            } else {
+                "Running in demo mode — start Numera-Browser-cli serve to go live."
+            }
+        );
+    }
+    o.push_str("</div></div></div>");
     o
 }
 pub(super) fn storage_caches_card(a: &App) -> String {

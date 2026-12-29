@@ -324,14 +324,21 @@ input.ps-in.gl-tz-select,
 .gl-lang-inline .ps-in {
   flex: 0 0 220px;
 }
+.gl-fonts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 340px;
+  margin-top: 10px;
+}
 .gl-fonts-preview {
-  margin: 8px 0 10px;
+  margin: 6px 0 8px;
   padding: 0;
   list-style: none;
   font: 400 12px/20px var(--gl-font-ui);
   color: var(--text-muted);
-  columns: 2;
-  max-width: 420px;
+  columns: 1;
+  max-width: 340px;
 }
 .gl-hw-group {
   margin-bottom: 14px;
@@ -439,14 +446,19 @@ input.ps-in.gl-tz-select,
 .gl-row-menu {
   position: absolute;
   top: calc(100% + 4px);
-  right: 0;
+  left: 0;
   z-index: 95;
-  min-width: 164px;
+  min-width: 176px;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-panel);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.gl-row-menu-sep {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
 }
 .gl-row-menu button {
   display: flex;
