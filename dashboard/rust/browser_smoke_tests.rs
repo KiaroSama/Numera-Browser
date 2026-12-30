@@ -119,6 +119,7 @@ async fn folders_create_rename_delete_await_engine_and_reassign_profiles() {
 async fn first_token_is_adopted_second_preserved_and_revocation_locks_ui() {
     let h = mount(Engine::default(), false).await;
     click(".ps-navitem[data-id=settings]").await;
+    click("[data-action=settings-tab][data-id=api]").await;
     input("#form-tokenName", "dashboard");
     click("[data-action=create-token]").await;
     assert_eq!(auth(), "nmr_dashboard");
@@ -219,6 +220,7 @@ async fn update_download_and_restart_each_require_exact_target_confirmation() {
     let h = mount(Engine::default(), true).await;
     until(|| snapshot().update.is_object()).await;
     click(".ps-navitem[data-id=settings]").await;
+    click("[data-action=settings-tab][data-id=updates]").await;
     click("[data-action=update-review]").await;
     assert!(visible().contains("1.0 MiB"));
     assert!(

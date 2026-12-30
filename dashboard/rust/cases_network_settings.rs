@@ -248,6 +248,7 @@ mod update_consent {
     case!(source_mode_has_no_update_action, {
         let h = mount(Engine::default(), false).await;
         click(".ps-navitem[data-id=settings]").await;
+        click("[data-action=settings-tab][data-id=updates]").await;
         assert!(visible().contains("Source and server installations"));
         assert!(!exists("[data-action=update-check]"));
         assert!(!h.engine.borrow().calls.iter().any(|c| c.path == "/status"));
@@ -263,6 +264,7 @@ mod update_consent {
         let h = mount(e, true).await;
         until(|| snapshot().update.is_object()).await;
         click(".ps-navitem[data-id=settings]").await;
+        click("[data-action=settings-tab][data-id=updates]").await;
         assert!(visible().contains("Close active sessions before installing."));
         assert_eq!(
             h.engine

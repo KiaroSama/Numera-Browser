@@ -3,6 +3,7 @@ mod auth_lockout {
     case!(first_token_adopted, {
         let h = mount(Engine::default(), false).await;
         click(".ps-navitem[data-id=settings]").await;
+        click("[data-action=settings-tab][data-id=api]").await;
         input("#form-tokenName", "dashboard");
         click("[data-action=create-token]").await;
         assert_eq!(auth(), "nmr_dashboard");
@@ -22,6 +23,7 @@ mod auth_lockout {
     case!(second_token_preserves_session_credential, {
         let h = mount(Engine::default(), false).await;
         click(".ps-navitem[data-id=settings]").await;
+        click("[data-action=settings-tab][data-id=api]").await;
         input("#form-tokenName", "dashboard");
         click("[data-action=create-token]").await;
         input("#form-tokenName", "ci");
@@ -202,7 +204,7 @@ mod bulk_edit_scope {
         click("[data-action=select-all]").await;
         h.engine.borrow_mut().profiles.pop();
         until(|| count("tbody tr") == 1).await;
-        assert!(visible().contains("1 selected"));
+        assert!(visible().contains("Selected 1"));
         click("[data-action=sync]").await;
         assert!(visible().contains("Apply to 1"));
         input("#form-tags", "audit");

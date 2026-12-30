@@ -295,7 +295,7 @@ pub(super) fn settings(a: &App) -> String {
                 "text",
                 "Auto"
             ),
-            section("Proxy & Location"),
+            section("Display range"),
             select(
                 "form",
                 "defMinScreen",

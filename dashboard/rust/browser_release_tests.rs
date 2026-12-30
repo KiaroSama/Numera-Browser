@@ -163,6 +163,7 @@ async fn release_mutations_send_the_shell_approval_and_apply_requires_review() {
         a.mcp_bridge_command = Some("numera-engine mcp --bridge http://127.0.0.1:17654".into())
     });
     click("[data-action=nav][data-id=settings]").await;
+    click("[data-action=settings-tab][data-id=updates]").await;
     until(|| snapshot().release_preferences.is_object()).await;
     click("[data-action=release-preference][data-id=app_auto_update]").await;
     until(|| snapshot().release_preferences["app_auto_update"] == true).await;
@@ -218,6 +219,7 @@ async fn combined_update_shows_both_versions_and_sends_approved_all_channel() {
         a.mcp_bridge_command = Some("numera-engine mcp --bridge http://127.0.0.1:17654".into());
     });
     click("[data-action=nav][data-id=settings]").await;
+    click("[data-action=settings-tab][data-id=updates]").await;
     until(|| snapshot().release_preferences.is_object()).await;
     click("[data-action=release-check][data-id=all]").await;
     until(|| visible().contains("App: 1.0.0 installed. 1.1.0 available.")).await;
@@ -258,6 +260,7 @@ async fn mcp_connection_check_sends_only_a_loopback_ping() {
         a.mcp_bridge_command = Some("numera-engine mcp --bridge http://127.0.0.1:17654".into())
     });
     click("[data-action=nav][data-id=settings]").await;
+    click("[data-action=settings-tab][data-id=api]").await;
     assert!(visible().contains("numera-engine mcp --bridge http://127.0.0.1:17654"));
     assert!(!visible().contains("fixture-token"));
     click("[data-action=mcp-check]").await;
@@ -275,6 +278,7 @@ async fn channel_update_approval_cannot_authorize_a_replacement_offer() {
         a.mcp_bridge_command = Some("numera-engine mcp --bridge http://127.0.0.1:17654".into());
     });
     click("[data-action=nav][data-id=settings]").await;
+    click("[data-action=settings-tab][data-id=updates]").await;
     until(|| snapshot().release_preferences.is_object()).await;
     click("[data-action=release-check][data-id=all]").await;
     click("[data-action=release-apply][data-id=all]").await;

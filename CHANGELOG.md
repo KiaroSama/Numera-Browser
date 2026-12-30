@@ -15,7 +15,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
   - Replaced permanent bordered inputs and `Save` buttons on every row with clean click-to-edit hairline rows (`Name`, `Note`, `Folders`, `Resolution`, `Timezone`, `Launch args`, `Bookmarks`), keeping inline inputs visible only while editing, and styled the docked `.gl-drawer-foot` footer inside the drawer flex container.
 - **Settings single-pane navigation & defaults:**
   - Switched left Settings submenu links to interactive `settings-tab` buttons with a right-edge active indicator bar so each tab renders only its own section.
-  - Stacked `Disable image loading` and `Disable video autoplay` toggles cleanly on separate rows, added `Language`, `Minimal`/`Maximum screen resolution`, `Profile name template`, 7-pill `Device OS`, and `Proxy & Location` / `Browser` dividers in `Default profile settings`, added `API`/`MCP`/`CLI`/`OpenAPI` quick-integration pills in `API & MCP`, and refined `Storage on disk` typography.
+  - Stacked `Disable image loading` and `Disable video autoplay` toggles cleanly on separate rows, added `Language`, `Minimal`/`Maximum screen resolution`, `Profile name template`, 7-pill `Device OS`, and `Display range` / `Browser` dividers in `Default profile settings`, added `API`/`MCP`/`CLI`/`OpenAPI` quick-integration pills in `API & MCP`, and refined `Storage on disk` typography.
 - **CI & security maintenance:**
   - Applied Dependabot SHA updates across 9 workflows (`taiki-e/install-action`, `actions/upload-pages-artifact`, `actions/deploy-pages`, `Swatinem/rust-cache`), verified green with `actionlint` and `zizmor`, and cleared all stale Dependabot branches.
 
