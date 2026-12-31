@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Play, RefreshCw, Wrench } from "lucide-react";
 import { api } from "@/api/endpoints";
 import { CloakAcquisition } from "@/components/engines/CloakAcquisition";
+import { ScraplingExtractPanel } from "@/components/engines/ScraplingExtractPanel";
 import { Badge, Button, Textarea } from "@/components/ui/primitives";
 import type { EnginesMap, JsonValue, ScraplingStatusResponse } from "@/core/api-types";
 import type { ScraplingToolInfo } from "@/core/types";
@@ -12,7 +13,7 @@ import { cn, errorMessage } from "@/lib/utils";
 
 /** Clean 2-column Engines status + full 17-tool Scrapling workbench. */
 export function EnginesScraplingView() {
-  const { notify } = useApp();
+  const { notify, refreshProfiles } = useApp();
   const [engines, setEngines] = useState<EnginesMap | null>(null);
   const [scrapling, setScrapling] = useState<ScraplingStatusResponse | null>(null);
   const [tools, setTools] = useState<Array<ScraplingToolInfo>>([]);
@@ -21,31 +22,35 @@ export function EnginesScraplingView() {
   const [result, setResult] = useState<string>("");
   const [running, setRunning] = useState(false);
 
-  const load = useCallback(async (isActive: () => boolean = () => true) => {
-    const [eng, sc, tl] = await Promise.allSettled([
-      api.getEngines(),
-      api.getScraplingStatus(),
-      api.listScraplingTools(),
-    ]);
-    if (!isActive()) {
-      return;
-    }
-    if (eng.status === "fulfilled") {
-      const val = eng.value;
-      setEngines(
-        (val.engines && typeof val.engines === "object" ? val.engines : val) as EnginesMap,
-      );
-    }
-    if (sc.status === "fulfilled") {
-      setScrapling(sc.value);
-    }
-    if (tl.status === "fulfilled") {
-      const val = tl.value;
-      const list = Array.isArray(val) ? val : (val.tools ?? []);
-      setTools(list);
-      setActiveTool((prev) => prev ?? list[0] ?? null);
-    }
-  }, []);
+  const load = useCallback(
+    async (isActive: () => boolean = () => true) => {
+      const [eng, sc, tl] = await Promise.allSettled([
+        api.getEngines(),
+        api.getScraplingStatus(),
+        api.listScraplingTools(),
+        refreshProfiles(),
+      ]);
+      if (!isActive()) {
+        return;
+      }
+      if (eng.status === "fulfilled") {
+        const val = eng.value;
+        setEngines(
+          (val.engines && typeof val.engines === "object" ? val.engines : val) as EnginesMap,
+        );
+      }
+      if (sc.status === "fulfilled") {
+        setScrapling(sc.value);
+      }
+      if (tl.status === "fulfilled") {
+        const val = tl.value;
+        const list = Array.isArray(val) ? val : (val.tools ?? []);
+        setTools(list);
+        setActiveTool((prev) => prev ?? list[0] ?? null);
+      }
+    },
+    [refreshProfiles],
+  );
 
   useEffect(() => {
     let active = true;
@@ -183,7 +188,10 @@ export function EnginesScraplingView() {
             {[
               ["Installed", scrapling?.installed_version ?? scrapling?.installed ?? "—"],
               ["Active", scrapling?.active_version ?? "—"],
-              ["Latest upstream", scrapling?.latest_upstream ?? "—"],
+              [
+                "Latest upstream",
+                scrapling?.latest_upstream_version ?? scrapling?.latest_upstream ?? "—",
+              ],
               ["Tools available", tools.length],
             ].map(([label, val]) => (
               <div
@@ -196,6 +204,8 @@ export function EnginesScraplingView() {
             ))}
           </div>
         </section>
+
+        <ScraplingExtractPanel scrapling={scrapling} />
 
         {/* All 17 Scrapling Tools Workbench */}
         <section className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-5 min-h-[380px]">

@@ -51,6 +51,9 @@ export function Sidebar() {
     openNewProfile,
     createMultipleProfiles,
     setImportModalOpen,
+    ready,
+    authRequired,
+    startupError,
     engineOnline,
     engineVersion,
   } = useApp();
@@ -191,6 +194,8 @@ export function Sidebar() {
             <button
               key={item.id}
               type="button"
+              data-action="nav"
+              data-id={item.id}
               onClick={() => {
                 if (item.id === "profiles") {
                   setActiveFolder("All profiles");
@@ -198,10 +203,10 @@ export function Sidebar() {
                 setView(item.id);
               }}
               className={cn(
-                "w-full h-[36px] rounded-[4px] flex items-center gap-2.5 px-2.5 text-[14px] leading-[24px] font-normal transition-colors cursor-pointer",
+                "ps-navitem w-full h-[36px] rounded-[4px] flex items-center gap-2.5 px-2.5 text-[14px] leading-[24px] font-normal transition-colors cursor-pointer",
                 sidebarCollapsed && "justify-center px-0",
                 active
-                  ? "bg-hover text-[var(--tx-nav)]"
+                  ? "active bg-hover text-[var(--tx-nav)]"
                   : "text-ink-2 hover:bg-hover/70 hover:text-[var(--tx-nav)]",
               )}
             >
@@ -310,11 +315,13 @@ export function Sidebar() {
             <button
               key={item.id}
               type="button"
+              data-action="nav"
+              data-id={item.id}
               onClick={() => setView(item.id)}
               className={cn(
-                "w-full h-[32px] rounded-[4px] flex items-center gap-2.5 px-2.5 text-[13px] transition-colors cursor-pointer",
+                "ps-navitem w-full h-[32px] rounded-[4px] flex items-center gap-2.5 px-2.5 text-[13px] transition-colors cursor-pointer",
                 sidebarCollapsed && "justify-center px-0",
-                active ? "bg-hover text-ink" : "text-ink-2 hover:bg-hover/70 hover:text-ink",
+                active ? "active bg-hover text-ink" : "text-ink-2 hover:bg-hover/70 hover:text-ink",
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -325,7 +332,8 @@ export function Sidebar() {
 
         <div
           className={cn(
-            "flex items-center justify-between px-2.5 pt-2 pb-1 text-[11px] text-ink-muted",
+            "ps-side-foot flex items-center justify-between px-2.5 pt-2 pb-1 text-[11px] text-ink-muted",
+            ready && engineOnline && !authRequired && !startupError && "live",
             sidebarCollapsed && "justify-center px-0",
           )}
         >

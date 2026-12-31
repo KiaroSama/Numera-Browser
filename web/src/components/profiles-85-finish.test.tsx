@@ -254,7 +254,9 @@ describe("profiles, columns, inline editing, and store branch finish", () => {
     fireEvent.click(screen.getByRole("button", { name: "Workflows" }));
     await waitFor(() => expect(screen.getAllByText("wf-1").length).toBeGreaterThan(0));
     fireEvent.click(screen.getByRole("button", { name: "Run" }));
-    await waitFor(() => expect(mockApi.runWorkflow).toHaveBeenCalledWith("wf-1"));
+    await waitFor(() =>
+      expect(mockApi.runWorkflow).toHaveBeenCalledWith("wf-1", { background: false }),
+    );
 
     if (origProfiles) {
       mockApi.listProfiles.mockImplementation(origProfiles);

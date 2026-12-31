@@ -55,6 +55,42 @@ export interface ScraplingStatusResponse {
   installed_version?: string;
   active_version?: string;
   latest_upstream?: string;
+  latest_upstream_version?: string;
+  known_good_version?: string;
+  compatibility_reason?: string;
+  auto_update?: boolean;
+  progress?: string | null;
+  capabilities?: {
+    cdp_attach_engines?: Array<string>;
+    cdp_attach_runtime_ready?: boolean;
+  };
+}
+
+export interface OwnedPageRecord {
+  page_ref: string;
+  origin: string;
+  title?: string;
+  profile_id?: string;
+  session_generation?: number;
+}
+
+export interface OwnedPagesResponse {
+  profile_id?: string;
+  session_generation?: number;
+  pages?: Array<OwnedPageRecord>;
+}
+
+export interface ScraplingExtractResponse {
+  job_id?: string;
+  status?: string;
+  page_ref?: string;
+  runtime_version?: string;
+  runtime_generation?: string;
+  rows?: Array<JsonValue>;
+  links?: Array<JsonValue>;
+  truncated?: boolean;
+  warnings?: Array<JsonValue>;
+  failure_code?: string;
 }
 
 export interface ScraplingToolResult {
@@ -73,9 +109,30 @@ export interface ScheduleRecord {
   enabled?: boolean;
 }
 
+export interface WorkflowStepResult {
+  step?: number;
+  status?: string;
+  outcome?: string;
+  matches?: number;
+  truncated?: boolean;
+  failure_code?: string;
+}
+
+export interface WorkflowProfileResult {
+  profile_id?: string;
+  outcome?: string;
+  failure_code?: string;
+  steps?: Array<WorkflowStepResult>;
+}
+
 export interface WorkflowRecord {
   id: string;
   name?: string;
+  mode?: string;
+  retain_results?: boolean;
+  profile_ids?: Array<string>;
+  origins?: Array<string>;
+  revision?: number;
   steps?: Array<JsonValue>;
 }
 
@@ -84,7 +141,44 @@ export interface WorkflowRunRecord {
   run_id?: string;
   workflow_id?: string;
   status?: string;
+  outcome?: string | null;
+  cancelled?: boolean;
+  retain_results?: boolean;
+  result_ref?: string | null;
+  result_expires_at?: number | null;
+  failure_code?: string;
+  per_profile_results?: Array<WorkflowProfileResult>;
   started_at?: string;
+}
+
+export interface WorkflowArtifactEntry {
+  page_ref?: string;
+  runtime_version?: string;
+  runtime_generation?: string;
+  workflow_revision?: number;
+  failure_code?: string;
+  result?: {
+    page_ref?: string;
+    runtime_version?: string;
+    runtime_generation?: string;
+    failure_code?: string;
+    rows?: Array<JsonValue>;
+    [key: string]: JsonValue | undefined;
+  };
+}
+
+export interface WorkflowResultsResponse {
+  run_id?: string;
+  workflow_revision?: number;
+  expired?: boolean;
+  steps?: Array<WorkflowStepResult | WorkflowProfileResult>;
+  artifacts?: Array<WorkflowArtifactEntry>;
+}
+
+export interface WorkflowExportResponse {
+  run_id?: string;
+  format?: string;
+  content?: string;
 }
 
 export interface CacheCleanResponse {

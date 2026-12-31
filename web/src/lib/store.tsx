@@ -286,7 +286,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setAuthRequired(false);
     try {
       const health = await api.getHealth();
-      setEngineOnline(true);
       if (typeof health.version === "string") {
         setEngineVersion(health.version);
       }
@@ -297,24 +296,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
         api.listExtensions(),
         api.listTrash(),
       ]);
+      if (
+        (cfg.status === "rejected" &&
+          cfg.reason instanceof ApiError &&
+          cfg.reason.status === 401) ||
+        (profs.status === "rejected" &&
+          profs.reason instanceof ApiError &&
+          profs.reason.status === 401)
+      ) {
+        setEngineOnline(false);
+        setAuthRequired(true);
+        return;
+      }
+      setAuthRequired(false);
+      setEngineOnline(true);
       if (cfg.status === "fulfilled") {
         setConfig(cfg.value);
         if (typeof cfg.value.version === "string") {
           setEngineVersion(cfg.value.version);
         }
-      } else if (cfg.reason instanceof ApiError && cfg.reason.status === 401) {
-        setAuthRequired(true);
-        return;
       }
       if (profs.status === "fulfilled" && Array.isArray(profs.value)) {
         setProfiles(profs.value);
-      } else if (
-        profs.status === "rejected" &&
-        profs.reason instanceof ApiError &&
-        profs.reason.status === 401
-      ) {
-        setAuthRequired(true);
-        return;
       }
       if (prox.status === "fulfilled" && Array.isArray(prox.value)) {
         setProxies(prox.value);
@@ -338,10 +341,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       }
     } catch (error) {
+      setEngineOnline(false);
       if (error instanceof ApiError && error.status === 401) {
         setAuthRequired(true);
       } else {
-        setEngineOnline(false);
         setStartupError(errorMessage(error, "Could not reach the local engine."));
       }
     } finally {

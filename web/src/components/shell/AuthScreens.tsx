@@ -1,21 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { AlertTriangle, KeyRound, RefreshCw } from "lucide-react";
 import { setAuthToken } from "@/api/client";
 import { Button, Input } from "@/components/ui/primitives";
+import { useNativeInputSync } from "@/lib/native-input";
 import { useApp } from "@/lib/store";
 
 export function LockedScreen() {
   const { refreshAll } = useApp();
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useNativeInputSync(inputRef, "input", setToken);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const raw = (inputRef.current?.value ?? token).trim();
     setLoading(true);
-    setAuthToken(token.trim());
+    setAuthToken(raw);
     await refreshAll();
     setLoading(false);
   };
@@ -34,13 +39,21 @@ export function LockedScreen() {
           Enter your Numera API token to connect to this browser engine.
         </p>
         <Input
+          ref={inputRef}
+          id="form-token"
           type="password"
           value={token}
           onChange={(e) => setToken(e.target.value)}
           placeholder="Paste bearer token"
           autoFocus
         />
-        <Button type="submit" variant="primary" loading={loading} className="w-full">
+        <Button
+          type="submit"
+          data-action="unlock"
+          variant="primary"
+          loading={loading}
+          className="w-full"
+        >
           Unlock engine
         </Button>
       </form>

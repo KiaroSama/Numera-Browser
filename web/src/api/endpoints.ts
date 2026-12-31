@@ -10,15 +10,19 @@ import type {
   IpCheckResponse,
   JsonValue,
   OkResponse,
+  OwnedPagesResponse,
   ProxyBatchTestResponse,
   ProxyRotateResponse,
   ProxyTestResponse,
   ScheduleRecord,
+  ScraplingExtractResponse,
   ScraplingStatusResponse,
   ScraplingToolResult,
   UpdateCheckReport,
   UpdatePreferences,
+  WorkflowExportResponse,
   WorkflowRecord,
+  WorkflowResultsResponse,
   WorkflowRunRecord,
 } from "@/core/api-types";
 import type {
@@ -114,7 +118,7 @@ export const api = {
       {},
     ),
   listProfilePages: (id: string) =>
-    apiRequest<JsonValue>("GET", `/api/profiles/${encodeURIComponent(id)}/pages`),
+    apiRequest<OwnedPagesResponse>("GET", `/api/profiles/${encodeURIComponent(id)}/pages`),
   getProfileCookies: (id: string) =>
     apiRequest<CookiesResponse | Array<{ domain?: string }>>(
       "GET",
@@ -215,7 +219,7 @@ export const api = {
       args,
     ),
   extractScrapling: (body: JsonValue) =>
-    apiRequest<JsonValue>("POST", "/api/integrations/scrapling/extract", body),
+    apiRequest<ScraplingExtractResponse>("POST", "/api/integrations/scrapling/extract", body),
   cancelScraplingExtraction: (jobId: string) =>
     apiRequest<OkResponse>(
       "POST",
@@ -246,8 +250,8 @@ export const api = {
     apiRequest<WorkflowRecord>("POST", "/api/workflows", body),
   deleteWorkflow: (id: string) =>
     apiRequest<OkResponse>("DELETE", `/api/workflows/${encodeURIComponent(id)}`),
-  runWorkflow: (id: string) =>
-    apiRequest<WorkflowRunRecord>("POST", `/api/workflows/${encodeURIComponent(id)}/run`, {}),
+  runWorkflow: (id: string, body: JsonValue = {}) =>
+    apiRequest<WorkflowRunRecord>("POST", `/api/workflows/${encodeURIComponent(id)}/run`, body),
   listWorkflowRuns: () =>
     apiRequest<{ runs?: Array<WorkflowRunRecord> } | Array<WorkflowRunRecord>>(
       "GET",
@@ -256,9 +260,16 @@ export const api = {
   cancelWorkflowRun: (runId: string) =>
     apiRequest<OkResponse>("POST", `/api/workflows/runs/${encodeURIComponent(runId)}/cancel`, {}),
   getWorkflowRunResults: (runId: string) =>
-    apiRequest<JsonValue>("GET", `/api/workflows/runs/${encodeURIComponent(runId)}/results`),
-  exportWorkflowRun: (runId: string) =>
-    apiRequest<JsonValue>("POST", `/api/workflows/runs/${encodeURIComponent(runId)}/export`, {}),
+    apiRequest<WorkflowResultsResponse>(
+      "GET",
+      `/api/workflows/runs/${encodeURIComponent(runId)}/results`,
+    ),
+  exportWorkflowRun: (runId: string, body: JsonValue = {}) =>
+    apiRequest<WorkflowExportResponse>(
+      "POST",
+      `/api/workflows/runs/${encodeURIComponent(runId)}/export`,
+      body,
+    ),
 
   // Storage & Cache Cleaner
   getCacheInventory: () => apiRequest<CacheInventory>("GET", "/api/storage/caches"),
