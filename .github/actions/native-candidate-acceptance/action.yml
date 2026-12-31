@@ -13,11 +13,11 @@ runs:
     - name: Use the dashboard from this exact verification batch
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
       with:
-        name: dashboard-dist
-        path: dashboard/dist
-    - name: Require the Rust dashboard from the exact current source
+        name: web-dist
+        path: web/out
+    - name: Require the Next.js dashboard from the exact current source
       shell: bash
-      run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci dashboard-identity dashboard/dist
+      run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci dashboard-identity web/out
     - name: Build the optimized explicit candidate and retain exact compiler identity
       shell: bash
       run: |

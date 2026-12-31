@@ -258,10 +258,7 @@ fn nextjs_static_export_assets_and_spa_fallback_work() -> Result<(), Box<dyn std
     std::fs::write(out.join("_next/static/app.js"), "console.log('ok');")?;
     std::fs::write(out.join("fonts/roboto.woff2"), b"wOF2")?;
 
-    assert_eq!(
-        discover(root.path()),
-        Some(std::fs::canonicalize(&out).unwrap_or(out.clone()))
-    );
+    assert_eq!(discover(root.path()), Some(out.clone()));
     let router = mount(Router::new(), Some(&out))?;
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
