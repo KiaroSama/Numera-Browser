@@ -105,6 +105,17 @@ describe("Scrapling & Workflows UI parity", () => {
   it("gates .ps-side-foot.live behind 401 auth and accepts raw DOM token input", async () => {
     mockApi.getConfig.mockRejectedValueOnce(new ApiError("Unauthorized", 401));
     mockApi.listProfiles.mockRejectedValueOnce(new ApiError("Unauthorized", 401));
+    mockApi.listWorkflows.mockResolvedValue({
+      workflows: [
+        {
+          id: "native-parser",
+          name: "Native parser acceptance",
+          mode: "extract",
+          retain_results: true,
+          profile_ids: [RUNNING_PROFILE.id],
+        },
+      ],
+    });
 
     render(<NumeraApp />);
     await waitFor(() => expect(document.querySelector("#form-token")).not.toBeNull());
@@ -117,9 +128,26 @@ describe("Scrapling & Workflows UI parity", () => {
     fireEvent.click(document.querySelector("[data-action=nav][data-id=engines]")!);
     await waitFor(() => expect(document.body.textContent).toContain("healthy"));
 
-    fireEvent.click(document.querySelector("[data-action=nav][data-id=workflows]")!);
     await waitFor(() =>
-      expect(screen.getByRole("heading", { name: /Saved workflows/i })).toBeTruthy(),
+      expect(
+        document.querySelector(`#parity-extract_profile option[value="${RUNNING_PROFILE.id}"]`),
+      ).not.toBeNull(),
+    );
+    setRawDomValue("#parity-extract_profile", RUNNING_PROFILE.id, true);
+    fireEvent.click(
+      document.querySelector(`[data-action="parity-pages"][data-id="${RUNNING_PROFILE.id}"]`)!,
+    );
+    await waitFor(() =>
+      expect(document.querySelector('#parity-extract_page option[value="page-a"]')).not.toBeNull(),
+    );
+
+    fireEvent.click(document.querySelector("[data-action=nav][data-id=workflows]")!);
+    expect(screen.getByRole("heading", { name: /Saved workflows/i })).toBeTruthy();
+    // Shared ownedPages persists synchronously across eager view navigation
+    await waitFor(() =>
+      expect(
+        document.querySelector('select[data-field^="run_page_"] option[value="page-a"]'),
+      ).not.toBeNull(),
     );
   });
 

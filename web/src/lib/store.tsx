@@ -5,6 +5,7 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { ApiError } from "@/api/client";
 import { api } from "@/api/endpoints";
 import { loadCore, newProfile as makeLocalProfile, getMetadata } from "@/core";
+import type { OwnedPageRecord } from "@/core/api-types";
 import type {
   AppConfig,
   CoreCatalogs,
@@ -117,6 +118,10 @@ export interface AppContextValue {
   refreshProxies: () => Promise<void>;
   refreshTrash: () => Promise<void>;
   refreshExtensions: () => Promise<void>;
+  ownedPages: Record<string, Array<OwnedPageRecord>>;
+  ownedPageStatus: Record<string, string>;
+  loadingPagesFor: string | null;
+  loadOwnedPages: (profileId: string) => Promise<void>;
   createMultipleProfiles: (count: number) => Promise<void>;
   saveEditorProfile: (draft: ProfileRecord) => Promise<void>;
   updateProfileField: (id: string, patch: Partial<ProfileRecord>, msg?: string) => Promise<void>;
@@ -148,6 +153,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [proxies, setProxies] = useState<Array<ProxyRecord>>([]);
   const [extensions, setExtensions] = useState<Array<ExtensionRecord>>([]);
   const [trash, setTrash] = useState<Array<TrashRecord>>([]);
+  const [ownedPages, setOwnedPages] = useState<Record<string, Array<OwnedPageRecord>>>({});
+  const [ownedPageStatus, setOwnedPageStatus] = useState<Record<string, string>>({});
+  const [loadingPagesFor, setLoadingPagesFor] = useState<string | null>(null);
   const [defaultProfile, setDefaultProfile] =
     useState<DefaultProfileSettings>(DEFAULT_PROFILE_SETTINGS);
 
@@ -278,6 +286,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     } catch {
       // optional route
+    }
+  }, []);
+
+  const loadOwnedPages = useCallback(async (profileId: string) => {
+    if (!profileId) {
+      return;
+    }
+    setLoadingPagesFor(profileId);
+    setOwnedPageStatus((prev) => ({ ...prev, [profileId]: "" }));
+    try {
+      const res = await api.listProfilePages(profileId);
+      const list = Array.isArray(res.pages) ? res.pages : [];
+      setOwnedPages((prev) => ({ ...prev, [profileId]: list }));
+      setOwnedPageStatus((prev) => ({
+        ...prev,
+        [profileId]: list.length === 0 ? "No eligible pages found." : "",
+      }));
+    } catch (error) {
+      setOwnedPageStatus((prev) => ({
+        ...prev,
+        [profileId]: errorMessage(error, "Could not load open pages."),
+      }));
+    } finally {
+      setLoadingPagesFor((cur) => (cur === profileId ? null : cur));
     }
   }, []);
 
@@ -622,6 +654,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     refreshProxies,
     refreshTrash,
     refreshExtensions,
+    ownedPages,
+    ownedPageStatus,
+    loadingPagesFor,
+    loadOwnedPages,
     createMultipleProfiles,
     saveEditorProfile,
     updateProfileField,

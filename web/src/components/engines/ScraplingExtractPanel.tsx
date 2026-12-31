@@ -6,7 +6,6 @@ import { api } from "@/api/endpoints";
 import { Button, Input, Select } from "@/components/ui/primitives";
 import type {
   JsonValue,
-  OwnedPageRecord,
   ScraplingExtractResponse,
   ScraplingStatusResponse,
 } from "@/core/api-types";
@@ -77,7 +76,8 @@ export function ScraplingExtractPanel({
 }: {
   scrapling: ScraplingStatusResponse | null;
 }) {
-  const { profiles, config } = useApp();
+  const { profiles, config, ownedPages, ownedPageStatus, loadingPagesFor, loadOwnedPages } =
+    useApp();
   const [profileId, setProfileId] = useState("");
   const [mode, setMode] = useState("owned_html");
   const [pageRef, setPageRef] = useState("");
@@ -89,10 +89,6 @@ export function ScraplingExtractPanel({
   const [pierceShadow, setPierceShadow] = useState(false);
   const [loadDom, setLoadDom] = useState(false);
   const [newContext, setNewContext] = useState(false);
-
-  const [pagesByProfile, setPagesByProfile] = useState<Record<string, Array<OwnedPageRecord>>>({});
-  const [pageStatus, setPageStatus] = useState<Record<string, string>>({});
-  const [loadingPages, setLoadingPages] = useState(false);
 
   const [jobId, setJobId] = useState<string | null>(null);
   const [canceling, setCanceling] = useState(false);
@@ -140,31 +136,15 @@ export function ScraplingExtractPanel({
   const isIsolated = mode === "isolated_http";
   const isCdp = mode === "cdp_attach";
 
-  const pages = profileId ? (pagesByProfile[profileId] ?? []) : [];
+  const pages = profileId ? (ownedPages[profileId] ?? []) : [];
+  const loadingPages = loadingPagesFor === profileId;
 
   const loadPages = async (targetProfile: string) => {
     const id = targetProfile || profileRef.current?.value || "";
     if (!id) {
       return;
     }
-    setLoadingPages(true);
-    setPageStatus((prev) => ({ ...prev, [id]: "" }));
-    try {
-      const res = await api.listProfilePages(id);
-      const list = Array.isArray(res.pages) ? res.pages : [];
-      setPagesByProfile((prev) => ({ ...prev, [id]: list }));
-      setPageStatus((prev) => ({
-        ...prev,
-        [id]: list.length === 0 ? "No eligible pages found." : "",
-      }));
-    } catch (error_) {
-      setPageStatus((prev) => ({
-        ...prev,
-        [id]: errorMessage(error_, "Could not load open pages."),
-      }));
-    } finally {
-      setLoadingPages(false);
-    }
+    await loadOwnedPages(id);
   };
 
   const runExtract = async () => {
@@ -259,7 +239,7 @@ export function ScraplingExtractPanel({
 
   const pageHint = !profileId
     ? "Choose a profile to list its open pages."
-    : (pageStatus[profileId] ?? "");
+    : (ownedPageStatus[profileId] ?? "");
 
   return (
     <section className="rounded-[6px] border border-line bg-card p-4 space-y-4">

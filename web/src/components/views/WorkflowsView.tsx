@@ -99,12 +99,17 @@ function WorkflowPagePicker({
 }
 
 export function WorkflowsView() {
-  const { notify, profiles, refreshProfiles } = useApp();
+  const {
+    notify,
+    profiles,
+    refreshProfiles,
+    ownedPages,
+    ownedPageStatus,
+    loadingPagesFor,
+    loadOwnedPages,
+  } = useApp();
   const [workflows, setWorkflows] = useState<Array<WorkflowRecord>>([]);
   const [runs, setRuns] = useState<Array<WorkflowRunRecord>>([]);
-  const [pagesByProfile, setPagesByProfile] = useState<Record<string, Array<OwnedPageRecord>>>({});
-  const [pageStatus, setPageStatus] = useState<Record<string, string>>({});
-  const [loadingPagesId, setLoadingPagesId] = useState<string | null>(null);
   const [selectedPages, setSelectedPages] = useState<Record<string, string>>({});
   const [resultsByRun, setResultsByRun] = useState<Record<string, WorkflowResultsResponse>>({});
   const [resultErrors, setResultErrors] = useState<Record<string, string>>({});
@@ -147,24 +152,7 @@ export function WorkflowsView() {
   }, [load]);
 
   const loadPages = async (profId: string) => {
-    setLoadingPagesId(profId);
-    setPageStatus((prev) => ({ ...prev, [profId]: "" }));
-    try {
-      const res = await api.listProfilePages(profId);
-      const list = Array.isArray(res.pages) ? res.pages : [];
-      setPagesByProfile((prev) => ({ ...prev, [profId]: list }));
-      setPageStatus((prev) => ({
-        ...prev,
-        [profId]: list.length === 0 ? "No eligible pages found." : "",
-      }));
-    } catch (error) {
-      setPageStatus((prev) => ({
-        ...prev,
-        [profId]: errorMessage(error, "Could not load open pages."),
-      }));
-    } finally {
-      setLoadingPagesId(null);
-    }
+    await loadOwnedPages(profId);
   };
 
   const handleRun = async (wf: WorkflowRecord) => {
@@ -336,10 +324,10 @@ export function WorkflowsView() {
                               fieldKey={key}
                               profileId={profId}
                               profileLabel={label}
-                              pages={pagesByProfile[profId] ?? []}
+                              pages={ownedPages[profId] ?? []}
                               value={selectedPages[key] ?? ""}
-                              statusText={pageStatus[profId] ?? ""}
-                              loading={loadingPagesId === profId}
+                              statusText={ownedPageStatus[profId] ?? ""}
+                              loading={loadingPagesFor === profId}
                               onChange={(val) =>
                                 setSelectedPages((prev) => ({ ...prev, [key]: val }))
                               }

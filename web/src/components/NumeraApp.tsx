@@ -12,6 +12,8 @@ import { Sidebar } from "@/components/shell/Sidebar";
 import { Titlebar } from "@/components/shell/Titlebar";
 import { Toaster } from "@/components/shell/Toaster";
 import { Button, Dialog, Spinner, Tooltip } from "@/components/ui/primitives";
+import { EnginesScraplingView } from "@/components/views/EnginesScraplingView";
+import { WorkflowsView } from "@/components/views/WorkflowsView";
 import { AppProvider, useApp } from "@/lib/store";
 
 const ProxiesView = lazy(() =>
@@ -20,16 +22,8 @@ const ProxiesView = lazy(() =>
 const ExtensionsView = lazy(() =>
   import("@/components/views/ExtensionsView").then((m) => ({ default: m.ExtensionsView })),
 );
-const EnginesScraplingView = lazy(() =>
-  import("@/components/views/EnginesScraplingView").then((m) => ({
-    default: m.EnginesScraplingView,
-  })),
-);
 const AutomationView = lazy(() =>
   import("@/components/views/AutomationView").then((m) => ({ default: m.AutomationView })),
-);
-const WorkflowsView = lazy(() =>
-  import("@/components/views/WorkflowsView").then((m) => ({ default: m.WorkflowsView })),
 );
 const FoldersView = lazy(() =>
   import("@/components/views/FoldersView").then((m) => ({ default: m.FoldersView })),
