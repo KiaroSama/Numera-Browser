@@ -5,7 +5,7 @@ source_test!(
     "tests/test_version_is_one_number.py::test_every_manifest_declares_the_same_version",
     {
         let found = version::declared(&root())?;
-        assert_eq!(found.len(), 5);
+        assert_eq!(found.len(), 6);
         assert_eq!(found.values().collect::<BTreeSet<_>>().len(), 1);
         version::verify(&root())?;
         Ok(())

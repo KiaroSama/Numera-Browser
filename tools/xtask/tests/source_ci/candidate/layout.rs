@@ -162,13 +162,13 @@ pub(super) fn layout_integrity() -> TestResult {
     };
     diagnostics::boxed(Receipt::validate(&resources, &identity))?;
     let web = temp.0.join("web");
-    fs::create_dir_all(web.join("assets"))?;
+    fs::create_dir_all(web.join("_next"))?;
     fs::write(web.join("index.html"), b"inert dashboard")?;
-    fs::write(web.join("assets/dashboard.wasm"), b"\0asm\x01\0\0\0")?;
+    fs::write(web.join("_next/dashboard.wasm"), b"\0asm\x01\0\0\0")?;
     fs::write(
         web.join("ci-source.json"),
         serde_json::to_vec(
-            &json!({"source_sha":identity.source_sha,"version":env!("CARGO_PKG_VERSION"),"runtime":"rust-wasm32","source_dirty":false}),
+            &json!({"source_sha":identity.source_sha,"version":env!("CARGO_PKG_VERSION"),"runtime":"nextjs-static+rust-wasm32","source_dirty":false}),
         )?,
     )?;
     diagnostics::boxed(product::verify_dashboard(&web, &identity))?;

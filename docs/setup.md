@@ -12,7 +12,7 @@ Select a completed [GitHub Release](https://github.com/KiaroSama/Numera-Browser/
 2. Choose the signed MSI for your CPU. From the download directory in PowerShell 7, substitute the filename as needed:
 
    ```powershell
-   $msi = Get-Item -LiteralPath '.\numera-browser-0.9.3-windows-x64.msi'
+   $msi = Get-Item -LiteralPath '.\numera-browser-0.10.0-windows-x64.msi'
    Get-AuthenticodeSignature -LiteralPath $msi.FullName
    msiexec.exe /i $msi.FullName
    ```
@@ -25,10 +25,10 @@ Select a completed [GitHub Release](https://github.com/KiaroSama/Numera-Browser/
 Linux desktop packages need WebKitGTK 4.1, GTK 3 and the installed browser's system libraries. Check your distribution's package names and version support.
 
 ```bash
-sudo apt install ./numera-browser-0.9.3-linux-x64.deb
+sudo apt install ./numera-browser-0.10.0-linux-x64.deb
 # Or, for AppImage (with matching .zsync delta-update metadata published alongside):
-chmod +x ./Numera_Browser-0.9.3-x86_64.AppImage
-./Numera_Browser-0.9.3-x86_64.AppImage
+chmod +x ./Numera_Browser-0.10.0-x86_64.AppImage
+./Numera_Browser-0.10.0-x86_64.AppImage
 ```
 
 ### Portable desktop
@@ -177,7 +177,7 @@ compatible vendor resources separately if you need to launch browsers.
 PowerShell 7:
 
 ```powershell
-Expand-Archive -LiteralPath '.\numera-browser-cli-0.9.3-windows-x64.zip' -DestinationPath '.\numera-cli'
+Expand-Archive -LiteralPath '.\numera-browser-cli-0.10.0-windows-x64.zip' -DestinationPath '.\numera-cli'
 Set-Location -LiteralPath '.\numera-cli'
 .\Numera-Browser-cli.exe --help
 .\Numera-Browser-cli.exe --data-dir .\numera-data serve --host 127.0.0.1 --port 8787
@@ -187,7 +187,7 @@ Bash:
 
 ```bash
 mkdir -p ./numera-cli
-tar -xzf ./numera-browser-cli-0.9.3-linux-x64.tar.gz -C ./numera-cli
+tar -xzf ./numera-browser-cli-0.10.0-linux-x64.tar.gz -C ./numera-cli
 cd ./numera-cli
 ./Numera-Browser-cli --help
 ./Numera-Browser-cli --data-dir ./numera-data serve --host 127.0.0.1 --port 8787

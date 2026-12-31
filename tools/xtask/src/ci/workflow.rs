@@ -97,7 +97,7 @@ pub fn native_automatic(workflow: &Value) -> Result<()> {
     }
     bounded_jobs(workflow)?;
     let build = &workflow["jobs"]["build"];
-    if build.get("needs").is_some()
+    if (build.get("needs").is_some() && build["needs"] != "dashboard")
         || build.get("if").is_some()
         || build["strategy"]["fail-fast"] != false
     {
@@ -236,6 +236,7 @@ pub fn dependency_updates(document: &Value) -> Result<()> {
             "/.github/actions/source-module-checkpoints",
         ),
         ("docker", "/"),
+        ("npm", "/web"),
     ]);
     let actual = updates
         .iter()
@@ -252,7 +253,7 @@ pub fn dependency_updates(document: &Value) -> Result<()> {
         .collect::<Result<BTreeSet<_>>>()?;
     if document["version"] != 2 || actual != expected || actual.len() != updates.len() {
         return fail(
-            "Dependency updates must cover all seven Cargo crates, the optional parser lock, workflows, external composite actions and Docker exactly once",
+            "Dependency updates must cover all seven Cargo crates, the optional parser lock, the web npm package, workflows, external composite actions and Docker exactly once",
         );
     }
     for row in updates {
@@ -584,7 +585,7 @@ pub fn desktop_contracts(workflows: &Value) -> Result<()> {
         return fail("Desktop contract commands must not repeat in distribution");
     }
     if jobs["docker"]
-        != serde_json::json!({"needs":"coverage","uses":"./.github/workflows/container.yml"})
+        != serde_json::json!({"needs":["coverage","dashboard"],"uses":"./.github/workflows/container.yml"})
     {
         return fail("Container verification must remain required through same-commit workflow");
     }

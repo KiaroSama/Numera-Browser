@@ -336,7 +336,7 @@ pub fn contract(workflows: &serde_json::Value) -> Result<()> {
     let ci = &workflows["native-ci"];
     workflow::native_automatic(ci)?;
     if ci["jobs"]["docker"]
-        != serde_json::json!({"needs":"coverage","uses":"./.github/workflows/container.yml"})
+        != serde_json::json!({"needs":["coverage","dashboard"],"uses":"./.github/workflows/container.yml"})
     {
         return fail("Container verification must remain an independently required workflow");
     }

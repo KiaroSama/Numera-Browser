@@ -1,9 +1,9 @@
 # Architecture
 
-Numera Browser 0.9.3 implements its manager, browser preparation, dashboard,
-desktop shell and build tools in Rust. Tauri hosts the Rust/WASM dashboard in the
-OS WebView. A full server package serves that dashboard over HTTP; a CLI-only
-archive has no dashboard assets.
+Numera Browser 0.10.0 implements its manager, browser preparation, `numera_core`
+WASM core, desktop shell and build tools in Rust. Tauri hosts the static-exported
+Next.js (`web/`) + Rust/WASM dashboard in the OS WebView. A full server package
+serves that dashboard over HTTP; a CLI-only archive has no dashboard assets.
 
 [PR #76](https://github.com/KiaroSama/Numera-Browser/pull/76) merged the native
 rewrite. The [verification record](rust-rewrite.md) distinguishes historical
