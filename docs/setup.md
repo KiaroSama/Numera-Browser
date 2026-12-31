@@ -63,7 +63,8 @@ Stop owned sessions before copying live browser storage. Protect backups like cr
 ## From source
 
 Requirements: Rust **1.101.0** (pinned by `rust-toolchain.toml`), the
-`wasm32-unknown-unknown` target and `wasm-bindgen-cli` **0.2.129**. Desktop
+`wasm32-unknown-unknown` target, `wasm-bindgen-cli` **0.2.129**, Node **24**,
+and `pnpm` (matching `web/package.json`). Desktop
 builds also require Tauri CLI **2.12.5** and the platform's WebView development
 libraries. Complete portable bundles include their vendor driver executables
 and serve the prebuilt dashboard.
@@ -74,7 +75,9 @@ From the repository root in Bash:
 export PLAYWRIGHT_SKIP_DRIVER_DOWNLOAD=1
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.129 --locked
-cargo run --manifest-path dashboard/Cargo.toml --locked --bin dashboard-build
+cargo run --manifest-path dashboard/Cargo.toml --locked --bin dashboard-build -- --core-only
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web build
 cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser --bins
 cargo run --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser --bin numera-engine -- serve --port 8787
 ```
@@ -106,7 +109,7 @@ worker under `engine-rust/target/debug/` (with `.exe` on Windows). For a desktop
 override, `NUMERA_ENGINE` points to the `numera-engine` manager executable. Set
 an external browser executable through its backend-specific path setting. Run
 the same manager command above. Keep resources under this checkout so dashboard
-discovery can locate `dashboard/dist`, or place the built dashboard in the selected
+discovery can locate `web/out`, or place the built dashboard in the selected
 application location's `web/` directory. Complete product bundles configure this layout.
 
 Driver pins are Playwright **1.65.1**, Patchright **1.64.3**, Camoufox's Playwright

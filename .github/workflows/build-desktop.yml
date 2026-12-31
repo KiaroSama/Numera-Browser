@@ -61,6 +61,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci codeql-verdict
       - run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1800 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- provision-resources "${{ runner.temp }}/manual-native-resources"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: web-dist
+          path: web/out
       - name: Build the actual native product and unsigned installers
         # Keep the outer Windows deadline after the nested bundler's deadline.
         run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall ${{ runner.os == 'Windows' && 2400 || 1800 }} --idle ${{ runner.os == 'Windows' && 960 || 300 }} -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- build-product build/manual-product --resources "${{ runner.temp }}/manual-native-resources"

@@ -19,13 +19,13 @@
 [![Repository size](https://img.shields.io/github/repo-size/KiaroSama/Numera-Browser?style=flat-square&color=ca8a04)](https://github.com/KiaroSama/Numera-Browser)
 [![Architecture](https://img.shields.io/badge/Architecture-pure--rust-475569?style=flat-square)](docs/architecture.md)
 [![Roadmap](https://img.shields.io/badge/Roadmap-live-65a30d?style=flat-square)](docs/roadmap.md)
-[![Built with Tauri and Rust/WASM](https://img.shields.io/badge/Built%20with-Tauri%20%7C%20Rust%2FWASM-c2410c?style=flat-square)](dashboard/README.md)
+[![Built with Tauri, Next.js and Rust/WASM](https://img.shields.io/badge/Built%20with-Tauri%20%7C%20Next.js%20%7C%20Rust%2FWASM-c2410c?style=flat-square)](web/)
 [![MCP: stdio and HTTP](https://img.shields.io/badge/MCP-stdio%20%7C%20HTTP-1d4ed8?style=flat-square)](#mcp-integration)
 [![Support donations](https://img.shields.io/badge/Support-donations-d04a9a?style=flat-square)](#donate)
 
 </div>
 
-Numera Browser is a local browser profile manager written in pure Rust (`1.101.0`). Version 0.9.3 pairs the `Numera Browser` desktop shell (Tauri + Rust/WASM dashboard matching GoLogin 4.61.0 geometry and interactive behaviors with Numera Purple accents, bundled offline `Roboto` fonts, OS-matched light/dark default with `System`/`Light`/`Dark` selector, `38px` frameless titlebar with maximized corner-close fix, `246px`/`60px` sidebar with clean 3-item `Add profile` split menu, customizable Profiles table with `Name`-clustered `Settings >`/`Run`/`…` hover actions, `Status` default column and optional `Proxy Type`, grouped row context menu, ghost Bulk Action Bar, click-to-edit Quick Settings drawer, filtered single-pane Settings submenu with `API`/`MCP`/`CLI`/`OpenAPI` pills and stacked default toggles, full 8-tab profile builder with live `Profile Summary` and compact `Fonts` preview, readable Scrapling status grid, and directional ViewTransition theme sweep) with a dedicated `Numera-Browser-cli` executable for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall.exe`, Linux builds Ubuntu 22.04 LTS-compatible AppImages (`glibc <= 2.35`) with AppImageUpdate `.zsync` delta updates, and all Windows executables carry Authenticode signatures.
+Numera Browser is a local browser profile manager built with Rust (`1.101.0`), Tauri, Next.js, TypeScript, Tailwind CSS, and a `numera_core` Rust/WASM engine. Version 0.10.0 ships the static-exported `web/` dashboard (matching GoLogin 4.61.0 layout geometry with Numera Purple accents, offline `Roboto` fonts, OS-matched light/dark default with `System`/`Light`/`Dark` selector, `38px` frameless titlebar with maximized corner-close fix, `246px`/`60px` sidebar with 3-item `Add profile` split menu, customizable Profiles table with `Name`-clustered hover actions, grouped row context menu, ghost Bulk Action Bar, click-to-edit Quick Settings drawer, filtered single-pane Settings submenu, 8-tab profile builder with live `Profile Summary` and full offline catalogs, Scrapling 17-tool panel, `Updates` desktop bridge, and `Storage` cache cleaner) alongside a dedicated `Numera-Browser-cli` binary for headless servers and AI agent MCP clients. Windows ships an MSI-only installer bundling `Uninstall.exe`, Linux builds Ubuntu 22.04 LTS-compatible AppImages (`glibc <= 2.35`) with AppImageUpdate `.zsync` delta updates, and all Windows executables carry Authenticode signatures.
 
 ## Key features
 
@@ -36,7 +36,7 @@ Numera Browser is a local browser profile manager written in pure Rust (`1.101.0
 | Batch work and migration | Create, edit, launch or stop multiple profiles in the dashboard, jump anywhere with the `Ctrl+K` Command Palette, and import GoLogin, AdsPower and Multilogin JSON exports. Import and export cookies in JSON or Netscape format. |
 | Credential storage | Optional encrypted vault protects stored secrets such as proxy passwords. Cookie exports and profile backups still need private storage. |
 | Browser drivers | Playwright, Patchright, Camoufox and Cloak have separate registrations in the Rust `DriverRegistry`. See [roadmap](docs/roadmap.md) for the honest `numera_core_v2` boundary. |
-| Desktop, updates and caches | Frameless custom `48px` titlebar with sidebar collapse toggle, draggable breadcrumb, `Ctrl+K`, dark/light theme sweep, and flush `46×48` minimize/maximize/close controls. Native OS clipboard fallback (`POST /clipboard`) handles unfocused copy actions. Signed portable updates automatically remove the previous generation and stale staging while preserving user data, and **Settings > Storage & stale caches** lets you measure and clear leftover caches on demand. |
+| Desktop, updates and caches | Frameless custom `38px` titlebar with sidebar collapse toggle, draggable breadcrumb, `Ctrl+K`, dark/light theme sweep, and flush minimize/maximize/close controls. Native OS clipboard fallback (`POST /clipboard`) handles unfocused copy actions. Signed portable updates automatically remove the previous generation and stale staging while preserving user data, and **Settings > Storage & stale caches** lets you measure and clear leftover caches on demand. |
 | Extraction and workflows | Scrapling `0.5.4` exposes all 17 tools (`make_request`, `browser_fetch_once`, session, state, interaction, and network inspection) across CLI, HTTP (+ OpenAPI), MCP, and the `Engines > Scrapling` dashboard panel with explicit origin authorization and `SCRAPLING_INTERNAL_REQUESTS=0`. |
 
 ## Install
@@ -61,17 +61,17 @@ On Windows, the signed MSI is the primary installer. For example, in PowerShell 
 run this after verifying the matching download:
 
 ```powershell
-$msi = Get-Item -LiteralPath '.\numera-browser-0.9.3-windows-x64.msi'
+$msi = Get-Item -LiteralPath '.\numera-browser-0.10.0-windows-x64.msi'
 msiexec.exe /i $msi.FullName
 ```
 
 On Linux, use the package manager for the DEB, or make the AppImage executable:
 
 ```bash
-sudo apt install ./numera-browser-0.9.3-linux-x64.deb
+sudo apt install ./numera-browser-0.10.0-linux-x64.deb
 # Or, for AppImage:
-chmod +x ./Numera_Browser-0.9.3-x86_64.AppImage
-./Numera_Browser-0.9.3-x86_64.AppImage
+chmod +x ./Numera_Browser-0.10.0-x86_64.AppImage
+./Numera_Browser-0.10.0-x86_64.AppImage
 ```
 
 For a portable ZIP, extract the whole `Numera Browser` directory and leave the
@@ -136,7 +136,9 @@ From the repository root, with Rust 1.101.0 and the [build prerequisites](docs/s
 export PLAYWRIGHT_SKIP_DRIVER_DOWNLOAD=1
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.129 --locked
-cargo run --manifest-path dashboard/Cargo.toml --locked --bin dashboard-build
+cargo run --manifest-path dashboard/Cargo.toml --locked --bin dashboard-build -- --core-only
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web build
 cargo build --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser --bins
 cargo run --manifest-path engine-rust/Cargo.toml --locked --features native-product,native-browser --bin Numera-Browser-cli -- serve --port 8787
 ```
@@ -339,7 +341,7 @@ measure different layouts, not equivalent signed downloads with vendor browsers.
 | CLI `--version` | 433.4 ms | 94.5 ms warm; 17.0 ms cached |
 | Resident memory (RSS) | 25.41 MB, Python import only | 11.29 MB, live Axum server |
 | Runtime footprint | 593.96 MB, PyInstaller bundle | 34.24 MB, native binaries |
-| Dashboard footprint | 182.63 MB, React with dependencies | 0.72 MB, Rust/WASM |
+| Dashboard FCP / CSS payload | 343 ms / 136.8 KB (legacy DOM) | 87 ms / 32.1 KB (Next.js static export + WASM) |
 
 The combined app footprint was 90.4% smaller in this snapshot. These figures do
 not measure browser startup or memory once a browser opens.
@@ -368,7 +370,8 @@ Review and redact copies before sharing. Never attach raw cookies, tokens or pro
 | Directory | Contains |
 | --- | --- |
 | [`engine-rust/`](engine-rust/) | Profile storage, CLI, Axum HTTP API, MCP, browser worker |
-| [`dashboard/`](dashboard/) | Rust/WASM dashboard and tests |
+| [`dashboard/`](dashboard/) | `numera_core` Rust/WASM core crate and embedded offline catalogs |
+| [`web/`](web/) | Next.js, TypeScript, Tailwind CSS static-export dashboard and Vitest suites |
 | [`desktop/`](desktop/) | Tauri shell, engine lifecycle and updater |
 | [`tools/xtask/`](tools/xtask/) | CI, resource provisioning, package and signature tools |
 

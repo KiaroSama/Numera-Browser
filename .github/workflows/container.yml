@@ -39,6 +39,10 @@ jobs:
         run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo install wasm-bindgen-cli --version 0.2.129 --locked
       - name: Explicitly acquire and hash reviewed vendor resources
         run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1800 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- provision-resources "$RUNNER_TEMP/numera-container-resources"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: web-dist
+          path: web/out
       - name: Build the native server and Rust dashboard from the exact source
         run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1800 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- build-product build/container --resources "$RUNNER_TEMP/numera-container-resources" --server-only
       - name: Validate the actual generated Docker copy context

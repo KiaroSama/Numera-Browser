@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Self-hosted offline Roboto fonts (GoLogin v4.61.0 Saturn UI family, ~20 KB each) */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/roboto-300.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/roboto-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/roboto-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/roboto-700.woff2") format("woff2");
+}
+
+/* Measured GoLogin v4.61.0 Saturn palette + Numera Purple accent (WCAG 2.2 AA verified) */
+:root,
+:root[data-theme="dark"] {
+  --gl-font-ui: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --gl-font-mono: ui-monospace, Consolas, "SFMono-Regular", Menlo, monospace;
+
+  --gl-tb-h: 38px;
+  --gl-side-w: 246px;
+  --gl-side-rail-w: 60px;
+
+  --bg-chrome: #191a23;
+  --bg-rail: #191a24;
+  --bg-0: #1e1f2b;
+  --bg-1: #232433;
+  --bg-2: #2c2d3d;
+  --bg-hover: #2d2e3c;
+  --bg-elev: #262736;
+
+  --bd-subtle: #2e3044;
+  --bd-1: #323446;
+  --bd-control: #4c4f6b;
+  --bd-strong: #5a5d7d;
+
+  --tx-1: #f1f2f6;
+  --tx-row: #c3c5db;
+  --tx-body: #cfd1e2;
+  --tx-nav: #d9dbf2;
+  --tx-2: #b4b7c9;
+  --tx-3: #9499b3;
+  --tx-th: #61637e;
+
+  --violet: #a599ff;
+  --violet-deep: #6d5ce8;
+  --violet-hover: #5d4cd9;
+  --violet-dim: rgba(109, 92, 232, 0.16);
+  --mint: #2fd69b;
+  --amber: #f5b942;
+  --red: #ff7070;
+  --red-dim: rgba(255, 112, 112, 0.14);
+
+  --gl-titlebar: #191a23;
+  --gl-drawer: #2c2d3d;
+  --gl-cta: #6d5ce8;
+  --gl-set-active-bg: rgba(109, 92, 232, 0.14);
+  --gl-set-active-fg: #f1f2f6;
+  --gl-run-bd: rgba(165, 153, 255, 0.55);
+  --gl-run-fg: #a599ff;
+  --panel-shadow: 0 4px 7px 0 rgba(0, 0, 0, 0.18);
+  --menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg-chrome: #f9f9fa;
+  --bg-rail: #fafafa;
+  --bg-0: #ffffff;
+  --bg-1: #ffffff;
+  --bg-2: #f6f6f6;
+  --bg-hover: #f2f2f5;
+  --bg-elev: #f7f7fa;
+
+  --bd-subtle: #ebebed;
+  --bd-1: #e2e3ea;
+  --bd-control: #d5d7e2;
+  --bd-strong: #b9bcd0;
+
+  --tx-1: #181a24;
+  --tx-row: #2b2b31;
+  --tx-body: #2b2b31;
+  --tx-nav: #242633;
+  --tx-2: #4b5063;
+  --tx-3: #5c6278;
+  --tx-th: #6b7085;
+
+  --violet: #5b46e5;
+  --violet-deep: #5b46e5;
+  --violet-hover: #4c38d1;
+  --violet-dim: rgba(91, 70, 229, 0.1);
+  --mint: #0b7863;
+  --amber: #7a5200;
+  --red: #c62828;
+  --red-dim: rgba(198, 40, 40, 0.1);
+
+  --gl-titlebar: #f9f9fa;
+  --gl-drawer: #f6f6f6;
+  --gl-cta: #5b46e5;
+  --gl-set-active-bg: rgba(91, 70, 229, 0.08);
+  --gl-set-active-fg: #181a24;
+  --gl-run-bd: rgba(91, 70, 229, 0.55);
+  --gl-run-fg: #5b46e5;
+  --panel-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  --menu-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: var(--gl-font-ui);
+  --font-mono: var(--gl-font-mono);
+  --color-chrome: var(--bg-chrome);
+  --color-rail: var(--bg-rail);
+  --color-canvas: var(--bg-0);
+  --color-panel: var(--bg-1);
+  --color-card: var(--bg-2);
+  --color-elev: var(--bg-elev);
+  --color-hover: var(--bg-hover);
+  --color-line-subtle: var(--bd-subtle);
+  --color-line: var(--bd-1);
+  --color-control: var(--bd-control);
+  --color-ink: var(--tx-1);
+  --color-ink-row: var(--tx-row);
+  --color-ink-secondary: var(--tx-2);
+  --color-ink-muted: var(--tx-3);
+  --color-ink-header: var(--tx-th);
+  --color-accent: var(--gl-cta);
+  --color-accent-hover: var(--violet-hover);
+  --color-accent-text: var(--violet);
+  --color-accent-dim: var(--violet-dim);
+  --color-ok: var(--mint);
+  --color-warn: var(--amber);
+  --color-danger: var(--red);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-0);
+  color: var(--tx-body);
+  font-family: var(--gl-font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+
+/* Directional progressive ViewTransition theme sweep (edge reveals new theme smoothly) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-sweep="ltr"]::view-transition-new(root) {
+  animation: numera-sweep-ltr 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-theme-sweep="rtl"]::view-transition-new(root) {
+  animation: numera-sweep-rtl 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes numera-sweep-ltr {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes numera-sweep-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-sweep="ltr"]::view-transition-new(root),
+  html[data-theme-sweep="rtl"]::view-transition-new(root) {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Electron/GoLogin-matched custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bd-control);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bd-strong);
+  background-clip: padding-box;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 8px;
+  z-index: 200;
+  padding: 8px 14px;
+  background: var(--gl-cta);
+  color: #fff;
+  border-radius: 4px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 8px;
+}

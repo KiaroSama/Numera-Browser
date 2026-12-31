@@ -12,7 +12,50 @@ fn run(command: &mut Command) -> Result<(), String> {
         Err(format!("command failed: {command:?}"))
     }
 }
+fn build_core_only() -> Result<(), String> {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let target = env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"));
+    let target = if target.is_absolute() {
+        target
+    } else {
+        env::current_dir().map_err(|e| e.to_string())?.join(target)
+    };
+    let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    run(Command::new(cargo)
+        .args([
+            "build",
+            "--locked",
+            "--lib",
+            "--release",
+            "--target",
+            "wasm32-unknown-unknown",
+            "--manifest-path",
+        ])
+        .arg(root.join("Cargo.toml"))
+        .arg("--target-dir")
+        .arg(&target))?;
+    let pkg_dir = root
+        .parent()
+        .ok_or("missing repo root")?
+        .join("web/src/core/pkg");
+    if pkg_dir.exists() {
+        fs::remove_dir_all(&pkg_dir).map_err(|e| e.to_string())?;
+    }
+    fs::create_dir_all(&pkg_dir).map_err(|e| e.to_string())?;
+    run(Command::new("wasm-bindgen")
+        .arg(target.join("wasm32-unknown-unknown/release/numera_dashboard.wasm"))
+        .args(["--target", "web", "--out-name", "numera_core", "--out-dir"])
+        .arg(&pkg_dir))?;
+    println!("Rust WASM core built at {}", pkg_dir.display());
+    Ok(())
+}
+
 fn build() -> Result<(), String> {
+    if env::args().any(|a| a == "--core-only") {
+        return build_core_only();
+    }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let target = env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)

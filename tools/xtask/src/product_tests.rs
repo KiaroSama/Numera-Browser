@@ -533,19 +533,19 @@ pub(crate) fn exact_source_refuses_wrong_sha_dirty_inputs_untracked_files_and_pr
 pub(crate) fn dashboard_requires_matching_source_receipt_and_rust_wasm()
 -> Result<(), Box<dyn Error>> {
     let fixture = Fixture::new()?;
-    fixture.write("index.html", b"Rust dashboard bootstrap")?;
-    fixture.write("assets/app.css", b"style")?;
+    fixture.write("index.html", b"Next.js dashboard bootstrap")?;
+    fixture.write("_next/static/app.js", b"console.log('ok')")?;
     fixture.write(
         "ci-source.json",
-        &serde_json::to_vec(&json!({"source_sha":"b".repeat(40),"version":env!("CARGO_PKG_VERSION"),"runtime":"rust-wasm32","source_dirty":false}))?,
+        &serde_json::to_vec(&json!({"source_sha":"b".repeat(40),"version":env!("CARGO_PKG_VERSION"),"runtime":"nextjs-static+rust-wasm32","source_dirty":false}))?,
     )?;
     assert!(verify_dashboard(&fixture.0, &identity("linux")?).is_err());
     fixture.write(
         "ci-source.json",
-        &serde_json::to_vec(&json!({"source_sha":"a".repeat(40),"version":env!("CARGO_PKG_VERSION"),"runtime":"rust-wasm32","source_dirty":false}))?,
+        &serde_json::to_vec(&json!({"source_sha":"a".repeat(40),"version":env!("CARGO_PKG_VERSION"),"runtime":"nextjs-static+rust-wasm32","source_dirty":false}))?,
     )?;
     assert!(verify_dashboard(&fixture.0, &identity("linux")?).is_err());
-    fixture.write("assets/numera_dashboard_bg.wasm", b"\0asm fixture")?;
+    fixture.write("_next/static/media/numera_core_bg.wasm", b"\0asm fixture")?;
     verify_dashboard(&fixture.0, &identity("linux")?)?;
     Ok(())
 }

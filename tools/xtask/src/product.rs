@@ -220,23 +220,53 @@ pub fn build(root: &Path, options: Options) -> Result<(), Box<dyn Error>> {
             return Err("desktop builds require an explicitly installed cargo-tauri 2.x CLI and native platform SDKs; use --server-only to build the server".into());
         }
     }
-    let dashboard = Command::new(cargo())
-        .args([
-            "run",
-            "--manifest-path",
-            "dashboard/Cargo.toml",
-            "--locked",
-            "--bin",
-            "dashboard-build",
-            "--",
-            "--release",
-        ])
-        .current_dir(root)
-        .status()?;
-    if !dashboard.success() {
-        return Err("Rust dashboard/WASM build failed (provision wasm32-unknown-unknown and the locked wasm-bindgen CLI)".into());
+    let web_out = root.join("web/out");
+    if web_out.join("index.html").is_file() && verify_dashboard(&web_out, &identity).is_ok() {
+        println!("Reusing verified Next.js dashboard export at web/out");
+    } else {
+        let dashboard = Command::new(cargo())
+            .args([
+                "run",
+                "--manifest-path",
+                "dashboard/Cargo.toml",
+                "--locked",
+                "--bin",
+                "dashboard-build",
+                "--",
+                "--core-only",
+            ])
+            .current_dir(root)
+            .status()?;
+        if !dashboard.success() {
+            return Err("Rust WASM core build failed (provision wasm32-unknown-unknown and the locked wasm-bindgen CLI)".into());
+        }
+        let pnpm = if cfg!(windows) { "pnpm.cmd" } else { "pnpm" };
+        if !Command::new(pnpm)
+            .args(["--dir", "web", "install", "--frozen-lockfile"])
+            .current_dir(root)
+            .status()?
+            .success()
+        {
+            return Err("web pnpm install --frozen-lockfile failed".into());
+        }
+        if !Command::new(pnpm)
+            .args(["--dir", "web", "build"])
+            .current_dir(root)
+            .status()?
+            .success()
+        {
+            return Err("Next.js static export build failed".into());
+        }
+        if !Command::new("node")
+            .args(["web/scripts/write-provenance.mjs"])
+            .current_dir(root)
+            .status()?
+            .success()
+        {
+            return Err("Writing web/out/ci-source.json failed".into());
+        }
+        verify_dashboard(&web_out, &identity)?;
     }
-    verify_dashboard(&root.join("dashboard/dist"), &identity)?;
     let built = Command::new(cargo())
         .env("PLAYWRIGHT_SKIP_DRIVER_DOWNLOAD", "1")
         .args([
@@ -320,25 +350,25 @@ pub fn rollback_failed_build(root: &Path, output: &Path, cause: Box<dyn Error>) 
 }
 
 pub fn verify_dashboard(dashboard: &Path, identity: &BuildIdentity) -> Result<(), Box<dyn Error>> {
-    if !dashboard.join("index.html").is_file() || !dashboard.join("assets").is_dir() {
-        return Err("Rust dashboard requires index.html and assets".into());
+    if !dashboard.join("index.html").is_file() || !dashboard.join("_next").is_dir() {
+        return Err("Next.js dashboard requires index.html and _next".into());
     }
     let provenance: Value = serde_json::from_slice(&fs::read(dashboard.join("ci-source.json"))?)?;
     if provenance["source_sha"] != identity.source_sha
         || provenance["version"] != env!("CARGO_PKG_VERSION")
-        || provenance["runtime"] != "rust-wasm32"
+        || provenance["runtime"] != "nextjs-static+rust-wasm32"
         || provenance["source_dirty"] != false
     {
-        return Err("Rust dashboard provenance differs from the exact product source".into());
+        return Err("Dashboard provenance differs from the exact product source".into());
     }
-    let wasm = resources::files(&dashboard.join("assets"))?
+    let wasm = resources::files(&dashboard.join("_next"))?
         .iter()
         .any(|path| {
             path.extension()
                 .is_some_and(|extension| extension == "wasm")
         });
     if !wasm {
-        return Err("Rust dashboard WASM asset is missing".into());
+        return Err("Dashboard Rust WASM asset is missing under _next".into());
     }
     Ok(())
 }
@@ -416,7 +446,7 @@ fn build_inner(
         &StageInputs {
             root,
             source: &source,
-            dashboard: &root.join("dashboard/dist"),
+            dashboard: &root.join("web/out"),
             vendor,
             engine,
             browser,

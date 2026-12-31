@@ -46,7 +46,7 @@ jobs:
     needs: coverage
     uses: ./.github/workflows/desktop-contracts.yml
   docker:
-    needs: coverage
+    needs: [coverage, dashboard]
     uses: ./.github/workflows/container.yml
   codeql:
     needs: coverage

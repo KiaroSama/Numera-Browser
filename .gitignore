@@ -96,3 +96,13 @@ node_modules/
 /temp/
 /cache/
 /logs/
+
+# Next.js frontend build & generated WASM core outputs
+/web/.next/
+/web/out/
+/web/src/core/pkg/
+/web/coverage/
+/web/playwright-report/
+/web/test-results/
+/web/next-env.d.ts
+/web/tsconfig.tsbuildinfo

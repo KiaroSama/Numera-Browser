@@ -2,9 +2,12 @@
 
 From the repository root, run
 `cargo run --manifest-path tools/xtask/Cargo.toml --locked -- build-product <new-output> --resources <provisioned-directory>`
-to build the native server, Rust/WASM dashboard, browser worker and Tauri desktop
-for the current host. Complete distributions include the compiled dashboard,
-generated browser assets and reviewed vendor SDKs.
+to build the native server, Next.js + `numera_core` Rust/WASM dashboard, browser
+worker and Tauri desktop for the current host. If a verified `web/out` export is
+already present, `build-product` reuses it; otherwise it runs
+`dashboard-build -- --core-only` and builds `web/`. Complete distributions
+include the compiled dashboard, generated browser assets and reviewed vendor
+SDKs.
 
 Use `--server-only` to omit the desktop build and its SDK requirement, or
 `--bundles none` to package the portable desktop and server without installers.
@@ -13,8 +16,9 @@ arm64 target on a matching native CI runner.
 
 ## Provision the build host
 
-- Install Rust **1.101.0**, the `wasm32-unknown-unknown` target and
-  `wasm-bindgen-cli` **0.2.129** before building.
+- Install Rust **1.101.0**, the `wasm32-unknown-unknown` target,
+  `wasm-bindgen-cli` **0.2.129**, Node **24**, and `pnpm` (matching
+  `packageManager` in `web/package.json`) before building.
 - For desktop builds, install `tauri-cli` **2.12.5** with Cargo. Linux requires
   WebKitGTK 4.1/GTK3 development packages and AppImage/deb prerequisites.
   Windows MSI builds require MSVC and the Tauri WiX prerequisites. Tauri may

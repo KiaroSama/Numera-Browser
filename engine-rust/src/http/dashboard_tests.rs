@@ -247,3 +247,82 @@ fn dashboard_files_and_spa_fallback_match_original_without_swallowing_api()
     root.cleanup()?;
     Ok(())
 }
+
+#[test]
+fn nextjs_static_export_assets_and_spa_fallback_work() -> Result<(), Box<dyn std::error::Error>> {
+    let root = common::TempDirectory::new("dashboard-nextjs")?;
+    let out = root.path().join("web/out");
+    std::fs::create_dir_all(out.join("_next/static"))?;
+    std::fs::create_dir_all(out.join("fonts"))?;
+    std::fs::write(out.join("index.html"), "<!doctype html><html>numera</html>")?;
+    std::fs::write(out.join("_next/static/app.js"), "console.log('ok');")?;
+    std::fs::write(out.join("fonts/roboto.woff2"), b"wOF2")?;
+
+    assert_eq!(
+        discover(root.path()),
+        Some(std::fs::canonicalize(&out).unwrap_or(out.clone()))
+    );
+    let router = mount(Router::new(), Some(&out))?;
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    runtime.block_on(async {
+        let index_res = router
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/")
+                    .body(Body::empty())?,
+            )
+            .await?;
+        assert_eq!(index_res.status(), StatusCode::OK);
+        let spa_res = router
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/settings")
+                    .body(Body::empty())?,
+            )
+            .await?;
+        assert_eq!(spa_res.status(), StatusCode::OK);
+        let js_res = router
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/_next/static/app.js")
+                    .body(Body::empty())?,
+            )
+            .await?;
+        assert_eq!(js_res.status(), StatusCode::OK);
+        let font_res = router
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/fonts/roboto.woff2")
+                    .body(Body::empty())?,
+            )
+            .await?;
+        assert_eq!(font_res.status(), StatusCode::OK);
+        let missing_chunk = router
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/_next/static/missing.js")
+                    .body(Body::empty())?,
+            )
+            .await?;
+        assert_eq!(missing_chunk.status(), StatusCode::NOT_FOUND);
+        let missing_api = router
+            .clone()
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/api/does-not-exist")
+                    .body(Body::empty())?,
+            )
+            .await?;
+        assert_eq!(missing_api.status(), StatusCode::NOT_FOUND);
+        Ok::<(), Box<dyn std::error::Error>>(())
+    })?;
+    root.cleanup()?;
+    Ok(())
+}

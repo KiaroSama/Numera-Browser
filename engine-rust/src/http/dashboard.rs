@@ -20,9 +20,17 @@ pub fn discover(app: &Path) -> Option<PathBuf> {
     if packaged.join("index.html").is_file() {
         return Some(packaged);
     }
-    app.ancestors()
-        .map(|parent| parent.join("dashboard").join("dist"))
-        .find(|path| path.join("index.html").is_file())
+    for parent in app.ancestors() {
+        let next_out = parent.join("web").join("out");
+        if next_out.join("index.html").is_file() {
+            return Some(next_out);
+        }
+        let legacy = parent.join("dashboard").join("dist");
+        if legacy.join("index.html").is_file() {
+            return Some(legacy);
+        }
+    }
+    None
 }
 pub fn mount(router: Router, root: Option<&Path>) -> io::Result<Router> {
     let Some(root) = root else {
@@ -30,14 +38,23 @@ pub fn mount(router: Router, root: Option<&Path>) -> io::Result<Router> {
     };
     let root = std::fs::canonicalize(root)?;
     let index = std::fs::canonicalize(root.join("index.html"))?;
-    let assets = std::fs::canonicalize(root.join("assets"))?;
+    let assets_dir = if root.join("assets").is_dir() {
+        root.join("assets")
+    } else if root.join("_next").is_dir() {
+        root.join("_next")
+    } else {
+        return Err(io::Error::other(
+            "Dashboard build requires index.html and assets or _next",
+        ));
+    };
+    let assets = std::fs::canonicalize(assets_dir)?;
     if !index.starts_with(&root)
         || !assets.starts_with(&root)
         || !index.is_file()
         || !assets.is_dir()
     {
         return Err(io::Error::other(
-            "Dashboard build requires index.html and assets",
+            "Dashboard build requires index.html and assets or _next",
         ));
     }
     Ok(router.fallback_service(Router::new().fallback(serve).with_state(Arc::new(root))))
@@ -55,7 +72,9 @@ async fn serve(State(root): State<Arc<PathBuf>>, request: Request) -> Response {
         Err(_) => return missing(false),
     };
     let relative = path.trim_start_matches('/').to_owned();
-    let asset = relative.starts_with("assets/");
+    let asset = relative.starts_with("assets/")
+        || relative.starts_with("_next/")
+        || relative.starts_with("fonts/");
     if request.method() != Method::GET && !(asset && request.method() == Method::HEAD) {
         return super::application::method_not_allowed().await;
     }

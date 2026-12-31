@@ -12,3 +12,5 @@ pub mod render;
 #[cfg(target_arch = "wasm32")]
 mod theme_sweep;
 pub mod updates;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm_api;

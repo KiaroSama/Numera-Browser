@@ -80,6 +80,13 @@ updates:
       interval: weekly
     labels: [dependencies, ci]
 
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: [dependencies, dashboard]
+
   - package-ecosystem: docker
     directory: /
     schedule:

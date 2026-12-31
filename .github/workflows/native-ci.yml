@@ -33,6 +33,7 @@ env:
 jobs:
   build:
     name: Native product (${{ matrix.platform }})
+    needs: dashboard
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -108,6 +109,10 @@ jobs:
       - name: Explicitly acquire the reviewed vendor resources and source offers
         if: runner.arch == 'X64'
         run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 1800 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- provision-resources "${{ runner.temp }}/numera-resources"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: web-dist
+          path: web/out
       - name: Build unsigned native desktop installers and portable server
         shell: bash
         env:
@@ -349,6 +354,10 @@ jobs:
         with:
           name: dashboard-dist
           path: dashboard/dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: web-dist
+          path: web/out
       - run: cargo build --manifest-path tools/xtask/Cargo.toml --locked
       - run: cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci owned --wall 900 --idle 300 -- cargo run --manifest-path tools/xtask/Cargo.toml --locked -- ci native-phase build
       - name: Compile the actual native supervisor and browser fixtures
@@ -546,7 +555,7 @@ jobs:
   scrapling-parser:
     uses: ./.github/workflows/scrapling-parser.yml
   docker:
-    needs: coverage
+    needs: [coverage, dashboard]
     uses: ./.github/workflows/container.yml
   desktop-contracts:
     needs: coverage
@@ -595,6 +604,10 @@ jobs:
         with:
           name: dashboard-dist
           path: dashboard/dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: web-dist
+          path: web/out
       - name: Measure engine-rust line coverage (split lib + integration passes) and emit badge files
         shell: bash
         run: |

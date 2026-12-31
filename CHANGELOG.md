@@ -2,6 +2,21 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.10.0] - 2026-12-31
+
+### Added
+- **Next.js + TypeScript + Tailwind + Rust WASM dashboard (`web/`):**
+  - Replaced the legacy Rust-rendered dashboard DOM with a static-exported Next.js (`16.x`), React, TypeScript, and Tailwind CSS v4 frontend wired directly to the `numera_core` Rust WASM module (`web/src/core/`), matching GoLogin 4.61.0 layout geometry with Numera Purple accents.
+  - Added full offline catalogs (563 BCP-47 languages, 10 WebGL vendors / 555 renderers, 251 IANA timezones with UTC offsets, 214 fonts, 53 Chrome versions, desktop & Android resolutions, CPU/RAM options), searchable `Languages` & `Fonts` modals, 8-tab profile builder with live `Profile Summary`, click-to-edit Quick Settings drawer, Bulk Action Bar, `CommandPalette` (`Ctrl+K`), Scrapling 17-tool panel, `Updates` desktop bridge panel, and `Storage` cache cleaner.
+  - Wired `pnpm` + `Oxlint` (`@cloudflare/oxlint-config`, 0 warnings / 0 errors) + `Oxfmt` + Vitest V8 coverage enforcing `>= 85%` on statements, branches, functions, and lines across 29 test suites (`91.90%` stmts, `85.21%` branches, `91.54%` funcs, `91.98%` lines).
+  - Updated `tools/xtask/src/product.rs` and CI workflows (`dashboard.yml`, `native-ci.yml`, `ci.yml`, `build-desktop.yml`, `container.yml`) to reuse the verified `web/out` artifact across desktop, CLI, and container builds.
+
+### Changed
+- **Performance & dependencies:**
+  - Cut dashboard first contentful paint from `343 ms` to `87 ms` and CSS payload from `136.8 KB` to `32.1 KB` in static-export measurements.
+  - Applied safe dependency patch updates across `engine-rust`, `dashboard`, `desktop/src-tauri`, `tools/xtask`, `browser-page-rust`, and `web/` (`@testing-library/react@16.3.3`, `@types/react@19.3.4`, `@types/react-dom@19.3.0`).
+  - Consolidated duplicate error formatting into `errorMessage()` in `web/src/lib/utils.ts` and simplified effect loading in `EnginesScraplingView` and `WorkflowsView`.
+
 ## [0.9.3] - 2026-12-30
 
 ### Changed

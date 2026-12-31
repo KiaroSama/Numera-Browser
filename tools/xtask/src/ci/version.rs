@@ -26,6 +26,15 @@ pub fn declared(root: &Path) -> Result<BTreeMap<String, String>> {
             .ok_or("Desktop version missing")?
             .into(),
     );
+    let web_pkg: serde_json::Value =
+        serde_json::from_slice(&fs::read(root.join("web/package.json"))?)?;
+    values.insert(
+        "web/package.json".into(),
+        web_pkg["version"]
+            .as_str()
+            .ok_or("Web package version missing")?
+            .into(),
+    );
     Ok(values)
 }
 pub fn release_number(value: &str) -> bool {
