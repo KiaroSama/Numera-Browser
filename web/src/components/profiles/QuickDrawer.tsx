@@ -7,6 +7,7 @@ import { ChevronDown, ExternalLink, RefreshCw, X } from "lucide-react";
 import { api } from "@/api/endpoints";
 import { Button, Segmented, Switch } from "@/components/ui/primitives";
 import { auditProfile, engineLabel } from "@/core";
+import type { ProfileRecord } from "@/core/types";
 import { useApp } from "@/lib/store";
 import {
   avatarColor,
@@ -29,37 +30,12 @@ function KvRow({ label, value, mode }: { label: string; value: ReactNode; mode?:
   );
 }
 
-/**
- * GoLogin-exact right-side Quick Settings Drawer:
- * Flat hairline key-value card (`Profile essentials`) with zero button outlines
- * on row values, plain right-aligned `Manual` / `Based on IP` labels,
- * domain-count cookie chips, and 5 borderless full-width accordions below.
- */
-export function QuickDrawer() {
-  const {
-    profiles,
-    drawerProfileId,
-    setDrawerProfileId,
-    openEditProfile,
-    updateProfileField,
-    refreshProfiles,
-    launchProfile,
-    stopProfile,
-    notify,
-  } = useApp();
-
+// One mounted summary owns one profile selection. Closing or changing the
+// drawer remounts it, so the previous domains cannot appear under a new profile.
+function CookieSummary({ profile }: { profile: ProfileRecord }) {
   const [cookies, setCookies] = useState<Array<{ domain: string; count: number }>>([]);
-  const [busyFp, setBusyFp] = useState(false);
-
-  const profile = useMemo(
-    () => profiles.find((p) => p.id === drawerProfileId) ?? null,
-    [drawerProfileId, profiles],
-  );
 
   useEffect(() => {
-    if (!profile) {
-      return;
-    }
     let active = true;
     void api
       .getProfileCookies(profile.id)
@@ -79,6 +55,50 @@ export function QuickDrawer() {
       active = false;
     };
   }, [profile]);
+
+  return cookies.length > 0 ? (
+    <div className="px-3.5 py-2.5 space-y-1.5">
+      <span className="text-[12px] text-ink-2">Cookies</span>
+      <div className="flex flex-wrap gap-1.5">
+        {cookies.map((c) => (
+          <span
+            key={c.domain}
+            className="inline-flex items-center gap-1 rounded-[4px] bg-card border border-line-subtle px-2 py-0.5 text-[11px] text-ink-row"
+          >
+            <span>{c.domain}</span>
+            <span className="text-ink-muted tabular-nums">{c.count}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  ) : null;
+}
+
+/**
+ * GoLogin-exact right-side Quick Settings Drawer:
+ * Flat hairline key-value card (`Profile essentials`) with zero button outlines
+ * on row values, plain right-aligned `Manual` / `Based on IP` labels,
+ * domain-count cookie chips, and 5 borderless full-width accordions below.
+ */
+export function QuickDrawer() {
+  const {
+    profiles,
+    drawerProfileId,
+    setDrawerProfileId,
+    openEditProfile,
+    updateProfileField,
+    refreshProfiles,
+    launchProfile,
+    stopProfile,
+    notify,
+  } = useApp();
+
+  const [busyFp, setBusyFp] = useState(false);
+
+  const profile = useMemo(
+    () => profiles.find((p) => p.id === drawerProfileId) ?? null,
+    [drawerProfileId, profiles],
+  );
 
   if (!profile) {
     return null;
@@ -215,22 +235,7 @@ export function QuickDrawer() {
               </span>
             }
           />
-          {cookies.length > 0 ? (
-            <div className="px-3.5 py-2.5 space-y-1.5">
-              <span className="text-[12px] text-ink-2">Cookies</span>
-              <div className="flex flex-wrap gap-1.5">
-                {cookies.map((c) => (
-                  <span
-                    key={c.domain}
-                    className="inline-flex items-center gap-1 rounded-[4px] bg-card border border-line-subtle px-2 py-0.5 text-[11px] text-ink-row"
-                  >
-                    <span>{c.domain}</span>
-                    <span className="text-ink-muted tabular-nums">{c.count}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          ) : null}
+          <CookieSummary key={profile.id} profile={profile} />
           <div className="flex items-center justify-between px-3.5 py-2.5 text-[13px]">
             <span className="text-ink-2">New fingerprint</span>
             <button
