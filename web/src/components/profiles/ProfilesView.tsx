@@ -132,6 +132,7 @@ export function ProfilesView() {
     }
     try {
       let patch: Partial<ProfileRecord> = {};
+      let targetIds = selectedArr;
       if (bulkModal === "folder") {
         patch = { folder: bulkValue };
       } else if (bulkModal === "tags") {
@@ -148,12 +149,26 @@ export function ProfilesView() {
       } else if (bulkModal === "rename") {
         patch = { name: bulkValue.trim() };
       } else if (bulkModal === "proxy") {
-        const chosen = proxies.find((pr) => pr.id === bulkValue);
-        patch = { proxy: chosen ?? null };
+        targetIds = filtered
+          .filter((profile) => selectedIds.has(profile.id))
+          .map((profile) => profile.id);
+        if (targetIds.length === 0) {
+          throw new Error("Select at least one visible profile.");
+        }
+        if (bulkValue !== "" && !proxies.some((proxy) => proxy.id === bulkValue)) {
+          throw new Error("The selected proxy is no longer available. Choose another proxy.");
+        }
+        if (bulkValue === "") {
+          patch = { proxy: null };
+        }
       }
-      await api.bulkUpdateProfiles(selectedArr, patch);
+      if (bulkModal === "proxy" && bulkValue !== "") {
+        await api.assignProxies({ proxyIds: [bulkValue], profileIds: targetIds });
+      } else {
+        await api.bulkUpdateProfiles(targetIds, patch);
+      }
       await refreshProfiles();
-      notify(`Updated ${selectedArr.length} profile(s).`);
+      notify(`Updated ${targetIds.length} profile(s).`);
       setBulkModal(null);
       setBulkValue("");
     } catch (error) {
