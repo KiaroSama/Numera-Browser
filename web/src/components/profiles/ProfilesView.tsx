@@ -638,8 +638,10 @@ export function ProfilesView() {
                             className="min-w-0 pr-2"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setEditingNoteId(p.id);
-                              setNoteDraft(p.notes ?? "");
+                              if (editingNoteId !== p.id) {
+                                setEditingNoteId(p.id);
+                                setNoteDraft(p.notes ?? "");
+                              }
                             }}
                           >
                             {editingNoteId === p.id ? (
