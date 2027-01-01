@@ -64,7 +64,9 @@ export function ProxiesView() {
     }
   };
 
-  const selectedArr = Array.from(selected);
+  // A refresh can move a tested proxy out of the Errors tab without changing tabs.
+  // All pool actions must use only the selected rows still visible in this view.
+  const selectedArr = visible.flatMap((p) => (p.id && selected.has(p.id) ? [p.id] : []));
 
   const bulkTest = async () => {
     const ids =
