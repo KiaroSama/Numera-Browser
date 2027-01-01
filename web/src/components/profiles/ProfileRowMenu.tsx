@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { DropdownMenu } from "@/components/ui/primitives";
 import type { ProfileRecord } from "@/core/types";
+import { profileSessionAction } from "@/lib/profile-session";
 
 export function ProfileRowMenu({
   profile,
@@ -41,7 +42,7 @@ export function ProfileRowMenu({
   onDelete: () => void;
   folders: Array<string>;
 }) {
-  const running = profile.status === "running";
+  const session = profileSessionAction(profile.status);
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -61,23 +62,20 @@ export function ProfileRowMenu({
           onClick={(e) => e.stopPropagation()}
           className="z-[80] min-w-[196px] rounded-[6px] border border-line bg-card p-1 shadow-[var(--menu-shadow)] text-[13px] text-ink"
         >
-          {running ? (
-            <DropdownMenu.Item
-              onSelect={onStop}
-              className="flex items-center gap-2 rounded-[4px] px-2.5 py-1.5 hover:bg-hover outline-none cursor-pointer"
-            >
+          <DropdownMenu.Item
+            disabled={session.action === null}
+            onSelect={
+              session.action === "stop" ? onStop : session.action === "run" ? onRun : undefined
+            }
+            className="flex items-center gap-2 rounded-[4px] px-2.5 py-1.5 hover:bg-hover outline-none cursor-pointer data-[disabled]:cursor-not-allowed data-[disabled]:text-ink-muted"
+          >
+            {session.action === "stop" ? (
               <Square className="h-3.5 w-3.5 text-danger" />
-              Stop profile
-            </DropdownMenu.Item>
-          ) : (
-            <DropdownMenu.Item
-              onSelect={onRun}
-              className="flex items-center gap-2 rounded-[4px] px-2.5 py-1.5 hover:bg-hover outline-none cursor-pointer"
-            >
+            ) : session.action === "run" ? (
               <Play className="h-3.5 w-3.5 text-ok" />
-              Run profile
-            </DropdownMenu.Item>
-          )}
+            ) : null}
+            {session.menuLabel}
+          </DropdownMenu.Item>
           <DropdownMenu.Item
             onSelect={onOpenDrawer}
             className="flex items-center gap-2 rounded-[4px] px-2.5 py-1.5 hover:bg-hover outline-none cursor-pointer"

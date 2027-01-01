@@ -70,7 +70,7 @@ describe("profiles, columns, inline editing, and store branch finish", () => {
         name: "Beta Idle",
         folder: "Personal",
         pinned: false,
-        status: "idle",
+        status: "stopped",
         tags: [],
         notes: "",
         proxy: null,
@@ -106,7 +106,7 @@ describe("profiles, columns, inline editing, and store branch finish", () => {
     fireEvent.click(selectAll);
     fireEvent.click(selectAll);
 
-    // Stop running & Run idle
+    // Stop running & Run a server-confirmed stopped profile
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
     fireEvent.click(screen.getByRole("button", { name: "Run" }));
     await waitFor(() => expect(mockApi.stopProfile).toHaveBeenCalled());

@@ -223,7 +223,7 @@ export function createMockApi() {
     getProfilesHealth: vi.fn().mockResolvedValue({ ok: true, total: 2 }),
     getProfileCollisions: vi.fn().mockResolvedValue({ collisions: [] }),
     launchProfile: vi.fn().mockResolvedValue({ ok: true }),
-    stopProfile: vi.fn().mockResolvedValue({ ok: true }),
+    stopProfile: vi.fn().mockResolvedValue({ status: "stopped" }),
     attachProfile: vi.fn().mockResolvedValue({ wsEndpoint: "ws://127.0.0.1:9222/dev", port: 9222 }),
     warmupProfile: vi.fn().mockResolvedValue({ ok: true, visited: 3 }),
     alignProfile: vi.fn().mockResolvedValue({ ok: true, profile: SAMPLE_PROFILE }),

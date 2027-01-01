@@ -8,6 +8,7 @@ import { api } from "@/api/endpoints";
 import { Button, Segmented, Switch } from "@/components/ui/primitives";
 import { auditProfile, engineLabel } from "@/core";
 import { useApp } from "@/lib/store";
+import { profileSessionAction } from "@/lib/profile-session";
 import {
   avatarColor,
   avatarInitials,
@@ -86,7 +87,7 @@ export function QuickDrawer() {
 
   const audit = auditProfile(profile);
   const ipBased = new Set(profile.ipBased ?? []);
-  const running = profile.status === "running";
+  const session = profileSessionAction(profile.status);
 
   const refreshFingerprint = async () => {
     setBusyFp(true);
@@ -134,11 +135,18 @@ export function QuickDrawer() {
         </div>
         <div className="flex items-center gap-1 shrink-0">
           <Button
-            variant={running ? "danger" : "accentOutline"}
+            variant={session.action === "stop" ? "danger" : "accentOutline"}
             size="sm"
-            onClick={() => void (running ? stopProfile(profile.id) : launchProfile(profile.id))}
+            disabled={session.action === null}
+            onClick={() => {
+              if (session.action === "stop") {
+                void stopProfile(profile.id);
+              } else if (session.action === "run") {
+                void launchProfile(profile.id);
+              }
+            }}
           >
-            {running ? "Stop" : "Run"}
+            {session.label}
           </Button>
           <button
             type="button"
