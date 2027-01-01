@@ -184,7 +184,12 @@ export const api = {
     apiRequest<OkResponse>("POST", "/api/proxies/archive", { ids, archived }),
   exportProxies: (ids: Array<string>) =>
     apiRequest<{ count: number; text: string }>("POST", "/api/proxies/export", { ids }),
-  assignProxies: () => apiRequest<OkResponse>("POST", "/api/proxies/assign", {}),
+  assignProxies: async (options?: { proxyIds: Array<string>; profileIds: Array<string> }) => {
+    if (options && (options.proxyIds.length === 0 || options.profileIds.length === 0)) {
+      throw new Error("Explicit proxy assignment needs at least one proxy and profile.");
+    }
+    return apiRequest<OkResponse>("POST", "/api/proxies/assign", options ?? {});
+  },
 
   // Extensions
   listExtensions: () =>
