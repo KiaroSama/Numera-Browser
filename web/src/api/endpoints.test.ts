@@ -133,3 +133,31 @@ describe("api/endpoints full method coverage", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(93);
   });
 });
+
+describe("fleet API contract", () => {
+  it("maps the UI Run action to the engine's launch operation", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          action: "launch",
+          outcome: "succeeded",
+          exit_code: 0,
+          summary: { total: 1, succeeded: 1, failed: 0, unknown: 0 },
+          results: [{ profile_id: "local-qa", ok: true, error: null }],
+        }),
+        { status: 200 },
+      ),
+    );
+    try {
+      await api.fleetSync(["local-qa"], "start");
+      const [, init] = fetchSpy.mock.calls[0]!;
+      expect(JSON.parse(String(init?.body))).toEqual({
+        profile_ids: ["local-qa"],
+        action: "launch",
+        url: null,
+      });
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+});

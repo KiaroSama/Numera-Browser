@@ -6,6 +6,8 @@ import type {
   CollisionsResponse,
   CookiesResponse,
   EnginesMap,
+  FleetAction,
+  FleetResponse,
   HealthResponse,
   IpCheckResponse,
   JsonValue,
@@ -134,13 +136,18 @@ export const api = {
 
   // Fleet
   fleetStart: (body: { profile_ids: Array<string> }) =>
-    apiRequest<OkResponse>("POST", "/api/fleet/start", body),
+    apiRequest<FleetResponse>("POST", "/api/fleet/start", body),
   fleetStop: (body: { profile_ids: Array<string> }) =>
-    apiRequest<OkResponse>("POST", "/api/fleet/stop", body),
-  fleetSync: (profileIds: Array<string>, action: string, url: string | null = null) =>
-    apiRequest<OkResponse>("POST", "/api/fleet/sync", {
+    apiRequest<FleetResponse>("POST", "/api/fleet/stop", body),
+  fleetSync: (
+    profileIds: Array<string>,
+    action: FleetAction | "start",
+    url: string | null = null,
+  ) =>
+    apiRequest<FleetResponse>("POST", "/api/fleet/sync", {
       profile_ids: profileIds,
-      action,
+      // The UI's "Run" intent was historically called "start"; the engine accepts "launch".
+      action: action === "start" ? "launch" : action,
       url,
     }),
 

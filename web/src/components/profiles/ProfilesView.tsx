@@ -24,6 +24,7 @@ import { Button, DropdownMenu } from "@/components/ui/primitives";
 import { auditProfile, engineLabel } from "@/core";
 import type { ProfileRecord } from "@/core/types";
 import { useApp } from "@/lib/store";
+import { runFleetAction } from "@/lib/fleet";
 import {
   avatarColor,
   avatarInitials,
@@ -161,25 +162,10 @@ export function ProfilesView() {
     }
   };
 
-  const bulkRun = async () => {
-    try {
-      await api.fleetSync(selectedArr, "start");
-      await refreshProfiles();
-      notify(`Started ${selectedArr.length} profile(s).`);
-    } catch (error) {
-      notify(errorMessage(error, "Could not start profiles."), true);
-    }
-  };
-
-  const bulkStop = async () => {
-    try {
-      await api.fleetSync(selectedArr, "stop");
-      await refreshProfiles();
-      notify(`Stopped ${selectedArr.length} profile(s).`);
-    } catch (error) {
-      notify(errorMessage(error, "Could not stop profiles."), true);
-    }
-  };
+  // Lifecycle actions must never act on profiles hidden by the current filter.
+  const fleetIds = filtered.flatMap((p) => (selectedIds.has(p.id) ? [p.id] : []));
+  const bulkRun = () => runFleetAction(fleetIds, "start", refreshProfiles, notify);
+  const bulkStop = () => runFleetAction(fleetIds, "stop", refreshProfiles, notify);
 
   const bulkDelete = () => {
     askConfirm({
