@@ -5,7 +5,7 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { ApiError } from "@/api/client";
 import { api } from "@/api/endpoints";
 import { loadCore, newProfile as makeLocalProfile, getMetadata } from "@/core";
-import type { OwnedPageRecord } from "@/core/api-types";
+import type { OwnedPageRecord, StopProfileResponse } from "@/core/api-types";
 import type {
   AppConfig,
   CoreCatalogs,
@@ -243,10 +243,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const refreshProfiles = useCallback(async () => {
+  const loadProfiles = useCallback(async () => {
     const data = await api.listProfiles();
-    setProfiles(Array.isArray(data) ? data : []);
+    const current = Array.isArray(data) ? data : [];
+    setProfiles(current);
+    return current;
   }, []);
+
+  const refreshProfiles = useCallback(async () => {
+    await loadProfiles();
+  }, [loadProfiles]);
 
   const refreshProxies = useCallback(async () => {
     try {
@@ -535,15 +541,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const stopProfile = useCallback(
     async (id: string) => {
+      let receipt: StopProfileResponse;
       try {
-        await api.stopProfile(id);
-        await refreshProfiles();
-        notify("Profile stopped.");
+        receipt = await api.stopProfile(id);
       } catch (error) {
         notify(errorMessage(error, "Could not stop profile."), true);
+        return;
+      }
+
+      // HTTP 202 is acceptance, not completion. Disable another session action
+      // while the authoritative profile list is being reconciled.
+      const pending = receipt?.cancellation_pending === true || receipt?.status === "stopping";
+      if (pending && receipt.id === id) {
+        setProfiles((current) =>
+          current.map((profile) =>
+            profile.id === id ? { ...profile, status: "stopping" } : profile,
+          ),
+        );
+      }
+      try {
+        const current = (await loadProfiles()).find((profile) => profile.id === id);
+        if (current?.status === "stopped") {
+          notify("Profile stopped.");
+        } else if (pending || current?.status === "stopping") {
+          notify("Stop requested; cancellation is still pending. Refresh list to check status.");
+        } else {
+          notify("Stop request accepted; stopped status is not confirmed. Refresh list.", true);
+        }
+      } catch {
+        notify("Stop requested, but profile refresh failed. Refresh list to check status.", true);
       }
     },
-    [notify, refreshProfiles],
+    [notify, loadProfiles],
   );
 
   const deleteProfile = useCallback(

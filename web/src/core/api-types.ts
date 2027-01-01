@@ -257,3 +257,10 @@ export interface CookiesResponse {
     path?: string;
   }>;
 }
+
+/** Session stop receipts return a decorated profile, including a pending cancellation on HTTP 202. */
+export interface StopProfileResponse {
+  id?: string;
+  status?: string;
+  cancellation_pending?: boolean;
+}

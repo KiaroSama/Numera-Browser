@@ -23,6 +23,7 @@ import { TrashTab } from "@/components/profiles/TrashTab";
 import { Button, DropdownMenu } from "@/components/ui/primitives";
 import { auditProfile, engineLabel } from "@/core";
 import type { ProfileRecord } from "@/core/types";
+import { profileSessionAction } from "@/lib/profile-session";
 import { useApp } from "@/lib/store";
 import {
   avatarColor,
@@ -526,7 +527,7 @@ export function ProfilesView() {
                       if (!p) {
                         return null;
                       }
-                      const running = p.status === "running";
+                      const session = profileSessionAction(p.status);
                       const selected = selectedIds.has(p.id);
                       const drawerOpen = drawerProfileId === p.id;
                       const audit = colSet.has("audit") ? auditProfile(p) : null;
@@ -609,27 +610,29 @@ export function ProfilesView() {
                           >
                             <button
                               type="button"
-                              onClick={() =>
-                                void (running ? stopProfile(p.id) : launchProfile(p.id))
-                              }
+                              disabled={session.action === null}
+                              onClick={() => {
+                                if (session.action === "stop") {
+                                  void stopProfile(p.id);
+                                } else if (session.action === "run") {
+                                  void launchProfile(p.id);
+                                }
+                              }}
                               className={cn(
-                                "h-[24px] px-2.5 rounded-[4px] border text-[12px] leading-[16px] font-normal inline-flex items-center gap-1 cursor-pointer transition-colors",
-                                running
-                                  ? "border-danger/55 text-danger hover:bg-danger/10"
-                                  : "border-[var(--gl-run-bd)] text-[var(--gl-run-fg)] hover:bg-accent-dim",
+                                "h-[24px] px-2.5 rounded-[4px] border text-[12px] leading-[16px] font-normal inline-flex items-center gap-1 transition-colors",
+                                session.action === null
+                                  ? "border-line text-ink-muted cursor-not-allowed"
+                                  : session.action === "stop"
+                                    ? "border-danger/55 text-danger hover:bg-danger/10 cursor-pointer"
+                                    : "border-[var(--gl-run-bd)] text-[var(--gl-run-fg)] hover:bg-accent-dim cursor-pointer",
                               )}
                             >
-                              {running ? (
-                                <>
-                                  <Square className="h-3 w-3" />
-                                  Stop
-                                </>
-                              ) : (
-                                <>
-                                  <Play className="h-3 w-3" />
-                                  Run
-                                </>
-                              )}
+                              {session.action === "stop" ? (
+                                <Square className="h-3 w-3" />
+                              ) : session.action === "run" ? (
+                                <Play className="h-3 w-3" />
+                              ) : null}
+                              {session.label}
                             </button>
                           </div>
 
@@ -677,10 +680,10 @@ export function ProfilesView() {
                             <span
                               className={cn(
                                 "h-2 w-2 rounded-full",
-                                running ? "bg-ok" : "border border-ink-muted",
+                                p.status === "running" ? "bg-ok" : "border border-ink-muted",
                               )}
                             />
-                            <span>{running ? "running" : "ready"}</span>
+                            <span>{session.statusLabel}</span>
                           </div>
 
                           {/* Proxy & Location */}

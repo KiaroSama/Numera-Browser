@@ -18,6 +18,7 @@ import type {
   ScraplingExtractResponse,
   ScraplingStatusResponse,
   ScraplingToolResult,
+  StopProfileResponse,
   UpdateCheckReport,
   UpdatePreferences,
   WorkflowExportResponse,
@@ -83,7 +84,7 @@ export const api = {
   launchProfile: (id: string) =>
     apiRequest<OkResponse>("POST", `/api/profiles/${encodeURIComponent(id)}/launch`, {}),
   stopProfile: (id: string) =>
-    apiRequest<OkResponse>("POST", `/api/profiles/${encodeURIComponent(id)}/stop`, {}),
+    apiRequest<StopProfileResponse>("POST", `/api/profiles/${encodeURIComponent(id)}/stop`, {}),
   attachProfile: (id: string, headless = false) =>
     apiRequest<AttachResponse>("POST", `/api/profiles/${encodeURIComponent(id)}/attach`, {
       headless,
