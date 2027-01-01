@@ -124,7 +124,11 @@ export function ProfilesView() {
 
   const colSet = useMemo(() => new Set(columns), [columns]);
   const allChecked = filtered.length > 0 && filtered.every((p) => selectedIds.has(p.id));
-  const selectedArr = useMemo(() => Array.from(selectedIds), [selectedIds]);
+  // Bulk actions must match the selection visible in the current folder/search.
+  const selectedArr = useMemo(
+    () => filtered.filter((p) => selectedIds.has(p.id)).map((p) => p.id),
+    [filtered, selectedIds],
+  );
 
   const applyBulk = async () => {
     if (selectedArr.length === 0 || !bulkModal) {
@@ -380,7 +384,7 @@ export function ProfilesView() {
       ) : (
         <>
           <BulkBar
-            count={selectedIds.size}
+            count={selectedArr.length}
             onClear={clearSelection}
             onRun={() => void bulkRun()}
             onStop={() => void bulkStop()}
@@ -414,7 +418,7 @@ export function ProfilesView() {
               }
             }}
             onExport={() => {
-              const subset = profiles.filter((p) => selectedIds.has(p.id));
+              const subset = filtered.filter((p) => selectedIds.has(p.id));
               const blob = new Blob([JSON.stringify(subset, null, 2)], {
                 type: "application/json",
               });

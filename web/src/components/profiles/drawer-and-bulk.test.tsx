@@ -93,6 +93,20 @@ describe("profiles drawer, bulk flows, and trash", () => {
     }
   });
 
+  it("limits bulk actions to selected profiles visible in the filtered table", async () => {
+    render(<NumeraApp />);
+    await waitFor(() => expect(screen.getByText("Paypal BE")).toBeInTheDocument());
+    fireEvent.click(screen.getByLabelText("Select all profiles"));
+    fireEvent.click(screen.getByRole("button", { name: "Search profiles" }));
+    fireEvent.change(screen.getByPlaceholderText("Search profiles..."), {
+      target: { value: "Paypal" },
+    });
+    expect(screen.queryByText("Shop US")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Run profile" }));
+    await waitFor(() => expect(mockApi.fleetSync).toHaveBeenCalledWith(["prof-1"], "start"));
+    expect(screen.getByText("Selected 1")).toBeInTheDocument();
+  });
+
   it("runs bulk edit dialogs, update fingerprint, run, and stop", async () => {
     render(<NumeraApp />);
     await waitFor(() => expect(screen.getByText("Paypal BE")).toBeInTheDocument());
