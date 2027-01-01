@@ -469,16 +469,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const folder =
         activeFolder === "All profiles" ? (config.folders?.[0] ?? "Default") : activeFolder;
       const engine = config.default_engine ?? "cloak";
+      let created = 0;
       try {
         for (let i = 0; i < safe; i++) {
           const p = makeLocalProfile(folder, engine);
           p.name = `profile ${profiles.length + i + 1}`;
           await api.createProfile(p);
+          created++;
         }
-        await refreshProfiles();
         notify(`Created ${safe} profile${safe === 1 ? "" : "s"}.`);
       } catch (error) {
-        notify(errorMessage(error, "Could not create profiles."), true);
+        const detail = errorMessage(error, "Could not create profiles.");
+        notify(created > 0 ? `Created ${created} of ${safe} profiles. ${detail}` : detail, true);
+      }
+      // Earlier requests may have committed even if a later request failed.
+      // A lost response may also hide a successful create, so refresh on every outcome.
+      try {
+        await refreshProfiles();
+      } catch (error) {
+        notify(errorMessage(error, "Could not refresh profiles after creation."), true);
       }
     },
     [activeFolder, config.default_engine, config.folders, notify, profiles.length, refreshProfiles],
