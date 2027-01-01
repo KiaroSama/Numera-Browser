@@ -8,7 +8,7 @@ import { useApp } from "@/lib/store";
 import { cn, errorMessage } from "@/lib/utils";
 
 export function ProxiesView() {
-  const { proxies, refreshProxies, notify, askConfirm } = useApp();
+  const { proxies, refreshProxies, refreshProfiles, notify, askConfirm } = useApp();
   const [tab, setTab] = useState<"all" | "errors" | "archive">("all");
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [addOpen, setAddOpen] = useState(false);
@@ -61,6 +61,16 @@ export function ProxiesView() {
       notify("Proxy checked.");
     } catch (error) {
       notify(errorMessage(error, "Proxy check failed."), true);
+    }
+  };
+
+  const autoAssign = async () => {
+    try {
+      await api.assignProxies();
+      await Promise.all([refreshProxies(), refreshProfiles()]);
+      notify("Assigned proxies across profiles.");
+    } catch (error) {
+      notify(errorMessage(error, "Could not assign proxies."), true);
     }
   };
 
@@ -164,16 +174,7 @@ export function ProxiesView() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              void api.assignProxies().then(() => {
-                void refreshProxies();
-                notify("Assigned proxies across profiles.");
-              })
-            }
-          >
+          <Button variant="outline" size="sm" onClick={() => void autoAssign()}>
             Auto-assign
           </Button>
           <Button variant="outline" size="sm" onClick={() => void exportSelected()}>

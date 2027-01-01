@@ -6,7 +6,9 @@ import { ApiPanel } from "@/components/settings/ApiPanel";
 import { CachePanel } from "@/components/settings/CachePanel";
 import { UpdatesPanel } from "@/components/settings/UpdatesPanel";
 import { Tooltip } from "@/components/ui/primitives";
-import { AppProvider } from "@/lib/store";
+import { AppProvider, useApp } from "@/lib/store";
+import { api } from "@/api/endpoints";
+import { SAMPLE_PROFILE } from "@/test/fixtures";
 import { AutomationView } from "./AutomationView";
 import { EnginesScraplingView } from "./EnginesScraplingView";
 import { ExtensionsView } from "./ExtensionsView";
@@ -34,6 +36,16 @@ function wrap(node: ReactNode) {
   );
 }
 
+function Probe() {
+  const { profiles, toasts } = useApp();
+  return (
+    <>
+      <span data-testid="profile-proxy">{profiles[0]?.proxy?.host}</span>
+      <span data-testid="assignment-notice">{toasts.map((t) => t.text).join("|")}</span>
+    </>
+  );
+}
+
 describe("components/views & settings", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -43,6 +55,26 @@ describe("components/views & settings", () => {
     wrap(<ProxiesView />);
     await waitFor(() => expect(screen.getByText("Brussels")).toBeInTheDocument());
     expect(screen.getByText("10.0.0.1")).toBeInTheDocument();
+  });
+
+  it("refreshes profiles after auto-assigning proxies", async () => {
+    wrap(
+      <>
+        <ProxiesView />
+        <Probe />
+      </>,
+    );
+    await waitFor(() => expect(screen.getByTestId("profile-proxy")).toHaveTextContent("10.0.0.1"));
+    vi.mocked(api.listProfiles).mockResolvedValueOnce([
+      { ...SAMPLE_PROFILE, proxy: { ...SAMPLE_PROFILE.proxy!, host: "10.0.0.2" } },
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Auto-assign" }));
+    await waitFor(() => expect(screen.getByTestId("profile-proxy")).toHaveTextContent("10.0.0.2"));
+    vi.mocked(api.assignProxies).mockRejectedValueOnce(new Error("assignment failed"));
+    fireEvent.click(screen.getByRole("button", { name: "Auto-assign" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("assignment-notice")).toHaveTextContent("assignment failed"),
+    );
   });
 
   it("renders ExtensionsView", async () => {
