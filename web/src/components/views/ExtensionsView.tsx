@@ -12,6 +12,7 @@ export function ExtensionsView() {
     useApp();
   const [entry, setEntry] = useState("");
   const [busy, setBusy] = useState(false);
+  const [needsProfileRefresh, setNeedsProfileRefresh] = useState(false);
 
   const defaultExts = config.default_extensions ?? [];
 
@@ -51,28 +52,69 @@ export function ExtensionsView() {
   };
 
   const applyAll = async () => {
-    if (defaultExts.length === 0) {
+    if (defaultExts.length === 0 || needsProfileRefresh) {
       return;
     }
     setBusy(true);
-    let updated = 0;
     try {
-      for (const p of profiles) {
-        const current = (p.extensions ?? "")
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        const missing = defaultExts.filter((e) => !current.includes(e));
-        if (missing.length === 0) {
-          continue;
+      // A failed reconciliation (or navigation away from this view) can leave
+      // the app's previous profile snapshot stale. Never apply from that list.
+      let currentProfiles;
+      try {
+        currentProfiles = await api.listProfiles();
+        if (!Array.isArray(currentProfiles)) {
+          throw new Error("Invalid profile list.");
         }
-        await api.updateProfile(p.id, { extensions: [...current, ...missing].join("\n") });
-        updated += 1;
+      } catch (error) {
+        notify(
+          `Could not read current profiles: ${errorMessage(error, "Unknown read error.")}`,
+          true,
+        );
+        return;
       }
+      let updated = 0;
+      let updateError: string | undefined;
+      try {
+        for (const p of currentProfiles) {
+          const current = (p.extensions ?? "")
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const missing = defaultExts.filter((e) => !current.includes(e));
+          if (missing.length === 0) {
+            continue;
+          }
+          await api.updateProfile(p.id, { extensions: [...current, ...missing].join("\n") });
+          updated += 1;
+        }
+      } catch (error) {
+        updateError = errorMessage(error, "Couldn't apply extensions.");
+      }
+      const summary = `Applied default extensions to ${updated} profile(s).`;
+      const result = updateError === undefined ? summary : `${summary} Stopped: ${updateError}`;
+      try {
+        // An earlier write may already be committed even when a later request fails.
+        await refreshProfiles();
+        notify(result, updateError !== undefined);
+      } catch (error) {
+        setNeedsProfileRefresh(true);
+        notify(
+          `${result} Could not refresh profiles: ${errorMessage(error, "Unknown refresh error.")}`,
+          true,
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reconcileProfiles = async () => {
+    setBusy(true);
+    try {
       await refreshProfiles();
-      notify(`Applied default extensions to ${updated} profile(s).`);
+      setNeedsProfileRefresh(false);
     } catch (error) {
-      notify(errorMessage(error, "Couldn't apply extensions."), true);
+      notify(errorMessage(error, "Could not refresh profiles."), true);
     } finally {
       setBusy(false);
     }
@@ -115,7 +157,16 @@ export function ExtensionsView() {
             <h2 className="text-[13px] font-medium text-ink">
               Default extensions ({defaultExts.length})
             </h2>
-            {defaultExts.length > 0 && profiles.length > 0 ? (
+            {needsProfileRefresh ? (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => void reconcileProfiles()}
+              >
+                Refresh profiles
+              </Button>
+            ) : defaultExts.length > 0 && profiles.length > 0 ? (
               <Button variant="outline" size="sm" disabled={busy} onClick={() => void applyAll()}>
                 Apply to all profiles
               </Button>
