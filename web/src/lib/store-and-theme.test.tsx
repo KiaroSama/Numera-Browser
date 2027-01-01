@@ -84,6 +84,7 @@ function Probe() {
       <span data-testid="sidebar">{String(app.sidebarCollapsed)}</span>
       <span data-testid="sel">{app.selectedIds.size}</span>
       <span data-testid="toasts">{app.toasts.length}</span>
+      <span data-testid="toast-messages">{app.toasts.map((t) => t.text).join("|")}</span>
       <span data-testid="editor">{app.editorDraft?.name ?? ""}</span>
       <button type="button" onClick={() => app.openNewProfile()}>
         new
@@ -243,6 +244,28 @@ describe("lib/store", () => {
     expect(screen.getByTestId("cmd")).toHaveTextContent("true");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.getByTestId("cmd")).toHaveTextContent("false");
+  });
+
+  it("refreshes profiles after a partially successful bulk creation", async () => {
+    render(
+      <AppProvider>
+        <Probe />
+      </AppProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId("count")).toHaveTextContent("1"));
+    const created = { ...SAMPLE_PROFILE, id: "prof-new", name: "profile 2" };
+    mockApi.createProfile
+      .mockResolvedValueOnce(created)
+      .mockRejectedValueOnce(new Error("second create failed"));
+    mockApi.listProfiles.mockResolvedValueOnce([SAMPLE_PROFILE, created]);
+
+    fireEvent.click(screen.getByRole("button", { name: "multi" }));
+    await waitFor(() => expect(mockApi.createProfile).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByTestId("count")).toHaveTextContent("2"));
+    expect(mockApi.listProfiles).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId("toast-messages")).toHaveTextContent(
+      "Created 1 of 2 profiles. second create failed",
+    );
   });
 
   it("handles 401 authRequired, startup error, and window.numeraError", async () => {
