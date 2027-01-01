@@ -134,3 +134,63 @@ describe("profiles drawer, bulk flows, and trash", () => {
     await waitFor(() => expect(mockApi.restoreTrash).toHaveBeenCalledTimes(2));
   });
 });
+
+describe("bulk QA profile status reporting", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+  });
+
+  it("never starts or stops selected profiles hidden by the current search", async () => {
+    render(<NumeraApp />);
+    await waitFor(() => expect(screen.getByText("Paypal BE")).toBeInTheDocument());
+    fireEvent.click(screen.getByLabelText("Select all profiles"));
+    fireEvent.click(screen.getByRole("button", { name: "Search profiles" }));
+    fireEvent.change(screen.getByPlaceholderText("Search profiles..."), {
+      target: { value: "Paypal" },
+    });
+    expect(screen.queryByText("Shop US")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Run profile" }));
+    await waitFor(() => expect(mockApi.fleetSync).toHaveBeenCalledWith(["prof-1"], "start"));
+    fireEvent.click(screen.getByRole("button", { name: "Stop profile" }));
+    await waitFor(() => expect(mockApi.fleetSync).toHaveBeenCalledWith(["prof-1"], "stop"));
+  });
+
+  it("reports partial launch and unknown stop outcomes rather than claiming every profile succeeded", async () => {
+    mockApi.fleetSync.mockResolvedValueOnce({
+      action: "launch",
+      outcome: "partial",
+      exit_code: 3,
+      summary: { total: 2, succeeded: 1, failed: 1, unknown: 0 },
+      results: [
+        { profile_id: "prof-1", ok: true, error: null },
+        { profile_id: "prof-2", ok: false, error: "Fixture launch refused" },
+      ],
+    });
+    mockApi.fleetSync.mockResolvedValueOnce({
+      action: "stop",
+      outcome: "outcome_unknown",
+      exit_code: 4,
+      summary: { total: 2, succeeded: 0, failed: 1, unknown: 1 },
+      results: [
+        { profile_id: "prof-1", ok: false, error: "Fixture stop refused" },
+        { profile_id: "prof-2", ok: false, error: "Fixture stop timed out" },
+      ],
+    });
+    render(<NumeraApp />);
+    await waitFor(() => expect(screen.getByText("Paypal BE")).toBeInTheDocument());
+    fireEvent.click(screen.getByLabelText("Select all profiles"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Run profile" }));
+    expect(
+      await screen.findByText("Started 1 of 2 profiles (1 failed, 0 outcome unknown)."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Started 2 profile(s).")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Stop profile" }));
+    expect(
+      await screen.findByText("Stopped 0 of 2 profiles (1 failed, 1 outcome unknown)."),
+    ).toBeInTheDocument();
+    expect(mockApi.listProfiles.mock.calls.length).toBeGreaterThanOrEqual(3);
+  });
+});

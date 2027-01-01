@@ -26,6 +26,16 @@ export interface OkResponse {
   detail?: string;
 }
 
+export type FleetAction = "launch" | "stop" | "navigate";
+
+export interface FleetResponse {
+  action: FleetAction;
+  outcome: "succeeded" | "partial" | "failed" | "cancelled" | "outcome_unknown";
+  exit_code: number;
+  summary: { total: number; succeeded: number; failed: number; unknown: number };
+  results: Array<{ profile_id: string; ok: boolean; error: string | null }>;
+}
+
 export interface EnginesMap {
   [engineId: string]:
     | {
