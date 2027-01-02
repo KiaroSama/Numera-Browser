@@ -189,10 +189,20 @@ export function ProfilesView() {
       danger: true,
       onConfirm: async () => {
         try {
-          await api.deleteProfilesBulk(selectedArr, false);
+          const result = await api.deleteProfilesBulk(selectedArr, false);
           clearSelection();
           await Promise.all([refreshProfiles(), refreshTrash()]);
-          notify(`Moved ${selectedArr.length} profile(s) to Trash.`);
+          const moved = result.removed.length;
+          const missing = result.missing.length;
+          const failed = result.failed.length;
+          if (missing || failed) {
+            notify(
+              `Moved ${moved} profile(s) to Trash; ${missing} missing, ${failed} failed.`,
+              true,
+            );
+          } else {
+            notify(`Moved ${moved} profile(s) to Trash.`);
+          }
         } catch (error) {
           notify(errorMessage(error, "Bulk delete failed."), true);
         }

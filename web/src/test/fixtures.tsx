@@ -216,7 +216,12 @@ export function createMockApi() {
     createProfile: vi.fn().mockResolvedValue({ ...SAMPLE_PROFILE, id: "prof-new" }),
     updateProfile: vi.fn().mockResolvedValue(SAMPLE_PROFILE),
     deleteProfile: vi.fn().mockResolvedValue({ ok: true }),
-    deleteProfilesBulk: vi.fn().mockResolvedValue({ ok: true }),
+    deleteProfilesBulk: vi.fn(async (ids: Array<string>, permanent = false) => ({
+      removed: ids,
+      missing: [],
+      failed: [],
+      trashed: !permanent,
+    })),
     batchCreateProfiles: vi.fn().mockResolvedValue({ created: 1 }),
     bulkUpdateProfiles: vi.fn().mockResolvedValue({ updated: 1 }),
     importProfiles: vi.fn().mockResolvedValue({ imported: 1 }),
