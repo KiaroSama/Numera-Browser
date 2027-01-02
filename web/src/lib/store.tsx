@@ -82,8 +82,8 @@ export interface AppContextValue {
   defaultProfile: DefaultProfileSettings;
   setDefaultProfile: Dispatch<SetStateAction<DefaultProfileSettings>>;
 
-  activeFolder: string;
-  setActiveFolder: (folder: string) => void;
+  activeFolder: string | null;
+  setActiveFolder: (folder: string | null) => void;
   columns: Array<string>;
   setColumns: (cols: Array<string>) => void;
   selectedIds: Set<string>;
@@ -159,7 +159,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [defaultProfile, setDefaultProfile] =
     useState<DefaultProfileSettings>(DEFAULT_PROFILE_SETTINGS);
 
-  const [activeFolder, setActiveFolder] = useState("All profiles");
+  // null means the workspace; every string is a real folder name.
+  const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [columns, setColumnsState] = useState<Array<string>>(DEFAULT_COLUMNS);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
@@ -443,8 +444,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
 
   const openNewProfile = useCallback(() => {
-    const folder =
-      activeFolder === "All profiles" ? (config.folders?.[0] ?? "Default") : activeFolder;
+    const folder = activeFolder ?? config.folders?.[0] ?? "Default";
     const engine = config.default_engine ?? "cloak";
     const base = makeLocalProfile(folder, engine);
     base._new = true;
@@ -466,8 +466,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const createMultipleProfiles = useCallback(
     async (count: number) => {
       const safe = Math.max(1, Math.min(50, Math.round(count)));
-      const folder =
-        activeFolder === "All profiles" ? (config.folders?.[0] ?? "Default") : activeFolder;
+      const folder = activeFolder ?? config.folders?.[0] ?? "Default";
       const engine = config.default_engine ?? "cloak";
       try {
         for (let i = 0; i < safe; i++) {

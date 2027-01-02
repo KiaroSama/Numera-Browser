@@ -188,8 +188,7 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto px-2 space-y-0.5">
         {PRIMARY_NAV.map((item) => {
           const Icon = item.icon;
-          const active =
-            view === item.id && (item.id !== "profiles" || activeFolder === "All profiles");
+          const active = view === item.id && (item.id !== "profiles" || activeFolder === null);
           const btn = (
             <button
               key={item.id}
@@ -198,7 +197,7 @@ export function Sidebar() {
               data-id={item.id}
               onClick={() => {
                 if (item.id === "profiles") {
-                  setActiveFolder("All profiles");
+                  setActiveFolder(null);
                 }
                 setView(item.id);
               }}
@@ -256,12 +255,12 @@ export function Sidebar() {
             <button
               type="button"
               onClick={() => {
-                setActiveFolder("All profiles");
+                setActiveFolder(null);
                 setView("profiles");
               }}
               className={cn(
                 "w-full h-[32px] rounded-[4px] flex items-center justify-between px-2.5 text-[13px] cursor-pointer",
-                view === "profiles" && activeFolder === "All profiles"
+                view === "profiles" && activeFolder === null
                   ? "bg-hover text-ink"
                   : "text-ink-2 hover:bg-hover/70 hover:text-ink",
               )}
