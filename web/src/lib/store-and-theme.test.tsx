@@ -1,4 +1,5 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/api/client";
 import { api } from "@/api/endpoints";
@@ -243,6 +244,87 @@ describe("lib/store", () => {
     expect(screen.getByTestId("cmd")).toHaveTextContent("true");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.getByTestId("cmd")).toHaveTextContent("false");
+  });
+
+  it("cancels dismissed and evicted toast timers while preserving expiry and Undo", async () => {
+    const { result, unmount } = renderHook(useApp, {
+      wrapper: ({ children }) => (
+        <StrictMode>
+          <AppProvider>{children}</AppProvider>
+        </StrictMode>
+      ),
+    });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    vi.useFakeTimers();
+    try {
+      const undo = vi.fn();
+      act(() => {
+        result.current.notify("ordinary");
+        result.current.notify("error", true);
+        result.current.notify("undo", false, undo);
+      });
+      expect(vi.getTimerCount()).toBe(3);
+      act(() => vi.advanceTimersByTime(3499));
+      expect(result.current.toasts.map((toast) => toast.text)).toEqual([
+        "ordinary",
+        "error",
+        "undo",
+      ]);
+      act(() => vi.advanceTimersByTime(1));
+      expect(result.current.toasts.map((toast) => toast.text)).toEqual(["error", "undo"]);
+      act(() => vi.advanceTimersByTime(2500));
+      expect(result.current.toasts.map((toast) => toast.text)).toEqual(["undo"]);
+      expect(result.current.toasts[0]?.undo).toBe(undo);
+      act(() => vi.advanceTimersByTime(999));
+      expect(result.current.toasts).toHaveLength(1);
+      act(() => vi.advanceTimersByTime(1));
+      expect(result.current.toasts).toHaveLength(0);
+      expect(undo).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+      act(() => {
+        for (let i = 0; i < 6; i++) {
+          result.current.notify(`toast ${i}`);
+        }
+      });
+      expect(result.current.toasts.map((toast) => toast.text)).toEqual([
+        "toast 1",
+        "toast 2",
+        "toast 3",
+        "toast 4",
+        "toast 5",
+      ]);
+      expect(vi.getTimerCount()).toBe(5);
+      act(() => result.current.dismissToast(result.current.toasts[0]!.id));
+      expect(result.current.toasts).toHaveLength(4);
+      expect(vi.getTimerCount()).toBe(4);
+    } finally {
+      unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not leave toast timers or schedule late notifications after unmount", async () => {
+    const { result, unmount } = renderHook(useApp, {
+      wrapper: ({ children }) => <AppProvider>{children}</AppProvider>,
+    });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    vi.useFakeTimers();
+    try {
+      const { notify } = result.current;
+      act(() => {
+        notify("ordinary");
+        notify("error", true);
+        notify("undo", false, vi.fn());
+      });
+      expect(vi.getTimerCount()).toBe(3);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+      act(() => notify("late response", true));
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      unmount();
+      vi.useRealTimers();
+    }
   });
 
   it("handles 401 authRequired, startup error, and window.numeraError", async () => {
