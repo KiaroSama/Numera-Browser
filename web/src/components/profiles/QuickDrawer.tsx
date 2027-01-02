@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Accordion } from "radix-ui";
 import { ChevronDown, ExternalLink, RefreshCw, X } from "lucide-react";
@@ -50,6 +50,8 @@ export function QuickDrawer() {
 
   const [cookies, setCookies] = useState<Array<{ domain: string; count: number }>>([]);
   const [busyFp, setBusyFp] = useState(false);
+  const pendingIpWrites = useRef(new Set<string>());
+  const [busyIpProfiles, setBusyIpProfiles] = useState<Set<string>>(new Set());
 
   const profile = useMemo(
     () => profiles.find((p) => p.id === drawerProfileId) ?? null,
@@ -84,6 +86,7 @@ export function QuickDrawer() {
     return null;
   }
 
+  const busyIp = busyIpProfiles.has(profile.id);
   const audit = auditProfile(profile);
   const ipBased = new Set(profile.ipBased ?? []);
   const running = profile.status === "running";
@@ -101,14 +104,26 @@ export function QuickDrawer() {
     }
   };
 
-  const toggleIpBased = (key: string) => {
+  const toggleIpBased = async (key: string) => {
+    const id = profile.id;
+    // Each toggle replaces the entire array, so concurrent edits cannot share a stale snapshot.
+    if (pendingIpWrites.current.has(id)) {
+      return;
+    }
+    pendingIpWrites.current.add(id);
+    setBusyIpProfiles(new Set(pendingIpWrites.current));
     const next = new Set(ipBased);
     if (next.has(key)) {
       next.delete(key);
     } else {
       next.add(key);
     }
-    void updateProfileField(profile.id, { ipBased: Array.from(next) });
+    try {
+      await updateProfileField(id, { ipBased: Array.from(next) });
+    } finally {
+      pendingIpWrites.current.delete(id);
+      setBusyIpProfiles(new Set(pendingIpWrites.current));
+    }
   };
 
   return (
@@ -292,7 +307,8 @@ export function QuickDrawer() {
                     <span className="text-ink-2">Timezone based on IP</span>
                     <Switch
                       checked={ipBased.has("timezone")}
-                      onCheckedChange={() => toggleIpBased("timezone")}
+                      disabled={busyIp}
+                      onCheckedChange={() => void toggleIpBased("timezone")}
                       label="Timezone based on IP"
                     />
                   </div>
@@ -300,7 +316,8 @@ export function QuickDrawer() {
                     <span className="text-ink-2">Languages based on IP</span>
                     <Switch
                       checked={ipBased.has("languages")}
-                      onCheckedChange={() => toggleIpBased("languages")}
+                      disabled={busyIp}
+                      onCheckedChange={() => void toggleIpBased("languages")}
                       label="Languages based on IP"
                     />
                   </div>
@@ -308,7 +325,8 @@ export function QuickDrawer() {
                     <span className="text-ink-2">Geolocation based on IP</span>
                     <Switch
                       checked={ipBased.has("geolocation")}
-                      onCheckedChange={() => toggleIpBased("geolocation")}
+                      disabled={busyIp}
+                      onCheckedChange={() => void toggleIpBased("geolocation")}
                       label="Geolocation based on IP"
                     />
                   </div>
