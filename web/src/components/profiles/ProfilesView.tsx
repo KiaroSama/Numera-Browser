@@ -89,7 +89,7 @@ export function ProfilesView() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = profiles.filter((p) => {
-      if (activeFolder !== "All profiles" && p.folder !== activeFolder) {
+      if (activeFolder !== null && p.folder !== activeFolder) {
         return false;
       }
       if (!q) {
@@ -307,7 +307,7 @@ export function ProfilesView() {
                 : "text-ink-2 hover:bg-hover hover:text-ink",
             )}
           >
-            {activeFolder}
+            {activeFolder ?? "All profiles"}
           </button>
 
           <button

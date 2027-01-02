@@ -52,7 +52,7 @@ export function Titlebar() {
       ? "New Browser Profile"
       : editorDraft.name || "Edit Profile"
     : view === "profiles"
-      ? activeFolder
+      ? (activeFolder ?? "All profiles")
       : VIEW_LABELS[view];
 
   const onToggleMaximize = () => {
