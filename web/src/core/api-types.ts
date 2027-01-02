@@ -225,6 +225,13 @@ export interface IpCheckResponse {
   detail?: string;
 }
 
+export interface BulkDeleteResponse {
+  removed: Array<string>;
+  missing: Array<string>;
+  failed: Array<{ id: string; error: string }>;
+  trashed: boolean;
+}
+
 export interface CollisionsResponse {
   collisions?: Array<JsonValue>;
 }

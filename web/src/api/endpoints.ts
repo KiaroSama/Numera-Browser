@@ -1,6 +1,7 @@
 import { apiRequest } from "@/api/client";
 import type {
   AttachResponse,
+  BulkDeleteResponse,
   CacheCleanResponse,
   CloakOfferResponse,
   CollisionsResponse,
@@ -71,7 +72,7 @@ export const api = {
       `/api/profiles/${encodeURIComponent(id)}?permanent=${permanent ? "true" : "false"}`,
     ),
   deleteProfilesBulk: (ids: Array<string>, permanent = false) =>
-    apiRequest<OkResponse>("POST", "/api/profiles/delete", { ids, permanent }),
+    apiRequest<BulkDeleteResponse>("POST", "/api/profiles/delete", { ids, permanent }),
   batchCreateProfiles: (profiles: Array<Partial<ProfileRecord>>) =>
     apiRequest<Array<ProfileRecord>>("POST", "/api/profiles/batch", { profiles }),
   bulkUpdateProfiles: (ids: Array<string>, patch: Partial<ProfileRecord>) =>

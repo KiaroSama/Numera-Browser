@@ -61,7 +61,46 @@ describe("ProfilesView bulk apply, errors, and confirm flows", () => {
     await waitFor(() => expect(mockApi.fleetSync).toHaveBeenCalled());
   });
 
-  it("opens bulk delete confirm dialog and confirms deletion", async () => {
+  it.each([
+    {
+      label: "all moved",
+      outcome: { removed: ["prof-1", "prof-2"], missing: [], failed: [], trashed: true },
+      message: "Moved 2 profile(s) to Trash.",
+      warning: false,
+    },
+    {
+      label: "partial failure",
+      outcome: {
+        removed: ["prof-1"],
+        missing: [],
+        failed: [{ id: "prof-2", error: "Profile busy" }],
+        trashed: true,
+      },
+      message: "Moved 1 profile(s) to Trash; 0 missing, 1 failed.",
+      warning: true,
+    },
+    {
+      label: "all missing",
+      outcome: { removed: [], missing: ["prof-1", "prof-2"], failed: [], trashed: true },
+      message: "Moved 0 profile(s) to Trash; 2 missing, 0 failed.",
+      warning: true,
+    },
+    {
+      label: "all failed",
+      outcome: {
+        removed: [],
+        missing: [],
+        failed: [
+          { id: "prof-1", error: "Profile busy" },
+          { id: "prof-2", error: "Profile busy" },
+        ],
+        trashed: true,
+      },
+      message: "Moved 0 profile(s) to Trash; 0 missing, 2 failed.",
+      warning: true,
+    },
+  ])("reports bulk delete outcome: $label", async ({ outcome, message, warning }) => {
+    mockApi.deleteProfilesBulk.mockResolvedValueOnce(outcome);
     render(<NumeraApp />);
     await waitFor(() => expect(screen.getByText("Paypal BE")).toBeInTheDocument());
 
@@ -72,7 +111,22 @@ describe("ProfilesView bulk apply, errors, and confirm flows", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
+    const profileReads = mockApi.listProfiles.mock.calls.length;
+    const trashReads = mockApi.listTrash.mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "Move to Trash" }));
-    await waitFor(() => expect(mockApi.deleteProfilesBulk).toHaveBeenCalled());
+    const toast = await screen.findByText(message);
+    expect(mockApi.deleteProfilesBulk).toHaveBeenCalledExactlyOnceWith(
+      expect.arrayContaining(["prof-1", "prof-2"]),
+      false,
+    );
+    expect(mockApi.listProfiles).toHaveBeenCalledTimes(profileReads + 1);
+    expect(mockApi.listTrash).toHaveBeenCalledTimes(trashReads + 1);
+    expect(screen.queryByRole("region", { name: "Bulk profile actions" })).not.toBeInTheDocument();
+    if (warning) {
+      expect(toast.parentElement).toHaveClass("border-danger/50");
+      expect(screen.queryByText("Moved 2 profile(s) to Trash.")).not.toBeInTheDocument();
+    } else {
+      expect(toast.parentElement).not.toHaveClass("border-danger/50");
+    }
   });
 });
