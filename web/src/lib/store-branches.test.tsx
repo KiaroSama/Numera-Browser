@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/api/client";
 import { api } from "@/api/endpoints";
 import Page from "@/app/page";
-import { SAMPLE_PROFILE } from "@/test/fixtures";
+import { SAMPLE_CONFIG, SAMPLE_PROFILE } from "@/test/fixtures";
 import { AppProvider, useApp } from "./store";
 
 vi.mock("@/api/endpoints", async () => {
@@ -36,6 +36,12 @@ function StoreProbe() {
     <div>
       <span data-testid="ready">{String(app.ready)}</span>
       <span data-testid="auth">{String(app.authRequired)}</span>
+      <span data-testid="online">{String(app.engineOnline)}</span>
+      <span data-testid="startup-error">{app.startupError ?? ""}</span>
+      <span data-testid="profile-names">
+        {app.profiles.map((profile) => profile.name).join("|")}
+      </span>
+      <span data-testid="folder-names">{(app.config.folders ?? []).join("|")}</span>
       <span data-testid="toasts">{app.toasts.map((t) => t.text).join("|")}</span>
       <span data-testid="trash">{app.trash.length}</span>
       <span data-testid="exts">{app.extensions.length}</span>
@@ -98,6 +104,68 @@ describe("store error and alternate payload branches", () => {
   it("renders app/page.tsx default export", async () => {
     render(<Page />);
     await waitFor(() => expect(screen.getByText("Paypal BE")).toBeInTheDocument());
+  });
+
+  it.each(["getConfig", "listProfiles"] as const)(
+    "shows a retryable error when essential %s rejects",
+    async (endpoint) => {
+      mockApi[endpoint].mockRejectedValueOnce(new ApiError("Fixture backend unavailable", 503));
+      render(<Page />);
+
+      expect(
+        await screen.findByRole("heading", { name: "Engine unavailable" }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Fixture backend unavailable")).toBeInTheDocument();
+      expect(screen.queryByText("Paypal BE")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Retry connection" }));
+      expect(await screen.findByText("Paypal BE")).toBeInTheDocument();
+      expect(screen.queryByText("Fixture backend unavailable")).not.toBeInTheDocument();
+    },
+  );
+
+  it("preserves both previous essential snapshots when either refreshed endpoint rejects", async () => {
+    render(
+      <AppProvider>
+        <StoreProbe />
+      </AppProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId("ready")).toHaveTextContent("true"));
+    const originalProfiles = screen.getByTestId("profile-names").textContent;
+    const originalFolders = screen.getByTestId("folder-names").textContent;
+
+    mockApi.getConfig.mockRejectedValueOnce(new ApiError("Fixture config failed", 503));
+    mockApi.listProfiles.mockResolvedValueOnce([
+      { ...SAMPLE_PROFILE, name: "New fixture profile" },
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "r-all" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("startup-error")).toHaveTextContent("Fixture config failed"),
+    );
+    expect(screen.getByTestId("online")).toHaveTextContent("false");
+    expect(screen.getByTestId("profile-names").textContent).toBe(originalProfiles);
+    expect(screen.getByTestId("folder-names").textContent).toBe(originalFolders);
+
+    mockApi.getConfig.mockResolvedValueOnce({ ...SAMPLE_CONFIG, folders: ["New fixture folder"] });
+    mockApi.listProfiles.mockRejectedValueOnce(new ApiError("Fixture profiles failed", 503));
+    fireEvent.click(screen.getByRole("button", { name: "r-all" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("startup-error")).toHaveTextContent("Fixture profiles failed"),
+    );
+    expect(screen.getByTestId("online")).toHaveTextContent("false");
+    expect(screen.getByTestId("profile-names").textContent).toBe(originalProfiles);
+    expect(screen.getByTestId("folder-names").textContent).toBe(originalFolders);
+  });
+
+  it("keeps the profile workspace usable when optional endpoints reject", async () => {
+    mockApi.listProxies.mockRejectedValueOnce(new ApiError("Fixture proxies unavailable", 503));
+    mockApi.listExtensions.mockRejectedValueOnce(
+      new ApiError("Fixture extensions unavailable", 503),
+    );
+    mockApi.listTrash.mockRejectedValueOnce(new ApiError("Fixture trash unavailable", 503));
+    render(<Page />);
+    expect(await screen.findByText("Paypal BE")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Engine unavailable" })).not.toBeInTheDocument();
   });
 
   it("handles API rejections across every store mutation and undo restore", async () => {

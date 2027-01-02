@@ -340,6 +340,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setAuthRequired(true);
         return;
       }
+      // The profile workspace needs both essential reads; do not present a partial snapshot as ready.
+      if (cfg.status === "rejected") {
+        throw cfg.reason;
+      }
+      if (profs.status === "rejected") {
+        throw profs.reason;
+      }
       setAuthRequired(false);
       setEngineOnline(true);
       if (cfg.status === "fulfilled") {
