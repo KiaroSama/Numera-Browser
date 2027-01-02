@@ -173,21 +173,69 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const [toasts, setToasts] = useState<Array<ToastItem>>([]);
   const toastSeq = useRef(1);
+  const toastTimers = useRef(new Map<number, number>());
+  const toastActive = useRef(true);
 
-  const notify = useCallback((text: string, error = false, undo?: () => void) => {
-    const id = toastSeq.current++;
-    setToasts((prev) => [...prev.slice(-4), { id, text, error, undo }]);
-    window.setTimeout(
-      () => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      },
-      undo ? 7000 : error ? 6000 : 3500,
-    );
+  const clearToastTimer = useCallback((id: number) => {
+    const timer = toastTimers.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      toastTimers.current.delete(id);
+    }
   }, []);
 
-  const dismissToast = useCallback((id: number) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+  useEffect(() => {
+    // Strict Mode may replay setup after cleaning up every pending toast.
+    if (!toastActive.current) {
+      toastActive.current = true;
+      setToasts([]);
+    }
+    const timers = toastTimers.current;
+    return () => {
+      toastActive.current = false;
+      for (const timer of timers.values()) {
+        window.clearTimeout(timer);
+      }
+      timers.clear();
+    };
   }, []);
+
+  const notify = useCallback(
+    (text: string, error = false, undo?: () => void) => {
+      if (!toastActive.current) {
+        return;
+      }
+      const id = toastSeq.current++;
+      if (toastTimers.current.size >= 5) {
+        const oldest = toastTimers.current.keys().next().value;
+        if (oldest !== undefined) {
+          clearToastTimer(oldest);
+        }
+      }
+      setToasts((prev) => [...prev.slice(-4), { id, text, error, undo }]);
+      const timer = window.setTimeout(
+        () => {
+          if (toastTimers.current.delete(id) && toastActive.current) {
+            setToasts((prev) => prev.filter((t) => t.id !== id));
+          }
+        },
+        undo ? 7000 : error ? 6000 : 3500,
+      );
+      toastTimers.current.set(id, timer);
+    },
+    [clearToastTimer],
+  );
+
+  const dismissToast = useCallback(
+    (id: number) => {
+      if (!toastActive.current) {
+        return;
+      }
+      clearToastTimer(id);
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    },
+    [clearToastTimer],
+  );
 
   useEffect(() => {
     const handler = (message: string) => {
